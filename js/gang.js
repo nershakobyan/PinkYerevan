@@ -29,13 +29,14 @@ export function guard(q,n){const g=BZ.get(q);if(n>0&&(free()<1||g.g>=6))return t
 // ---- guards stand at the doors near you
 const posted=new Map();
 function post(q){const g=BZ.get(q);if(!g.g||g.hp<=0||g.o<0)return;const D=BZ.door(q),l=[];for(let i=0;i<g.g;i++){const o=(i%2?1:-1)*(1.6+(i>>1)*1.5);l.push(man(g.o===0?'me':'foe',D.x-D.nz*o+D.nx*.5,D.z+D.nx*o+D.nz*.5,{crew:g.o,biz:q.id,face:Math.atan2(D.nx,D.nz),yaw:Math.atan2(D.nx,D.nz)}))}posted.set(q,l)}
-export function provoke(q){for(const o of S.peds)if(o.team==='foe'&&(!q||o.biz===q.id)&&D2(o,P())<90)o.angry=true}
-export const clear=q=>{const D=BZ.door(q);return!alive(o=>o.team==='foe'&&Math.hypot(o.x-D.x,o.z-D.z)<45).length};
+export function provoke(q){for(const o of S.peds)if(o.team==='foe'&&!o.net&&(!q||o.biz===q.id)&&D2(o,P())<90)o.angry=true}
+export const clear=q=>{const D=BZ.door(q);return!alive(o=>o.team==='foe'&&!o.net&&Math.hypot(o.x-D.x,o.z-D.z)<45).length};
 S.fighter=fighter;
 export function fallen(q,byMe){if(q.team==='me'){save.men=Math.max(0,save.men-1);if(q.biz!=null){const b=BZ.all.get(q.biz),g=BZ.get(b);if(g.o===0)BZ.set(b,{g:Math.max(0,g.g-1)})}toast('One of your men is down',`${save.men} left in your crew`)}else{if(q.biz!=null){const b=BZ.all.get(q.biz),g=BZ.get(b);if(g.o>0)BZ.set(b,{g:Math.max(0,g.g-1)})}if(byMe)pay(60+Math.round(Math.random()*90),'Dropped cash')}persist()}
 // ---- buying and taking over
-export function buy(q){if(S.money<q.price)return toast('Not enough money','Jobs pay. Check your phone.');S.money-=q.price;BZ.set(q,{o:0,l:1,g:0,hp:1,t:0});fx.win();banner('It is yours',`${q.name}. ${BZ.am(BZ.rate(q))} a minute.`,true)}
-export function claim(q){const n=BZ.fixCost(q),old=BZ.get(q).o;if(!clear(q))return toast('Guards are still standing','Deal with them first');if(S.money<n)return toast('Not enough money for repairs',BZ.am(n)+' needed');S.money-=n;BZ.set(q,{o:0,g:0,hp:1,t:0});save.taken++;persist();fx.win();banner('Taken over',old===0?`${q.name} is open again.`:`${q.name} belongs to you now.`,true);nextA=Math.min(nextA,150)}
+const late=(r,n)=>r&&r.catch&&r.catch(()=>{S.money+=n;persist();fx.fail();toast('Somebody was faster','You got your money back',4)});
+export function buy(q){if(S.money<q.price)return toast('Not enough money','Jobs pay. Check your phone.');S.money-=q.price;late(BZ.set(q,{o:0,l:1,g:0,hp:1,t:0}),q.price);fx.win();banner('It is yours',`${q.name}. ${BZ.am(BZ.rate(q))} a minute.`,true)}
+export function claim(q){const n=BZ.fixCost(q),old=BZ.get(q).o;if(!clear(q))return toast('Guards are still standing','Deal with them first');if(S.money<n)return toast('Not enough money for repairs',BZ.am(n)+' needed');S.money-=n;late(BZ.set(q,{o:0,g:0,hp:1,t:0}),n);save.taken++;persist();fx.win();banner('Taken over',old===0?`${q.name} is open again.`:`${q.name} belongs to you now.`,true);nextA=Math.min(nextA,150)}
 // ---- rivals come for what is yours
 export let raid=null;let nextA=300;
 export function startRaid(q){const o=1+(Math.random()*4|0),g=BZ.get(q);raid={q,o,t:120,n:Math.min(8,3+g.l),out:null};fx.phone();say('aram',`{n}, ${BZ.CREWS[o].n} are at your ${q.name}. ${g.g?`${g.g} of ours ${g.g>1?'are':'is'} at the door.`:'Nobody is guarding it.'} Go!`,8);S.on.raid&&S.on.raid(q)}
@@ -49,6 +50,6 @@ function stepRaid(dt){const r=raid,D=BZ.door(r.q),d=Math.hypot(D.x-P().x,D.z-P()
 let sc=0;
 export function update(dt){const p=P(),car=S.car;for(const q of S.peds)if(q.follow){if(car&&!q.hide&&D2(q,p)<14)q.hide=true;if(q.hide){q.x=p.x;q.z=p.z;if(!car){q.hide=false;q.x+=Math.cos(p.yaw)*(q.slot%2?2.4:-2.4);q.z-=Math.sin(p.yaw)*(q.slot%2?2.4:-2.4)-q.slot*.5;q.y=ground(q.x,q.z,p.y+1)}}else if(D2(q,p)>60){q.x=p.x-Math.sin(p.yaw)*5;q.z=p.z-Math.cos(p.yaw)*5}}
   if(raid)stepRaid(dt);else if(!J.cur&&S.heat<=0&&BZ.mine().filter(q=>BZ.get(q).hp>0).length>1&&(nextA-=dt)<0){const l=BZ.mine().filter(q=>BZ.get(q).hp>0);startRaid(l[Math.random()*l.length|0])}
-  if((sc-=dt)>0)return;sc=.6;const near=BZ.around(p.x,p.z,75);let n=alive().length;for(const[,q]of near)if(!posted.has(q)&&n<16){const g=BZ.get(q);if(g.g&&g.hp>0&&g.o>=0){post(q);n+=g.g}}
+  if((sc-=dt)>0)return;sc=.6;const near=BZ.around(p.x,p.z,75);let n=alive(q=>!q.net).length;for(const[,q]of near)if(!posted.has(q)&&n<16){const g=BZ.get(q);if(g.g&&g.hp>0&&g.o>=0){post(q);n+=g.g}}
   for(const[q,l]of posted){const D=BZ.door(q),far=Math.hypot(D.x-p.x,D.z-p.z)>125,g=BZ.get(q),up=l.filter(o=>!(o.down>0)&&!o.gone).length;if(far||up!==g.g||l[0]&&(l[0].team==='me')!==(g.o===0)){for(const o of l)if(!(o.down>0))o.gone=true;posted.delete(q)}}
-  for(const q of S.peds)if(q.team&&!q.follow&&!q.raider&&q.biz==null&&D2(q,p)>90)q.gone=true}
+  for(const q of S.peds)if(q.team&&!q.net&&!q.follow&&!q.raider&&q.biz==null&&D2(q,p)>90)q.gone=true}

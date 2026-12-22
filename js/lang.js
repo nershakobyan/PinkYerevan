@@ -1,5 +1,26 @@
 // Languages. English text is the key: tr() looks up a whole line first, then lines with {0} {1} gaps.
-const T=`Loading the city|Քաղաքը բեռնվում է|Город загружается
+const T=`You are online|Դու ցանցում ես|Ты в сети
+Other players share this city with you|Այս քաղաքում այլ խաղացողներ էլ կան|В этом городе есть и другие игроки
+Could not connect|Չհաջողվեց միանալ|Не удалось подключиться
+You play alone for now|Առայժմ մենակ ես խաղում|Пока ты играешь один
+Connection lost|Կապն ընդհատվեց|Связь потеряна
+Trying again|Նորից ենք փորձում|Пробуем снова
+{0} took your business|{0}՝ գրավեց բիզնեսդ|{0}: захватил твой бизнес
+{0} wrecked your business|{0}՝ ավերեց բիզնեսդ|{0}: разрушил твой бизнес
+{n}, {0} is attacking your {1}! Go!|{n}, {0}՝ հարձակվում է։ Տեղը՝ {1}։ Գնա՛։|{n}, нападает {0}. Место: {1}. Гони!
+You knocked out {0}|Նոկաուտի ենթարկեցիր՝ {0}|Ты вырубил: {0}
+{0} knocked you out|{0}՝ նոկաուտի ենթարկեց քեզ|{0}: вырубил тебя
+Somebody was faster|Մեկն ավելի արագ էր|Кто-то оказался быстрее
+You got your money back|Փողդ հետ ստացար|Деньги возвращены
+Safe from attack for {0} more minutes.|Պաշտպանված է հարձակումից ևս {0} րոպե։|Защищено от нападения ещё {0} мин.
+Another player|Այլ խաղացող|Другой игрок
+Players|Խաղացողներ|Игроки
+{0} online now|Հիմա ցանցում՝ {0}|Сейчас в сети: {0}
+Not connected|Կապ չկա|Нет связи
+You play alone for now. The game keeps trying to connect.|Առայժմ մենակ ես խաղում։ Խաղը շարունակում է միանալ։|Пока ты играешь один. Игра продолжает подключаться.
+Close to you|Քո մոտ է|Рядом с тобой
+Most businesses|Ամենաշատ բիզնեսները|Больше всего бизнесов
+Loading the city|Քաղաքը բեռնվում է|Город загружается
 Carving streets|Փողոցներն ենք բացում|Прокладываем улицы
 Laying pink stone|Վարդագույն տուֆն ենք շարում|Кладём розовый туф
 Planting trees|Ծառեր ենք տնկում|Сажаем деревья

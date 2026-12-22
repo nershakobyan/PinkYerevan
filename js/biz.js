@@ -9,7 +9,7 @@ import {PLACES} from './landmarks.js';
 import {cv} from './ground.js';
 import {fx} from './audio.js';
 import {tr,lang} from './lang.js';
-export const CREWS=[null,{n:'Copper Crew',c:'#b06a1f'},{n:'Night Shift',c:'#3d4f9e'},{n:'The Anvils',c:'#4c5a5e'},{n:'River Lot',c:'#1f7a63'}],MINE='#b3122f';
+export const CREWS=[null,{n:'Copper Crew',c:'#b06a1f'},{n:'Night Shift',c:'#3d4f9e'},{n:'The Anvils',c:'#4c5a5e'},{n:'River Lot',c:'#1f7a63'},{n:'Another player',c:'#6b3fa0'}],MINE='#b3122f';
 const SMALL=['Bakery','Coffee bar','Pharmacy','Bookshop','Flower shop','Wine cellar','Fruit shop','Barber','Barbecue house','Sweet shop','Shoe repair','Souvenir shop'],MID=['Restaurant','Night club','Print house','Dance school','Billiard hall','Guest house','Car wash','Carpet house'],BIG=['Apartment block','Hotel','Office block','Market hall','Cinema','Textile works','Cognac cellars'],FIRST=['Masis','Arev','Garun','Sipan','Lusin','Tsiran','Shirak','Aragil','Karmir','Hin Tun','Nur','Vardavar'];
 export const LV=[0,1,1.7,2.6,3.7,5],MAXL=5,CAP=60; // income is kept for up to 60 minutes
 const B=new Map(),grid=new Map(),hash=n=>{let t=Math.imul(n^0x9e3779b9,0x85ebca6b);t^=t>>>13;t=Math.imul(t,0xc2b2ae35);return((t^t>>>16)>>>0)/4294967296};
@@ -23,14 +23,18 @@ export function initBiz(scene,fxs,touch){const Q=[['memorial',230],['cathedral',
   const away=clamp((Date.now()-(save.seen||Date.now()))/6e4,0,CAP);let got=0;for(const q of mine()){const g=get(q),o=g.t;g.t=Math.min(rate(q)*CAP,g.t+rate(q)*away);got+=g.t-o}away>2&&got>1&&setTimeout(()=>toast('Your businesses earned '+am(got),'Collect it on your phone',5),4000);
   for(const q of B.values())if(get(q).o>=0)paint(q);
   visuals(scene,fxs,touch)}
-export const get=q=>save.biz[q.id]||q.d;
-export function set(q,o){const was=get(q);save.biz[q.id]={...was,...o};paint(q);sig='';persist();S.on.biz&&S.on.biz(q,was)}
-export const mine=()=>{const o=[];for(const id in save.biz)if(save.biz[id].o===0&&B.has(+id))o.push(B.get(+id));return o};
-export const color=o=>o===0?MINE:o>0?CREWS[o].c:'#2a1a1d',owner=q=>{const o=get(q).o;return o===0?'Yours':o>0?CREWS[o].n:'For sale'};
+// alone: the browser's save. online: a copy of the shared world, and every change is sent there
+let store=null,net=null;const st=()=>store||save.biz;
+export function useNet(n){net=n;store=n.pull;sig='';for(const q of B.values())paint(q)}
+export const take=(q,g)=>{if(g)store[q.id]=g;else delete store[q.id];paint(q);sig=''},owned=()=>Object.keys(st()).map(i=>B.get(+i)).filter(Boolean),isNet=()=>!!net;
+export const get=q=>st()[q.id]||q.d;
+export function set(q,o){const was=get(q),g={...was,...o};st()[q.id]=g;paint(q);sig='';let r;if(net){r=net.write(q,was,g)}persist();S.on.biz&&S.on.biz(q,was);return r}
+export const mine=()=>{const o=[];for(const id in st())if(st()[id].o===0&&B.has(+id))o.push(B.get(+id));return o};
+export const color=o=>o===0?MINE:o>0?CREWS[o].c:'#2a1a1d',owner=q=>{const g=get(q),o=g.o;return o===0?'Yours':o===5?g.n:o>0?CREWS[o].n:'For sale'};
 const paint=q=>paintB(q.b,get(q).hp<=0?'#1d1a1d':color(get(q).o));
-export const WAGE=6,rate=q=>{const g=get(q);return g.hp<=0?0:Math.max(0,q.price*.035*LV[g.l]-g.g*WAGE)};
+export const WAGE=6,rate=q=>rateOf(q,get(q)),rateOf=(q,g)=>{return g.hp<=0?0:Math.max(0,q.price*.035*LV[g.l]-g.g*WAGE)};
 export const total=()=>mine().reduce((a,q)=>a+rate(q),0),till=()=>mine().reduce((a,q)=>a+get(q).t,0);
-export function collect(){let s=0;for(const q of mine()){const g=get(q);s+=Math.floor(g.t);g.t=0}if(s>0)pay(s,'Income collected');return s}
+export function collect(){let s=0;for(const q of mine()){const g=get(q);const n=Math.floor(g.t);if(n<1)continue;s+=n;if(net)set(q,{t:0});else g.t=0}if(s>0)pay(s,'Income collected');return s}
 export const upCost=q=>Math.round(q.price*.6*get(q).l/50)*50,fixCost=q=>Math.round(q.price*.35/50)*50;
 // front door: the wall that looks at the street
 export function door(q){if(q.door)return q.door;const r=q.b.rings[0],N=nearestRoad(q.x,q.z,5,60,false)||{x:q.x+9,z:q.z};let best=null,bd=1e9;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<3)continue;const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(buildingAt(x+nx*.6,z+nz*.6)===q.b){nx=-nx;nz=-nz}const d=Math.hypot(N.x-x,N.z-z)-Math.min(L,12)*.4+(nx*(N.x-x)+nz*(N.z-z)<0?25:0)+(buildingAt(x+nx*.6,z+nz*.6)||buildingAt(x+nx*3,z+nz*3)||blocked(x+nx*.5,z+nz*.5,x+nx*6,z+nz*6)<1?60:0);if(d<bd){bd=d;best={wx:x,wz:z,nx,nz,L}}}
@@ -47,10 +51,10 @@ function visuals(scene,fxs,touch){FX=fxs;const N=touch?8:16,g=new T.PlaneGeometr
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;soot=new T.MeshStandardMaterial({map:t,transparent:true,roughness:1,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});visuals.scene=scene}
 function shell(q){const r=q.b.rings[0],p=[],uv=[],ix=[];let s=0;const cx=q.x,cz=q.z,y0=q.b.lo,y1=q.b.top;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;const D=[(b[1]-a[1])/L,-(b[0]-a[0])/L],sg=D[0]*((a[0]+b[0])/2-cx)+D[1]*((a[1]+b[1])/2-cz)<0?-1:1,k=p.length/3,o=.14*sg;for(const[P,u]of[[a,s],[b,s+L]])for(const y of[y0,y1]){p.push(P[0]+D[0]*o,y,P[1]+D[1]*o);uv.push(u/10,(y-y0)/10)}ix.push(k,k+1,k+2,k+1,k+3,k+2);s+=L}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,soot);visuals.scene.add(m);return m}
-function drawSign(s,q){const g=get(q),k=[q.id,g.o,g.l,g.hp<=0,lang()].join();if(s.k===k)return;s.k=k;const x=s.c.getContext('2d'),F='"Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.fillStyle=g.hp<=0?'#1a1514':color(g.o);x.fillRect(0,0,512,128);x.strokeStyle='rgba(255,244,232,.55)';x.lineWidth=5;x.strokeRect(6,6,500,116);x.fillStyle='#fff4e8';x.textAlign='center';x.textBaseline='middle';let f=46;do x.font=`700 ${f}px ${F}`;while(x.measureText(tr(q.name)).width>470&&(f-=3)>18);x.fillText(tr(q.name),256,48);x.font=`600 27px ${F}`;x.fillStyle='#ffd9a8';x.fillText(tr(g.hp<=0?'Wrecked':g.o<0?'For sale '+am(q.price):`${owner(q)}, level ${g.l}`),256,95);s.t.needsUpdate=true}
+function drawSign(s,q){const g=get(q),k=[q.id,g.o,g.l,g.hp<=0,g.n,lang()].join();if(s.k===k)return;s.k=k;const x=s.c.getContext('2d'),F='"Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.fillStyle=g.hp<=0?'#1a1514':color(g.o);x.fillRect(0,0,512,128);x.strokeStyle='rgba(255,244,232,.55)';x.lineWidth=5;x.strokeRect(6,6,500,116);x.fillStyle='#fff4e8';x.textAlign='center';x.textBaseline='middle';let f=46;do x.font=`700 ${f}px ${F}`;while(x.measureText(tr(q.name)).width>470&&(f-=3)>18);x.fillText(tr(q.name),256,48);x.font=`600 27px ${F}`;x.fillStyle='#ffd9a8';x.fillText(tr(g.hp<=0?'Wrecked':g.o<0?'For sale '+am(q.price):`${owner(q)}, level ${g.l}`),256,95);s.t.needsUpdate=true}
 export let close=[];
 export function update(dt){const p=S.player;for(const q of mine()){const g=get(q);if(g.hp>0)g.t=Math.min(rate(q)*CAP,g.t+rate(q)*dt/60)}
   for(const[q]of shells)if(Math.random()<dt*7){const D=door(q);if(Math.hypot(D.x-p.x,D.z-p.z)<170)FX.fire(D.wx+(Math.random()-.5)*D.L*.6,q.b.top-Math.random()*q.b.h*.7,D.wz+(Math.random()-.5)*2)}
   if((vt-=dt)>0)return;vt=.45;close=around(p.x,p.z,75);const near=close.slice(0,signs.length);signs.forEach((s,i)=>{const e=near[i];if(!e){s.m.visible=false;return}const q=e[1],D=door(q);drawSign(s,q);s.m.visible=true;s.m.position.set(D.wx+D.nx*.32,D.y+Math.min(3.5,q.b.h*.8),D.wz+D.nz*.32);s.m.rotation.y=Math.atan2(D.nx,D.nz);const w=Math.min(1,D.L/5);s.m.scale.set(w,w,1)});
-  const k=Object.keys(save.biz).filter(i=>save.biz[i].hp<=0).join();if(k!==sig){sig=k;const ids=new Set(k?k.split(',').map(Number):[]);for(const[q,m]of shells)if(!ids.has(q.id)){m.removeFromParent();m.geometry.dispose();shells.delete(q)}for(const i of ids){const q=B.get(i);if(q&&!shells.has(q))shells.set(q,shell(q))}}
+  const k=Object.keys(st()).filter(i=>st()[i].hp<=0).join();if(k!==sig){sig=k;const ids=new Set(k?k.split(',').map(Number):[]);for(const[q,m]of shells)if(!ids.has(q.id)){m.removeFromParent();m.geometry.dispose();shells.delete(q)}for(const i of ids){const q=B.get(i);if(q&&!shells.has(q))shells.set(q,shell(q))}}
   save.seen=Date.now()}
