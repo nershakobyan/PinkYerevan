@@ -8,8 +8,13 @@ import {map,toast,objective,say,banner,$} from './hud.js';
 import {fx} from './audio.js';
 import {tr,street} from './lang.js';
 const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
-export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},men:0,step:0,taken:0,seen:0};const KEY='pink-stone-yerevan-1';
-export const persist=()=>{save.money=Math.round(S.money);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0};const KEY='pink-stone-yerevan-1';
+let frozen=false; // set once another save is on disk and the page is about to reload
+export const persist=()=>{if(frozen)return;save.money=Math.round(S.money);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+// the online copy of a save. Businesses are not in it, they live in the shared world
+export const pack=()=>{save.money=Math.round(S.money);const{biz,uid,sv,pt,seen,...o}=save;return JSON.stringify(o)};
+export function adopt(text,uid,sv){const o=JSON.parse(text);if(!o||typeof o!=='object')throw Error('bad save');localStorage.setItem(KEY,JSON.stringify({...o,biz:{},uid,sv}));frozen=true}
+export const forget=()=>{frozen=true;try{localStorage.removeItem(KEY)}catch{}};
 export function restore(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){for(const k in save)if(typeof o[k]===typeof save[k])save[k]=o[k];save.cars=save.cars.filter(c=>TYPES[c]);if(!Array.isArray(save.guns))save.guns=[];if(!save.cars.length)save.cars=['sevan']}}catch{}S.name=save.name;S.money=save.money;S.tune=1+save.tune*.08}
 export const pay=(n,why)=>{S.money=Math.max(0,S.money+n);if(n>0)fx.coin();if(why)toast((n>0?'+':'')+am(n),why);persist()};
 export const J={cur:null,goal:null,prompt:null};let api,mark,marks,chev,sT=0,rT=0,cool=1,GAR;

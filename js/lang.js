@@ -1,5 +1,31 @@
 // Languages. English text is the key: tr() looks up a whole line first, then lines with {0} {1} gaps.
-const T=`You are online|Դու ցանցում ես|Ты в сети
+const T=`I have a saved game (Google)|Ունեմ պահված խաղ (Google)|У меня есть сохранённая игра (Google)
+No saved game found. Pick a name to start.|Պահված խաղ չգտնվեց։ Ընտրիր անուն ու սկսիր։|Сохранённая игра не найдена. Выбери имя и начинай.
+Could not sign in|Չհաջողվեց մուտք գործել|Не удалось войти
+Google sign-in is not set up yet|Google-ով մուտքը դեռ միացված չէ|Вход через Google ещё не настроен
+Allow pop-ups and try again|Թույլատրիր բացվող պատուհանները ու նորից փորձիր|Разреши всплывающие окна и попробуй снова
+Try again later|Փորձիր ավելի ուշ|Попробуй позже
+Progress saved to Google|Առաջընթացը պահված է Google-ում|Прогресс сохранён в Google
+Sign in on any device to continue|Շարունակելու համար մուտք գործիր ցանկացած սարքից|Войди на любом устройстве, чтобы продолжить
+Your game is open on another device|Խաղդ բաց է այլ սարքում|Твоя игра открыта на другом устройстве
+Reload this page to play here|Այստեղ խաղալու համար թարմացրու էջը|Обнови страницу, чтобы играть здесь
+Saved progress|Պահված առաջընթաց|Сохранённый прогресс
+Saved to your Google account|Պահված է քո Google հաշվում|Сохранено в твоём аккаунте Google
+Only this browser can open it|Միայն այս բրաուզերով է բացվում|Открывается только в этом браузере
+Your progress is saved to your Google account. Sign in with it on any phone or computer to continue.|Առաջընթացդ պահված է Google հաշվումդ։ Շարունակելու համար մուտք գործիր դրանով ցանկացած հեռախոսից կամ համակարգչից։|Твой прогресс сохранён в аккаунте Google. Войди с ним на любом телефоне или компьютере, чтобы продолжить.
+Sign out|Դուրս գալ հաշվից|Выйти
+Your game stays saved|Խաղդ մնում է պահված|Игра останется сохранённой
+Sign in once, and your money, cars, businesses and crew open on any phone or computer. Other players never see your email.|Մեկ անգամ մուտք գործիր, ու փողդ, մեքենաներդ, բիզնեսներդ ու խումբդ կբացվեն ցանկացած հեռախոսով կամ համակարգչով։ Մյուս խաղացողները էլ. հասցեդ չեն տեսնում։|Войди один раз, и деньги, машины, бизнесы и банда откроются на любом телефоне или компьютере. Другие игроки не видят твою почту.
+Continue with Google|Շարունակել Google-ով|Продолжить с Google
+Keeps the game you have now|Պահպանում է քո այս խաղը|Сохранит твою нынешнюю игру
+Sign in|Մուտք|Войти
+This Google account already has a saved game. You can open only one of them.|Այս Google հաշիվն արդեն ունի պահված խաղ։ Կարող ես բացել դրանցից միայն մեկը։|В этом аккаунте Google уже есть сохранённая игра. Открыть можно только одну.
+Open the saved game|Բացել պահված խաղը|Открыть сохранённую игру
+The game on this device will be lost|Այս սարքի խաղը կկորչի|Игра на этом устройстве пропадёт
+Stay in this game|Մնալ այս խաղում|Остаться в этой игре
+Nothing changes|Ոչինչ չի փոխվում|Ничего не изменится
+Stay|Մնալ|Остаться
+You are online|Դու ցանցում ես|Ты в сети
 Other players share this city with you|Այս քաղաքում այլ խաղացողներ էլ կան|В этом городе есть и другие игроки
 Could not connect|Չհաջողվեց միանալ|Не удалось подключиться
 You play alone for now|Առայժմ մենակ ես խաղում|Пока ты играешь один

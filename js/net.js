@@ -6,19 +6,38 @@ import {S,newCar,settle,addHeat} from './sim.js';
 import {TYPES} from './cars.js';
 import {person,O} from './people.js';
 import {clamp,damp,wrap,ground} from './core.js';
-import {save,pay} from './missions.js';
+import {save,pay,persist,pack,adopt,forget} from './missions.js';
 import {toast,say} from './hud.js';
 import * as BZ from './biz.js';
 import * as WP from './weapons.js';
 import {cv} from './ground.js';
 import {fx} from './audio.js';
-export const N={on:false,uid:null,names:new Map(),players:new Map(),state:CONFIG?'off':'none',attack:null};
+export const N={on:false,uid:null,names:new Map(),players:new Map(),state:CONFIG?'off':'none',attack:null,ready:false,google:false,paused:false};
 const V='https://www.gstatic.com/firebasejs/13.5.1/',CELL=500,SHIELD=600000,cell=(x,z)=>Math.floor(x/CELL)+50+'_'+(Math.floor(z/CELL)+50);
 let F,db,off=0,scene,FX,cellNow=null,subs=new Map(),sendT=0,last='',idle=0,shots=0,boom=null,tries=0,alertT=-99,beat=0,hitT=new Map();
 const now=()=>Date.now()+off,ref=p=>F.ref(db,p),me=()=>N.uid;
 export function initNet(s,fxs){scene=s;FX=fxs}
-async function start(){N.state='wait';try{const[app,auth,d]=await Promise.all(['app','auth','database'].map(k=>import(V+`firebase-${k}.js`)));F=d;const a=app.initializeApp(CONFIG),au=auth.getAuth(a);db=d.getDatabase(a);if(CONFIG.test){auth.connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true});d.connectDatabaseEmulator(db,'127.0.0.1',9000)}
-    N.uid=(await auth.signInAnonymously(au)).user.uid;F.onValue(ref('.info/serverTimeOffset'),s=>off=s.val()||0);
+let AU,au,loading=null;
+// Firebase loads early, so the Google button works on the name screen. Nobody is signed in by this.
+export function prepare(){return loading??=(async()=>{const[app,auth,d]=await Promise.all(['app','auth','database'].map(k=>import(V+`firebase-${k}.js`)));F=d;AU=auth;const a=app.initializeApp(CONFIG);au=auth.getAuth(a);db=d.getDatabase(a);if(CONFIG.test){auth.connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true});d.connectDatabaseEmulator(db,'127.0.0.1',9000)}await au.authStateReady();N.google=!!au.currentUser&&!au.currentUser.isAnonymous;N.ready=true})().catch(e=>{loading=null;throw e})}
+const why=e=>{const c=e.code||'';if(/popup-closed|cancelled-popup/.test(c))return;toast('Could not sign in',/operation-not-allowed|unauthorized-domain/.test(c)?'Google sign-in is not set up yet':/popup-blocked/.test(c)?'Allow pop-ups and try again':'Try again later',5);console.warn('sign in',c||e.message)};
+const popup=link=>{const p=new AU.GoogleAuthProvider();if(CONFIG.test){const c=AU.GoogleAuthProvider.credential(window.TESTID);return link?AU.linkWithCredential(au.currentUser,c):AU.signInWithCredential(au,c)}p.setCustomParameters({prompt:'select_account'});return link?AU.linkWithPopup(au.currentUser,p):AU.signInWithPopup(au,p)};
+const fetchSave=async uid=>{const s=await F.get(ref('save/'+uid));return s.val()};
+// open an online save here. A new time stamp makes any other open device pause
+async function take(uid,r){N.paused=true;const t=Math.round(now());await F.set(ref('save/'+uid),{v:r.v,t});adopt(r.v,uid,t);location.reload()}
+// name screen: true = a saved game was found and the page reloads with it
+export async function resume(){try{const u=(await popup(false)).user;N.google=true;const r=await fetchSave(u.uid);if(!r)return false;await take(u.uid,r);return true}catch(e){why(e);return null}}
+// in the game: 'ok', 'other' = this Google account already has a game, or null
+let other=null;export async function link(){try{await popup(true);N.google=true;await upload();toast('Progress saved to Google','Sign in on any device to continue',5);return'ok'}catch(e){if(/credential-already-in-use|email-already-in-use/.test(e.code||'')){other=AU.GoogleAuthProvider.credentialFromError(e);return'other'}why(e);return null}}
+export async function loadOther(){try{const u=(await(other?AU.signInWithCredential(au,other):popup(false))).user,r=await fetchSave(u.uid);if(r)await take(u.uid,r);else location.reload()}catch(e){why(e)}}
+export async function signOut(){try{await upload();N.paused=true;await AU.signOut(au);forget();location.reload()}catch(e){why(e)}}
+// the save goes up when something changed, at most every few seconds. save.sv is the online copy this device has seen, save.pt the last one it sent
+let sent='',saveT=5,busy=false;
+export async function upload(){if(!N.on||N.paused||busy)return;const v=pack();if(v===sent)return;busy=true;try{const t=Math.round(now());pending=save.pt=t;save.uid=me();persist();await F.set(ref('save/'+me()),{v,t});sent=v;save.sv=t;save.uid=me();persist()}catch(e){console.warn('save',e.message)}finally{busy=false}}
+let pending=0;
+async function sync(){const r=await fetchSave(me());if(r&&(save.uid!==me()||save.sv!==r.t&&save.pt!==r.t)){N.paused=true;await take(me(),r);return false}
+  F.onValue(ref('save/'+me()),s=>{const r=s.val();if(!r||N.paused||r.t===save.sv||r.t===pending)return;N.paused=true;toast('Your game is open on another device','Reload this page to play here',9)});return true}
+async function start(){N.state='wait';try{await prepare();N.uid=(au.currentUser||(await AU.signInAnonymously(au)).user).uid;let ok=true;try{ok=await sync()}catch(e){console.warn('save',e.message)}if(!ok)return;const d=F;F.onValue(ref('.info/serverTimeOffset'),s=>off=s.val()||0);
     F.onValue(ref('.info/connected'),s=>{const c=s.val()===true;if(c){F.onDisconnect(ref('on/'+me())).remove();F.set(ref('on/'+me()),S.name||'Player');cellNow=null}else if(N.on)toast('Connection lost','Trying again');N.link=c});
     F.onValue(ref('on'),s=>{N.names=new Map(Object.entries(s.val()||{}))});F.onChildAdded(ref('hits/'+me()),s=>{const h=s.val();F.remove(s.ref);gotHit(h)});
     F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';toast('You are online','Other players share this city with you',4)}else merge(v)});
@@ -56,7 +75,7 @@ function drive(c,dt){const q=c.net;move(q,dt);c.x=q.x;c.z=q.z;c.yaw=q.yaw;c.vx=q
 function move(q,dt){const lag=S.time-q.at;if(lag<.6){q.tx+=q.vx*dt;q.tz+=q.vz*dt}q.x=damp(q.x,q.tx,9,dt);q.z=damp(q.z,q.tz,9,dt);q.yaw+=wrap(q.tyaw-q.yaw)*Math.min(1,dt*10)}
 function label(q){if(!q.tag){const c=cv(256,64),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;q.tag=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));q.tag.canvas=c;scene.add(q.tag)}const x=q.tag.canvas.getContext('2d');x.clearRect(0,0,256,64);x.font='700 32px "Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const w=Math.min(250,x.measureText(q.n).width+26);x.fillStyle='rgba(42,26,29,.8)';x.beginPath();x.roundRect(128-w/2,8,w,48,14);x.fill();x.fillStyle='#fff4e8';x.fillText(q.n,128,33,236);q.tag.material.map.needsUpdate=true}
 let wait=1;
-export function update(dt){if(N.state==='none')return;if(N.state==='off'){if((wait-=dt)<0)start();return}if(!N.on)return;if(N.link)send(dt);S.netBlips=[];if(N.attack&&S.time-N.attack.t>45)N.attack=null;
+export function update(dt){if(N.state==='none')return;if(N.state==='off'){if((wait-=dt)<0)start();return}if(!N.on)return;if(N.link&&!N.paused)send(dt);if((saveT-=dt)<0){saveT=8;upload()}S.netBlips=[];if(N.attack&&S.time-N.attack.t>45)N.attack=null;
   for(const q of N.players.values()){if(S.time-q.at>12){drop(q);continue}const p=q.ped;if(q.owe&&(q.oweT=(q.oweT||0)-dt)<0){q.oweT=.25;flush(q)}q.hot=S.time-(q.hostile??-999)<25;p.angry=q.hot;
     if(q.car){if(!S.cars.includes(q.car))S.cars.push(q.car);p.hide=true}else{move(q,dt);q.y=ground(q.x,q.z,q.ty+.6);if(Math.abs(q.y-q.ty)>3)q.y=q.ty;p.hide=false;const v=q.spd;p.amp=damp(p.amp,v>4?1.25:v>.3?.66:0,10,dt);p.phase+=dt*(v>4?11.5:v*2.5);p.tumble=damp(p.tumble||0,q.mode===9?-1.5:0,8,dt)}
     p.held=q.car?0:q.held;p.mode=q.mode===9?0:q.mode;p.down=0;p.x=q.x;p.y=q.y;p.z=q.z;p.yaw=q.yaw;if(!S.peds.includes(p))S.peds.push(p);const d=Math.hypot(q.x-S.player.x,q.z-S.player.z),k=clamp(d/22,1,3.2);q.tag.visible=d<110;q.tag.position.set(q.x,q.y+(q.car?1.95:2.15)+k*.12,q.z);q.tag.scale.set(1.5*k,.375*k,1);S.netBlips.push({x:q.x,z:q.z,c:q.hot?'#ff2d4d':'#6b3fa0',t:(q.n||'?')[0].toUpperCase()})}}

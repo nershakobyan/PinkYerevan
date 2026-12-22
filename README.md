@@ -16,14 +16,15 @@ Then open http://localhost:8000. It needs an internet connection for three.js an
 
 ## Online play
 
-Off until `js/online.js` holds the web config of a Firebase project (free Spark plan, no card).
+`js/online.js` holds the web config of a Firebase project (free Spark plan, no card). Set it to `null` to play alone.
 
-1. In the Firebase console: turn on Authentication > Anonymous, and create a Realtime Database.
+1. In the Firebase console: turn on Authentication > Anonymous and Google, add the game's address under Authentication > Settings > Authorized domains, and create a Realtime Database.
 2. Paste `database.rules.json` into the database's Rules tab and publish.
 3. Copy the project's web config into `js/online.js`. It must include `databaseURL`.
 
 Shared: businesses, guards, damage, players near you, hits. Each player keeps their own money, jobs, traffic and police.
-Money lives in the player's browser, so the rules cannot stop someone from editing their own money.
+Progress is saved under `save/{player}`, readable only by that player. Signing in with Google opens it on any device.
+Money is counted in the player's browser, so the rules cannot stop someone from editing their own money.
 
 ## Credits
 
