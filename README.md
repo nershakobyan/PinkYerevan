@@ -39,3 +39,5 @@ Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevat
 `data/looks.json` gives about 3,100 buildings their period, stone and number of floors. It is made by `tools/looks.py` from OpenStreetMap addresses (© OpenStreetMap contributors, ODbL) and a hand-written list of known buildings. The facades (`js/facades.js`) and the special buildings (`js/icons.js`) are our own drawings; no photos are used in the game.
 
 Traffic lights, stops, drinking fountains, benches, bins, statues, trolleybus wires, kerb parking and the kind of each shop come from OpenStreetMap (© OpenStreetMap contributors) through `tools/street.py`. Signs name the trade, never a real business.
+
+The surface of walls, pavements and asphalt is real photographed material from [Poly Haven](https://polyhaven.com) (CC0, free for any use), prepared by `tools/photos.py`: medieval_blocks_03, sandstone_blocks_08, sandstone_blocks_05, concrete_wall_008, sandstone_cracks, rectangular_paving, asphalt_04.

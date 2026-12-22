@@ -11,6 +11,7 @@ import {makeTrees} from './nature.js';
 import {makeLandmarks} from './landmarks.js';
 import {S,newCar,populate,initParked,step,smooth,nearestCar,useParked,addHeat} from './sim.js';
 import {makePost} from './post.js';
+import {PH as PHO,loadPhotos} from './photo.js';
 import {makeStreet} from './street.js';
 import {makeGrass,makeProps,makeFx} from './detail.js';
 import {makeTouch,isTouch} from './touch.js';
@@ -33,7 +34,7 @@ const say=t=>{$('msg').textContent=tr(t);return new Promise(r=>setTimeout(r,20))
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.3,14000);const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio,q.px)*res);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
 async function boot(){
-  await load(p=>$('bar').firstChild.style.width=p*60+'%');await say('Carving streets');makeTextures();const sky=makeSky(scene,R);sky.setShadow(q.shR,q.shadow);const h0=scene.children.length;makeHorizon(scene);const horizon=scene.children.slice(h0);makeTerrain(scene,q);const roads=makeRoads(scene);const lamps=makeLamps(scene,touch0?150:450,touch0?190:380);
+  await load(p=>$('bar').firstChild.style.width=p*60+'%');PHO.lite=touch0;await loadPhotos(touch0,q.an||4);await say('Carving streets');makeTextures();const sky=makeSky(scene,R);sky.setShadow(q.shR,q.shadow);const h0=scene.children.length;makeHorizon(scene);const horizon=scene.children.slice(h0);makeTerrain(scene,q);const roads=makeRoads(scene);const lamps=makeLamps(scene,touch0?150:450,touch0?190:380);
   await say('Laying pink stone');try{await Promise.race([document.fonts.load('700 48px "Noto Sans Armenian"','Հաց'),new Promise(r=>setTimeout(r,1800))])}catch{}const bl=makeBuildings(scene,q);makeOuterCity(scene);await say('Planting trees');const trees=makeTrees(scene,R,q),h1=scene.children.length,lm=makeLandmarks(scene,touch0),marks3=scene.children.slice(h1),cars=makeCars(scene,q),ppl=makePeople(scene,U.uTime,90,q);
   MS.restore();const post=makePost(R,{ao:!touch0,samples:touch0?2:4,mips:touch0?4:6}),grass=touch0?null:makeGrass(scene,7000,40),street=await makeStreet(scene,bl,touch0),props=makeProps(scene,lamps.list,street.benches,touch0?40:130,touch0?70:150),fxs=makeFx(scene),wthr=WX.makeWeather(scene,touch0);
   S.player=person({x:0,z:0,shirt:'#e8e0d2',pants:'#22262d',skin:'#dcaa88',opt:O.jacket|O.beard,coat:'#4a3226',female:false,old:false,seed:.1,scale:1.02,girth:1,keep:true});const N=nearestRoad(-60,40,2);S.car=newCar(MS.save.cars.at(-1),N.x,N.z,Math.atan2(N.dx,N.dz),{color:MS.save.cars.at(-1)==='arpa'?'#d8452b':TYPES[MS.save.cars.at(-1)].colors[0],keep:true});S.cars.push(S.car);S.player.x=N.x;S.player.z=N.z;S.player.y=S.car.y;if(touch0){S.maxTraffic=14;S.maxPeds=22;S.parkR=95}initParked();populate();
