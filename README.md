@@ -26,6 +26,10 @@ Shared: businesses, guards, damage, players near you, hits. Each player keeps th
 Progress is saved under `save/{player}`, readable only by that player. Signing in with Google opens it on any device.
 Money is counted in the player's browser, so the rules cannot stop someone from editing their own money.
 
+## Updating
+
+After changing anything in `js/`, run `python3 tools/stamp.py` before committing. It gives changed scripts a new address, so players get the update on their next page load.
+
 ## Credits
 
 Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevation: Terrain Tiles on AWS. 3D engine: three.js (MIT).
