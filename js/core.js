@@ -1,4 +1,5 @@
 // World data: terrain heights, bridges, collision walls, road graph, routing.
+import {applyLooks} from './facades.js';
 export const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, sstep=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
 export const TAU=Math.PI*2, wrap=a=>{a=(a+Math.PI)%TAU;return a<0?a+Math.PI:a-Math.PI}, damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -7,7 +8,7 @@ export const W={buildings:[],nodes:[],edges:[],names:[],decks:[],landmarks:{}};
 const undelta=a=>{const o=[];let x=0,z=0;for(let i=0;i<a.length;i+=2){x+=a[i];z+=a[i+1];o.push([x/10,z/10])}return o};
 
 export async function load(progress){
-  const files={terrain:491,horizon:64,roads:416,buildings:874,land:75,trees:393,paths:138},tot=Object.values(files).reduce((a,b)=>a+b)*1024;let got=0;
+  const files={terrain:491,horizon:64,roads:416,buildings:874,looks:79,land:75,trees:393,paths:138},tot=Object.values(files).reduce((a,b)=>a+b)*1024;let got=0;
   const out={};
   await Promise.all(Object.keys(files).map(async k=>{
     const r=await fetch(`data/${k}.json`);if(!r.ok)throw Error(`Could not load data/${k}.json`);
@@ -34,9 +35,9 @@ export async function load(progress){
   W.edges.forEach(e=>{e.main=W.nodes[e.a].main;hashLine(eGrid,40,e,e.p)});
   for(const e of W.edges)if(e.f&1)addBridge(e);
   // buildings
-  W.buildings=out.buildings.map(([st,h,fl,seed,sp,name,...r],id)=>{
+  const look=applyLooks(out.looks);W.buildings=out.buildings.map(([st,h,fl,seed,sp,name,...r],id)=>{
     const rings=r.map(undelta);let lo=1e9,hi=-1e9,x=0,z=0;for(const p of rings[0]){const g=terrain(p[0],p[1]);lo=Math.min(lo,g);hi=Math.max(hi,g);x+=p[0];z+=p[1]}
-    const k=rings[0].length,b={id,st,h:h/10,fl,seed,sp,name,rings,x:x/k,z:z/k,lo,y0:lerp(lo,hi,.6)};b.top=b.y0+b.h;if(sp)W.landmarks[sp]=b;return b}).filter(b=>b.sp||Math.hypot(b.x+4,b.z-6)>30); // the middle of Republic Square is open
+    const k=rings[0].length,b={id,st,h:h/10,fl,seed,sp,name,rings,x:x/k,z:z/k,lo,y0:lerp(lo,hi,.6)};look(id,b);b.top=b.y0+b.h;if(sp)W.landmarks[sp]=b;return b}).filter(b=>b.sp||Math.hypot(b.x+4,b.z-6)>30); // the middle of Republic Square is open
   W.solid=b=>{for(const r of b.rings)for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];addWall(p[0],p[1],q[0],q[1],b.lo-8,b.top)}
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of b.rings[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
     for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++)push(bGrid,i,j,b)};

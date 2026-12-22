@@ -33,3 +33,7 @@ After changing anything in `js/`, run `python3 tools/stamp.py` before committing
 ## Credits
 
 Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevation: Terrain Tiles on AWS. Weather: Open-Meteo.com (CC BY 4.0, free for non-commercial use). 3D engine: three.js (MIT).
+
+## How the streets were made
+
+`data/looks.json` gives about 3,100 buildings their period, stone and number of floors. It is made by `tools/looks.py` from OpenStreetMap addresses (© OpenStreetMap contributors, ODbL) and a hand-written list of known buildings. The facades (`js/facades.js`) and the special buildings (`js/icons.js`) are our own drawings; no photos are used in the game.

@@ -3,6 +3,7 @@ import * as T from 'three';
 import {W,rng,lerp,clamp,terrain} from './core.js';
 import {U,noise,snowFn,wxU} from './env.js';
 import {cv} from './ground.js';
+import {EXTRA,drawFacade,table,dress,Rails,railTex} from './facades.js';
 import {grandFloors,isGrand,BAY} from './square.js';
 // ---- facade atlas. Each tile is one window bay x one floor. Two canvases: colour (alpha = takes stone tint) and relief/glass.
 const N=256;
@@ -41,34 +42,37 @@ function drawTile(st,va){
   if(st!==3&&va===0){const l=a.createLinearGradient(0,N-70,0,N);l.addColorStop(0,'rgba(60,45,40,0)');l.addColorStop(1,'rgba(60,45,40,.4)');a.fillStyle=l;a.fillRect(0,N-70,N,70)}
   return[a.getImageData(0,0,N,N).data,h.getImageData(0,0,N,N).data]}
 function atlas(an){
-  const L=STY*VAR+11,C=new Uint8Array(N*N*4*L),D=new Uint8Array(N*N*4*L);
-  for(let l=0;l<L;l++){let a,h;if(l<STY*VAR)[a,h]=drawTile(l/VAR|0,l%VAR);else if(l>=26&&l<34)[a,h]=drawTile(8+((l-26)>>2),(l-26)%VAR);else if(l===34){const A=cv(N),x=A.getContext('2d'),r=rng(l);x.fillStyle='#a9a6a2';x.fillRect(0,0,N,N);for(let i=0;i<4;i++){const v=164+r()*14;x.fillStyle=`rgb(${v},${v-2},${v-5})`;x.fillRect(i*64,0,62,N);x.fillStyle='rgba(30,28,28,.22)';x.fillRect(i*64+62,0,2,N)}for(let i=0;i<9;i++){x.fillStyle=`rgba(${r()<.6?'60,56,54':'215,208,198'},.22)`;x.fillRect(r()*N,r()*N,20+r()*60,14+r()*50)}a=x.getImageData(0,0,N,N).data;for(let i=0;i<N*N*4;i+=4){const v=(r()-.5)*26;a[i]+=v;a[i+1]+=v;a[i+2]+=v}h=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){h[i*4]=a[i*4]*.6;h[i*4+2]=255}}else{const A=cv(N),x=A.getContext('2d'),r=rng(l),rf=l%2;x.fillStyle=rf?'#b4b0aa':'#cfcfcf';x.fillRect(0,0,N,N);if(rf){for(let i=0;i<8;i++){x.fillStyle='rgba(40,30,30,.35)';x.fillRect(i*32,0,3,N);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(i*32+3,0,3,N)}}else for(let j=0;j<8;j++)for(let i=-1;i<5;i++){const v=190+r()*50;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(i*64+(j%2)*32+1,j*32+1,62,30)}a=x.getImageData(0,0,N,N).data;h=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){h[i*4]=rf?a[i*4]:128+(a[i*4]-200)*.4;h[i*4+2]=255}}
+  const L=STY*VAR+11+EXTRA,C=new Uint8Array(N*N*4*L),D=new Uint8Array(N*N*4*L);
+  for(let l=0;l<L;l++){let a,h;if(l<STY*VAR)[a,h]=drawTile(l/VAR|0,l%VAR);else if(l>=26&&l<34)[a,h]=drawTile(8+((l-26)>>2),(l-26)%VAR);else if(l>34)[a,h]=drawFacade(l-35);else if(l===34){const A=cv(N),x=A.getContext('2d'),r=rng(l);x.fillStyle='#a9a6a2';x.fillRect(0,0,N,N);for(let i=0;i<4;i++){const v=164+r()*14;x.fillStyle=`rgb(${v},${v-2},${v-5})`;x.fillRect(i*64,0,62,N);x.fillStyle='rgba(30,28,28,.22)';x.fillRect(i*64+62,0,2,N)}for(let i=0;i<9;i++){x.fillStyle=`rgba(${r()<.6?'60,56,54':'215,208,198'},.22)`;x.fillRect(r()*N,r()*N,20+r()*60,14+r()*50)}a=x.getImageData(0,0,N,N).data;for(let i=0;i<N*N*4;i+=4){const v=(r()-.5)*26;a[i]+=v;a[i+1]+=v;a[i+2]+=v}h=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){h[i*4]=a[i*4]*.6;h[i*4+2]=255}}else{const A=cv(N),x=A.getContext('2d'),r=rng(l),rf=l%2;x.fillStyle=rf?'#b4b0aa':'#cfcfcf';x.fillRect(0,0,N,N);if(rf){for(let i=0;i<8;i++){x.fillStyle='rgba(40,30,30,.35)';x.fillRect(i*32,0,3,N);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(i*32+3,0,3,N)}}else for(let j=0;j<8;j++)for(let i=-1;i<5;i++){const v=190+r()*50;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(i*64+(j%2)*32+1,j*32+1,62,30)}a=x.getImageData(0,0,N,N).data;h=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){h[i*4]=rf?a[i*4]:128+(a[i*4]-200)*.4;h[i*4+2]=255}}
     const o=l*N*N*4;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const s=((N-1-y)*N+x)*4,d=o+(y*N+x)*4;C[d]=a[s];C[d+1]=a[s+1];C[d+2]=a[s+2];C[d+3]=h[s+2];
       const q=(i,j)=>h[(Math.min(N-1,Math.max(0,N-1-y+j))*N+Math.min(N-1,Math.max(0,x+i)))*4];D[d]=clamp(128+(q(-1,0)-q(1,0))*.62,0,255);D[d+1]=clamp(128+(q(0,1)-q(0,-1))*.62,0,255);D[d+2]=h[s+1];D[d+3]=h[s]}}
   const mk=(d,s)=>{const t=new T.DataArrayTexture(d,N,N,L);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=an;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
   return[mk(C,true),mk(D,false)]}
 const PAL={8:['#dcbfa4','#cfa890','#e6d5bf','#c2b2a4','#d9ab94','#e2c6a6','#b8aaa0'],9:['#dba089','#c98e7c','#e2b397','#b98474','#d8a888','#8f8683','#e6bd9d'],0:['#e0a28c','#d9937c','#e6b093','#d8a07a','#cf8d7c','#e3b7a0','#c98a78','#dcae8c'],1:['#dba48e','#c9a28e','#d7b79c','#c48f7d','#b9a79a','#dcb493','#a89a94','#cf9b80'],2:['#cfc4b6','#bfb8b0','#d6c6ae','#c9b4a2','#b4b2ae','#d9cfc0'],3:['#ffffff','#e8eef0','#f0e4d6'],4:['#d8c6ae','#c9a48c','#e4d8c4','#b79c88','#d4b092','#bdb3a6','#e0bca0'],5:['#9a8d84','#a86f55','#8e8a86','#b59a80','#6f7f86'],6:['#c9a896','#b7a79c','#d8b69c','#8f8682','#d0a48c']};
 const ROOF=['#7d3f34','#8c4a3a','#6e5a52','#9a5a44','#5f5a5a','#7b6f68','#a0684e'];
-class Buf{constructor(){this.p=[];this.n=[];this.u=[];this.s=[];this.c=[];this.i=[];this.k=0}
-  v(x,y,z,nx,ny,nz,u,v,a,b,c,d,col){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.u.push(u,v);this.s.push(a,b,c,d);this.c.push(col.r,col.g,col.b);return this.k++}
+const grow=(a,n)=>{if(n<=a.length)return a;const b=new a.constructor(Math.max(n,a.length*2));b.set(a);return b};
+class Buf{constructor(){this.P=new Float32Array(3072);this.N=new Int8Array(3072);this.U=new Float32Array(2048);this.S=new Float32Array(4096);this.C=new Uint8Array(3072);this.T=new Uint8Array(3072);this.i=[];this.k=0;this.tr=null}
+  v(x,y,z,nx,ny,nz,u,v,a,b,c,d,col){const k=this.k++,j=k*3;if(j+3>this.P.length)for(const[n,m]of[['P',3],['N',3],['U',2],['S',4],['C',3],['T',3]])this[n]=grow(this[n],(k+1)*m);const{P,N,U,S,C,T}=this,t=this.tr||col,f=v=>v<0?0:v>1?255:v*255;
+    P[j]=x;P[j+1]=y;P[j+2]=z;N[j]=nx*127;N[j+1]=ny*127;N[j+2]=nz*127;U[k*2]=u;U[k*2+1]=v;S[k*4]=a;S[k*4+1]=b;S[k*4+2]=c;S[k*4+3]=d;C[j]=f(col.r);C[j+1]=f(col.g);C[j+2]=f(col.b);T[j]=f(t.r);T[j+1]=f(t.g);T[j+2]=f(t.b);return k}
   q(a,b,c,d){this.i.push(a,b,c,a,c,d)}
-  geo(){const g=new T.BufferGeometry(),f=(n,a,s,C,nm)=>g.setAttribute(n,new T.BufferAttribute(new C(a),s,nm));f('position',this.p,3,Float32Array);g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(this.n,v=>v*127),3,true));f('uv',this.u,2,Float32Array);f('bs',this.s,4,Float32Array);g.setAttribute('tn',new T.BufferAttribute(Uint8Array.from(this.c,v=>clamp(v)*255),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(this.i),1));g.computeBoundingSphere();return g}}
+  geo(){const g=new T.BufferGeometry(),n=this.k,f=(nm,a,m,no)=>g.setAttribute(nm,new T.BufferAttribute(a.slice(0,n*m),m,no));f('position',this.P,3);f('normal',this.N,3,true);f('uv',this.U,2);f('bs',this.S,4);f('tn',this.C,3,true);f('tt',this.T,3,true);g.setIndex(new T.BufferAttribute(new Uint32Array(this.i),1));g.computeBoundingSphere();this.P=this.N=this.U=this.S=this.C=this.T=null;this.i={length:this.i.length};return g}}
 // shop signs: even bays in Armenian, odd bays in English
 const SHOPS=[['ՀԱՑ','Fresh bread','#7a4a1c'],['ՍՈՒՐՃ','Coffee','#3b2a22'],['ԴԵՂԱՏՈՒՆ','Pharmacy','#0f5a3c'],['ԳՐՔԵՐ','Books','#1f3f57'],['ԾԱՂԻԿՆԵՐ','Flowers','#8a2f55'],['ԳԻՆԻ','Wine house','#5a1226'],['ՄՐԳԵՐ','Fruit','#8a5a10'],['ՎԱՐՍԱՎԻՐԱՆՈՑ','Barber','#23262b'],['ԽՈՐՈՎԱԾ','Barbecue','#8f2a16'],['ՔԱՂՑՐԱՎԵՆԻՔ','Sweets','#a3455c'],['ԿՈՇԻԿ','Shoes','#4a3a5c'],['ՀՈՒՇԱՆՎԵՐՆԵՐ','Souvenirs','#1f4a57']];
 function signs(an){const c=cv(1024,960),x=c.getContext('2d');SHOPS.forEach(([a,b,col],i)=>[a,b].forEach((t,j)=>{const X=j*512,Y=i*80;x.fillStyle=col;x.fillRect(X,Y,512,80);x.fillStyle='rgba(255,255,255,.1)';x.fillRect(X,Y,512,6);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X,Y+72,512,8);x.fillStyle='#fff3dc';x.textAlign='center';x.textBaseline='middle';let f=50;do x.font=`700 ${f}px "Noto Sans Armenian",system-ui,sans-serif`;while(x.measureText(t).width>450&&(f-=3)>20);x.fillText(t,X+256,Y+41)}));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;return t}
 export function facadeMaterial(q){
   const[tc,td]=atlas(q.an),NR=(q.room||60).toFixed(1),m=new T.MeshStandardMaterial({roughness:.9,metalness:0,envMapIntensity:1});
-  m.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{ts:{value:signs(q.an)},tc:{value:tc},td:{value:td},uNight:U.uNight,uTime:U.uTime});
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 bs;attribute vec3 tn;varying vec4 B;varying vec3 tnt,wp,wn;varying vec2 fu;').replace('#include <begin_vertex>','#include <begin_vertex>\nB=bs;tnt=tn;fu=uv;wp=position;wn=normal;');
+  m.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{ts:{value:signs(q.an)},tc:{value:tc},td:{value:td},uNight:U.uNight,uTime:U.uTime,lt:{value:table(35)}});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 bs;attribute vec3 tn,tt;varying vec4 B;varying vec3 tnt,trm,wp,wn;varying vec2 fu;').replace('#include <begin_vertex>','#include <begin_vertex>\nB=bs;tnt=tn;trm=tt;fu=uv;wp=position;wn=normal;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      precision highp sampler2DArray;uniform sampler2DArray tc,td;uniform sampler2D ts;float itr=0.,sgn=0.;uniform float uNight,uTime;varying vec4 B;varying vec3 tnt,wp,wn;varying vec2 fu;vec4 BR;float gls,lit;vec4 rel;${noise}${snowFn}`).replace('#include <color_fragment>',`#include <color_fragment>
+      precision highp sampler2DArray;uniform sampler2DArray tc,td;uniform sampler2D ts;float itr=0.,sgn=0.;uniform float uNight,uTime;varying vec4 B;varying vec3 tnt,trm,wp,wn;varying vec2 fu;uniform float lt[80];vec4 BR;float gls,lit;vec4 rel;${noise}${snowFn}`).replace('#include <color_fragment>',`#include <color_fragment>
 {float up=smoothstep(.45,.75,normalize(wn).y);diffuseColor.rgb*=1.-uWet*mix(.12,.35,up);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),up*cover(wp.xz)*.94);}`).replace('#include <map_fragment>',`
-      BR=vec4(floor(B.xyz+.5),B.w);bool flat6=B.x>6.1&&B.x<6.3;float xs=0.;if(flat6)BR.x=6.;if(BR.x>7.5){xs=BR.x<8.5?6.:30.;BR.x=BR.x<8.5?5.:0.;}
+      BR=vec4(floor(B.xyz+.5),B.w);bool flat6=B.x>6.1&&B.x<6.3;float xs=0.,ns=0.,ar=0.,per=0.;if(flat6)BR.x=6.;if(BR.x>9.5){ns=BR.x-9.;float w=floor(B.w+.001);per=floor(w*.5);ar=w-per*2.;BR.w=B.w-w;BR.x=ns<2.5||ns>8.5?0.:1.;}else if(BR.x>7.5){xs=BR.x<8.5?6.:30.;BR.x=BR.x<8.5?5.:0.;}
 #define B BR
       vec2 cell=floor(fu),f=fract(fu);float fi=cell.y,fl=B.y,rs=h21(cell+B.z*.137),va=fi<.5?(h21(vec2(floor(fu.x*.5),B.z))<B.w?1.:0.):fi>fl-1.5?3.:2.;
-      float ly=B.x*4.+va+xs;if(B.x>5.5||fi<-.5||fi>fl-.5)ly=flat6?34.:B.x>6.5?25.:24.;vec2 gx=dFdx(fu),gy=dFdy(fu);
+      float ly=B.x*4.+va+xs;if(B.x>5.5||fi<-.5||fi>fl-.5)ly=flat6?34.:B.x>6.5?25.:24.;if(ns>.5&&fi>-.5&&fi<fl-.5){float ac=per>.5&&mod(cell.x-64.+per*40.,per)<.5?1.:0.,k=fi<.5?(ac>.5&&(ns<2.5||ns==4.||ns==9.)&&h21(vec2(cell.x,B.z))<.45?6.:va):fi>fl-1.5&&fl>1.5?(ac>.5?5.:ar>.5||ns>2.5?3.:2.):ac>.5&&!(ns==6.&&fi<1.5)?4.:fi<1.5&&fl>3.5?7.:2.;if(ns<1.5&&fi<.5&&k<.5&&fl<1.5&&ar>.5)k=3.;ly=lt[int(ns*8.+k+.5)];va=k==1.?1.:0.;if(fi>.5)va=2.;}
+      vec2 gx=dFdx(fu),gy=dFdy(fu);
       vec4 a=textureGrad(tc,vec3(f,ly),gx,gy);rel=textureGrad(td,vec3(f,ly),gx,gy);gls=rel.b;
-      vec3 c=mix(a.rgb,a.rgb*tnt*1.12,a.a);float grime=vn(vec2(fu.x*2.,fu.y*.35)+B.z);c*=.84+.26*grime;c*=.93+.14*vn(wp.xz*.35+wp.y*.4);if(B.x<5.5&&B.x!=3.&&gls<.1){float dr=smoothstep(.55,.95,vn(vec2(fu.x*7.,fu.y*.45)+B.z*.7))*smoothstep(1.,.35,abs(f.x-.5)*1.4);c*=1.-.2*dr;}
+      vec3 c=a.rgb*mix(vec3(1.),a.a<.5?mix(vec3(1.),trm*1.12,a.a*2.):mix(trm*1.12,tnt*1.12,a.a*2.-1.),1.);float grime=vn(vec2(fu.x*2.,fu.y*.35)+B.z);c*=.84+.26*grime;c*=.93+.14*vn(wp.xz*.35+wp.y*.4);if(B.x<5.5&&B.x!=3.&&gls<.1){float dr=smoothstep(.55,.95,vn(vec2(fu.x*7.,fu.y*.45)+B.z*.7))*smoothstep(1.,.35,abs(f.x-.5)*1.4);c*=1.-.2*dr;}
       if(B.x<6.5){float vv=max(fu.y,0.);c*=mix(.6,1.,smoothstep(-.1,1.,vv));c*=mix(1.,.72,smoothstep(fl-.28,fl,fu.y)*step(B.x,2.5));}
       lit=0.;float on=step(1.-(fi<.5?.72:.36),rs);if(gls>.1){float k=h21(cell*3.1+B.z);c=mix(c,c*(.5+.9*k),.5);lit=on*(.45+.75*k)*(fi<.5&&va>.5?1.5:1.)*(.65+.5*f.y);}
       bool sh=fi<.5&&fi>-.5&&va>.5&&va<1.5;float sid=floor(h21(vec2(floor(fu.x*.5)+floor(wn.x*5.+.5)*3.+floor(wn.z*5.+.5)*17.,B.z*1.7))*11.99);
@@ -79,7 +83,7 @@ export function facadeMaterial(q){
         if(tm==s.y)r=d.y>0.?(vec3(.75)+.8*step(.3,h.x)*step(h.x,.7)*step(.2,fract(h.z*2.))*step(fract(h.z*2.),.5)):vec3(.3,.19,.12)*(.8+.2*step(.5,fract(h.x*5.)));
         else if(tm==s.x)r=wall*.8;else{r=wall;if(sh){float ry=h.y*5.,rw=floor(ry);vec2 it=vec2(floor(h.x*13.),rw);float k=h21(it+sid*7.);if(rw>.5&&rw<4.){r=vec3(.24,.14,.09);vec2 u=vec2(fract(h.x*13.),fract(ry));if(u.x>.1&&u.x<.9&&u.y>.1&&u.y<.35+k*.5)r=.4+.26*cos(6.283*(k*1.3+sid*.17+vec3(0.,.25,.45)));}}else if(abs(h.x-.5)<.16&&abs(h.y-.55)<.12)r=mix(vec3(.2,.13,.08),vec3(.5+.4*sin(hs*40.),.45,.35+.3*cos(hs*30.)),step(abs(h.x-.5),.13)*step(abs(h.y-.55),.09));}
         r*=1.-.45*h.z;if(sh){vec3 g=o+d*(.13/d.z);if(g.x>.06&&g.x<.94&&g.y<.5&&g.y>0.){float n=floor(g.x*6.),k=h21(vec2(n,sid)+cell);vec2 u=vec2(fract(g.x*6.)-.5,g.y-.17);float hgt=.08+k*.16;if(g.y<.17)r=vec3(.5,.42,.34)*(.7+.3*step(.03,.17-g.y));else if(abs(u.x)<.3-.22*smoothstep(hgt*.4,hgt,u.y)*step(.4,k)&&u.y<hgt)r=(.48+.3*cos(6.283*(k+sid*.21+vec3(0.,.3,.55))))*(.75+.5*(.3-abs(u.x)));}}
-        float cur=sh?0.:smoothstep(.3,.42,dot(a.rgb,vec3(.33)));c=mix(r*(sh?.62:.3),c,cur);itr=1.-cur;}
+        float cur=sh?0.:smoothstep(.3,.42,dot(a.rgb,vec3(.33)));c=mix(r*(sh?.4:.3),c,cur);itr=1.-cur;}
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(B.x>6.5?.62:.93,.07,smoothstep(.3,.8,gls));')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=B.x>2.5&&B.x<3.5?gls*.55:gls*.12;')
@@ -91,13 +95,14 @@ export function makeBuildings(scene,q,progress){
   const mat=facadeMaterial(q),CH=310,ch=new Map(),R=rng(21),col=new T.Color(),rc=new T.Color(),white=new T.Color('#fff'),bc=new T.Color();
   const skip=new Set(['opera','cathedral','mosque','mother','memorial']);
   const bal=['#d8cfc2','#b7c4c2','#c98e74','#e2d9c8','#8fa6a4','#d3b48c','#a7a19c','#c77f6c'];
+  for(const b of W.buildings)if(b.sp!=='memorial')W.solid(b);
   for(const b of W.buildings){
-    if(b.sp!=='memorial')W.solid(b);if(skip.has(b.sp))continue;
-    const k=(Math.floor(b.x/CH))+','+Math.floor(b.z/CH);let c=ch.get(k);if(!c)ch.set(k,c=[new Buf,new Buf]);const B=c[0],D=c[1];
+    if(skip.has(b.sp))continue;
+    const k=(Math.floor(b.x/CH))+','+Math.floor(b.z/CH);let c=ch.get(k);if(!c)ch.set(k,c=[new Buf,new Buf,new Rails]);const B=c[0],D=c[1];B.tr=D.tr=null;
     const st=b.st,sd=b.seed,wst=b.sp?(st===5?6:st===6?5:st):st===5?6:st===6?5:st===3&&(sd%7||b.h<16)?8:st===0&&sd%5<2?9:st,FL=grandFloors(b),grand=isGrand(b);const pal=PAL[wst>7?wst:st]||PAL[4];col.set(b.sp?({gov:'#e6b48c',gov2:'#e6b48c',museum:'#eedcc4',marriott:'#e2a78a',mfa:'#e6b08c',hayp:'#e3ae8e'}[b.sp]||'#8d8480'):pal[sd%pal.length]).offsetHSL((sd%13-6)*.0015,0,(sd%17-8)*.006);
     const top=b.top,fh=(b.h-(st===5||grand?0:st<2?1:.5))/FL,sh=b.sp==='gov'||b.sp==='gov2'||b.sp==='museum'||b.sp==='marriott'?.95:st<2&&b.fl>2?.55:st===3?.6:st===2?.22:.12,bw=grand?BAY:wst===8?3.8:st===0?3.3:st===3?3:st===2?3.5:3.4;
     const cen=st<=1||st===6||wst===8;
-    for(const r of b.rings){const n=r.length;
+    let done=false;if(b.lk){done=dress(b,B,D,c[2],R,q.lite);B.tr=null}else for(const r of b.rings){const n=r.length;
       const nr=[];for(let i=0;i<n;i++){const p=r[i],z=r[(i+1)%n],L=Math.hypot(z[0]-p[0],z[1]-p[1])||1;nr.push([(z[1]-p[1])/L,-(z[0]-p[0])/L,L])}
       // footprints are counter-clockwise in x/z with z south, so outward normal is (dz,-dx)
       for(let i=0;i<n;i++){const p=r[i],z=r[(i+1)%n],[nx,nz,L]=nr[i],win=L>2&&wst!==6,nb=win?Math.max(1,Math.round(L/bw)):L/3,s=win?wst:6,v0=(b.lo-1-b.y0)/fh,v1=b.h/fh;
@@ -114,6 +119,7 @@ export function makeBuildings(scene,q,progress){
               Q(P(0,d,yb),P(w,d,yb),P(w,d,yb+hh),P(0,d,yb+hh),[nx,0,nz],gl?2:6,gl);Q(P(0,0,yb),P(0,d,yb),P(0,d,yb+hh),P(0,0,yb+hh),[-tx,0,-tz]);Q(P(w,d,yb),P(w,0,yb),P(w,0,yb+hh),P(w,d,yb+hh),[tx,0,tz]);Q(P(0,0,yb),P(w,0,yb),P(w,d,yb),P(0,d,yb),[0,-1,0]);Q(P(0,d,yb+(gl?hh:.16)),P(w,d,yb+(gl?hh:.16)),P(w,0,yb+(gl?hh:.16)),P(0,0,yb+(gl?hh:.16)),[0,1,0]);
               if(rr>.5&&rr<.6){let o=.2;for(let l=0;l<4;l++){bc.set(['#fff','#c14f55','#5d86b0','#e8c35a','#8aa36c'][(R()*5)|0]);Q(P(o,d+.22,yb+.35+R()*.3),P(o+.4,d+.22,yb+.4),P(o+.4,d+.22,yb+1.1),P(o,d+.22,yb+1.1),[nx,0,nz]);o+=.55}}}}}
       }}
+    if(done)continue;
     // roofs
     const r=b.rings[0];rc.set(ROOF[sd%7]).lerp(white,.06);let hip=false;
     if(r.length===4&&b.rings.length===1&&(st===4||st===0||st===1)&&b.fl<8){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),L1=d(r[0],r[1]),L2=d(r[1],r[2]);let o=L1>=L2?0:1;const P=i=>r[(i+o)%4],sw=Math.min(L1,L2),lw=Math.max(L1,L2);if(sw<18&&sw>2.5){hip=true;const rise=sw*.23,ov=.45,cx=(r[0][0]+r[1][0]+r[2][0]+r[3][0])/4,cz=(r[0][1]+r[1][1]+r[2][1]+r[3][1])/4;const e=[0,1,2,3].map(i=>{const p=P(i),l=Math.hypot(p[0]-cx,p[1]-cz)||1;return[p[0]+(p[0]-cx)/l*ov,p[1]+(p[1]-cz)/l*ov]});
@@ -125,7 +131,7 @@ export function makeBuildings(scene,q,progress){
       if(b.fl>=4&&b.rings.length===1){const nn=1+sd%4;for(let i=0;i<nn;i++){const w=1+R()*1.6,h=.9+R()*1.7,t=R()*.5,p=r[(R()*r.length)|0],x=lerp(b.x,p[0],t),z=lerp(b.z,p[1],t);bc.set(['#b9b4ae','#8c5d4c','#d7d4ce','#6f7a80'][(R()*4)|0]);const V=(a,c,y)=>[x+a*w,top+y*h,z+c*w];const Q=(A,E,F,G,n)=>{const j=[A,E,F,G].map((q,u)=>B.v(...q,...n,u%3?1:0,u>1?.5:0,6,1,sd,0,bc));B.q(j[0],j[1],j[2],j[3])};
           Q(V(-1,1,0),V(1,1,0),V(1,1,1),V(-1,1,1),[0,0,1]);Q(V(1,-1,0),V(-1,-1,0),V(-1,-1,1),V(1,-1,1),[0,0,-1]);Q(V(1,1,0),V(1,-1,0),V(1,-1,1),V(1,1,1),[1,0,0]);Q(V(-1,-1,0),V(-1,1,0),V(-1,1,1),V(-1,-1,1),[-1,0,0]);Q(V(-1,1,1),V(1,1,1),V(1,-1,1),V(-1,-1,1),[0,1,0])}}}
   }
-  const near=[],main=[];let tris=0;for(const[k,[B,D]]of ch){const m=new T.Mesh(B.geo(),mat);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);main.push(m);tris+=B.i.length/3;if(D.k){const d=new T.Mesh(D.geo(),mat);d.castShadow=d.receiveShadow=true;d.matrixAutoUpdate=false;scene.add(d);near.push(d);tris+=D.i.length/3}}
+  const rm=new T.MeshStandardMaterial({map:railTex(),alphaTest:.45,vertexColors:true,side:T.DoubleSide,roughness:.8});const near=[],main=[];let tris=0;for(const[k,[B,D,E]]of ch){if(E.k){const d=new T.Mesh(E.geo(),rm);d.receiveShadow=true;d.matrixAutoUpdate=false;scene.add(d);near.push(d);tris+=E.i.length/3}const m=new T.Mesh(B.geo(),mat);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);main.push(m);tris+=B.i.length/3;if(D.k){const d=new T.Mesh(D.geo(),mat);d.castShadow=d.receiveShadow=true;d.matrixAutoUpdate=false;scene.add(d);near.push(d);tris+=D.i.length/3}}
   return{mat,tris,update(c,R,RB=1e9){for(const d of main){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<RB+s.radius}for(const d of near){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<R+s.radius}}}}
 // soft ring of anonymous city beyond the mapped area
 export function makeOuterCity(scene){const r=rng(5),n=2600,g=new T.BoxGeometry(1,1,1);g.translate(0,.5,0);const m=new T.InstancedMesh(g,new T.MeshStandardMaterial({roughness:1}),n),M=new T.Matrix4(),Q=new T.Quaternion(),up=new T.Vector3(0,1,0),c=new T.Color();let i=0;while(i<n){const x=lerp(W.x0-900,W.x1+900,r()),z=lerp(W.z0-900,W.z1+900,r());if(x>W.x0-6&&x<W.x1+6&&z>W.z0-6&&z<W.z1+6)continue;Q.setFromAxisAngle(up,r()*3);const h=r()<.2?18+r()*26:5+r()*9;const y=terrain(x,z);M.compose(new T.Vector3(x,y-20,z),Q,new T.Vector3(12+r()*22,h+20,9+r()*9));m.setMatrixAt(i,M);m.setColorAt(i,c.set(PAL[1][r()*8|0]).multiplyScalar(.85));i++}m.frustumCulled=false;scene.add(m)}
