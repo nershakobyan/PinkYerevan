@@ -13,10 +13,12 @@ export function impact(c,nx,nz,px,pz,dv){ // damage + feel
 const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.02];
 export function stepCar(c,i,DT){
   const t=TYPES[c.type],boost=c.boost||1,dead=c.hp<=0?.35:c.hp<30?.75:1,G=t.grip*1.12*(1-S.slick*(c.type==='aragats'?.55:1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
+  const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
   // gearbox: a short lift on each change up, and the revs for the engine sound
   const v0=Math.abs(c.spd),q=v0/top;c.gear??=1;c.shift=Math.max(0,(c.shift||0)-DT);if(c.gear<6&&q>GEARS[c.gear]){c.gear++;c.shift=.13}else if(c.gear>1&&q<GEARS[c.gear-1]*.82)c.gear--;const g0=GEARS[c.gear-1]*.55,rv=clamp((q-g0)/(GEARS[c.gear]-g0));c.rpm=damp(c.rpm||0,Math.max(rv,i.th&&q<.05?.45:0,hb&&i.th?.8:0),c.shift>0?16:9,DT);
   // steering: full lock when slow, just enough to reach the tyres' limit when fast, and help holding a slide
-  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.62,L*G/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*(c.dr>.2?.62:.95),-.6,.6);c.steer=damp(c.steer,clamp(w,-.66,.66),i.st?lerp(10,6.5,clamp(v/35)):12,DT)}
+  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*(c.dr>.2?.62:.95),-.6,.6);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
   if(hb&&v0>5)c.dr=1;else if(c.dr>0){const sl=Math.abs(Math.atan2(c.lat||0,Math.max(1,v0)));c.dr=Math.max(0,c.dr-DT*(i.th>.2&&sl>.12?.12:i.th>.2?1.3:2.6))}else c.dr=0;
   const n0=4;let dt=DT/n0;let vf=0,vl=0,sy=0,cy=0,slip=0;
   for(let k=0;k<n0;k++){sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;if(!gr){c.w*=1-.5*dt;c.yaw+=c.w*dt;continue}
@@ -30,13 +32,13 @@ export function stepCar(c,i,DT){
     const real=vf>0?sstep(2.5,6,v):0,A=Math.max(2,sp);let aw=0,al=0;
     if(real>0){const af=Math.atan2(vl+a*c.w,A)-c.steer,ar=Math.atan2(vl-a*c.w,A),pow=clamp(pull/G,0,1.2);
       const muF=1-(i.br>0?.16*i.br:0),muR=(hb?.42:1.1-.13*pow*(1-clamp(v/34)))*(1-.3*c.dr*(hb?0:1))*(i.br>0?.92:1);
-      const Ff=-G*(.5-tr)*muF*tyre(af,16),Fr=-G*(.5+tr)*muR*tyre(ar,hb?11:19),cs=Math.cos(c.steer),ss=Math.sin(c.steer);
+      const Ff=-GL*(.5-tr)*muF*tyre(af,16),Fr=-GL*(.5+tr)*muR*tyre(ar,hb?11:19),cs=Math.cos(c.steer),ss=Math.sin(c.steer);
       al=Ff*cs+Fr;ax-=Ff*ss*.6;aw=(a*Ff*cs-a*Fr)/(a*a*.98);
       // stability help: stops spins, gives way when a drift is asked for
-      const sl=Math.atan2(vl,A),as=1-.8*c.dr,wm=G/Math.max(v,4)*1.3+c.dr*.9;aw+=sl*7*as-(Math.abs(c.w)>wm?(c.w-Math.sign(c.w)*wm)*9:0)-c.w*(i.st?.25:2.2)*as;if(Math.abs(sl)>.75)aw+=(sl-Math.sign(sl)*.75)*26-c.w*3;
+      const sl=Math.atan2(vl,A),as=1-.8*c.dr,wm=GL/Math.max(v,4)*1.3+c.dr*.9;aw+=sl*7*as-(Math.abs(c.w)>wm?(c.w-Math.sign(c.w)*wm)*9:0)-c.w*(i.st?.25:2.2)*as;if(Math.abs(sl)>.75)aw+=(sl-Math.sign(sl)*.75)*26-c.w*3;
       if(c.dr>0&&i.th>.2)ax+=Math.abs(vl)*.22;slip=Math.max(slip,Math.abs(ar)-.13,(Math.abs(af)-.17)*.7)}
     // walking pace and reverse: the wheels simply roll where they point
-    if(real<1){const r=1-real,wk=vf*Math.tan(c.steer)/L,cap=G*1.1/Math.max(2,sp);aw=aw*real+(clamp(wk,-cap,cap)-c.w)*18*r;al=al*real-clamp(vl*14,-G*1.3,G*1.3)*r}
+    if(real<1){const r=1-real,wk=vf*Math.tan(c.steer)/L,cap=GL*1.1/Math.max(2,sp);aw=aw*real+(clamp(wk,-cap,cap)-c.w)*18*r;al=al*real-clamp(vl*14,-G*1.3,G*1.3)*r}
     let nf=vf+ax*dt;if(i.br>0&&vf>.5&&nf<0)nf=0;let nl=vl+al*dt;if(!i.th&&!i.br&&Math.abs(nf)<.5){nf*=1-8*dt;nl*=1-8*dt}
     c.vx=sy*nf+cy*nl;c.vz=cy*nf-sy*nl;c.w+=aw*dt;c.yaw+=c.w*dt}
   sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;const sp=Math.abs(vf);dt=DT;
