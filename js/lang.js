@@ -1,0 +1,574 @@
+// Languages. English text is the key: tr() looks up a whole line first, then lines with {0} {1} gaps.
+const T=`Loading the city|Քաղաքը բեռնվում է|Город загружается
+Carving streets|Փողոցներն ենք բացում|Прокладываем улицы
+Laying pink stone|Վարդագույն տուֆն ենք շարում|Кладём розовый туф
+Planting trees|Ծառեր ենք տնկում|Сажаем деревья
+Could not start: {0}|Չհաջողվեց սկսել՝ {0}|Не удалось запустить: {0}
+Who is coming home?|Ո՞վ է տուն վերադառնում|Кто возвращается домой?
+Type your name first|Նախ գրիր անունդ|Сначала напиши своё имя
+Your name|Անունդ|Твоё имя
+Fly home|Թռչել տուն|Лететь домой
+Skip the story, go to the city|Բաց թողնել պատմությունը, գնալ քաղաք|Пропустить историю и сразу в город
+Skip|Բաց թողնել|Пропустить
+Language|Լեզու|Язык
+Open the map|Բացել քարտեզը|Открыть карту
+Phone|Հեռախոս|Телефон
+Menu|Մենյու|Меню
+Map|Քարտեզ|Карта
+City map|Քաղաքի քարտեզ|Карта города
+Garage|Ավտոտնակ|Гараж
+Drive away!|Քշի՛ր, փախի՛ր|Уезжай!
+km/h|կմ/ժ|км/ч
+Tap to set a route|Հպիր՝ երթուղի դնելու համար|Нажми, чтобы проложить маршрут
+Zoom out|Հեռացնել|Отдалить
+Zoom in|Մոտեցնել|Приблизить
+Close|Փակել|Закрыть
+Leave|Դուրս գալ|Выйти
+Play|Խաղալ|Играть
+Taxi shift|Տաքսու հերթափոխ|Смена в такси
+End taxi shift|Ավարտել հերթափոխը|Закончить смену
+Radio off|Ռադիոն անջատված է|Радио выключено
+Duduk Hours|Դուդուկի ժամ|Час дудука
+Kond Beat|Կոնդի ռիթմ|Ритм Конда
+Night Marshrutka|Գիշերային երթուղային|Ночная маршрутка
+Skip 3 hours|Առաջ տալ 3 ժամ|Пропустить 3 часа
+Sound on|Ձայնը միացված է|Звук включён
+Sound off|Ձայնն անջատված է|Звук выключен
+Full screen|Լիաէկրան|Во весь экран
+Jobs|Գործեր|Задания
+Keys|Ստեղներ|Клавиши
+Credits|Հեղինակներ|Авторы
+Space|Բացատ|Пробел
+Click|Սեղմում|Клик
+Right click|Աջ սեղմում|Правый клик
+1 to 8|1-ից 8|1–8
+Drive or walk|Վարել կամ քայլել|Ехать или идти
+Handbrake or jump|Ձեռքի արգելակ կամ թռիչք|Ручник или прыжок
+Boost or run|Արագացում կամ վազք|Ускорение или бег
+Get in or out|Նստել կամ իջնել|Сесть или выйти
+Doors, jobs, shops|Դռներ, գործեր, խանութներ|Двери, задания, магазины
+Shoot or punch|Կրակել կամ հարվածել|Стрелять или бить
+Aim|Նշան բռնել|Целиться
+Weapons, or Q|Զենքեր, կամ Q|Оружие, или Q
+Radio, or reload|Ռադիո կամ լիցքավորում|Радио или перезарядка
+Horn|Սիգնալ|Сигнал
+Gas|Գազ|Газ
+Brake|Արգելակ|Тормоз
+Drift|Դրիֆտ|Дрифт
+Boost|Արագ|Нитро
+Run|Վազք|Бег
+Jump|Թռիչք|Прыжок
+Fire|Կրակ|Огонь
+Weapon|Զենք|Оружие
+Get in|Նստել|Сесть
+Get out|Իջնել|Выйти
+Steer or walk|Վարել կամ քայլել|Рулить или идти
+Route|Երթուղի|Маршрут
+Route to {0}|Երթուղի դեպի՝ {0}|Маршрут: {0}
+{0}. {1} (done)|{0}. {1} (արված է)|{0}. {1} (сделано)
+{0}. {1}|{0}. {1}|{0}. {1}
+Pomegranates found: {0} of 25|Գտնված նռներ՝ {0} / 25|Найдено гранатов: {0} из 25
+Original music, made by the game|Ինքնատիպ երաժշտություն, ստեղծված խաղի կողմից|Своя музыка, созданная игрой
+Finish your job first|Նախ ավարտիր գործդ|Сначала закончи задание
+Walls at {0}%|Պատերը՝ {0}%|Стены: {0}%
+More patrols are coming|Նոր պարեկներ են գալիս|Едут новые патрули
+A patrol is after you|Պարեկը քո հետևից է|За тобой патруль
+Get out of sight to lose them|Թաքնվիր աչքից, որ կորցնեն քեզ|Скройся из виду, чтобы оторваться
+You lost them|Պոկվեցիր նրանցից|Ты оторвался
+Nice driving|Լավ ես քշում|Отличная езда
+The map ends here|Քարտեզն այստեղ ավարտվում է|Здесь карта заканчивается
+Your passenger got hurt.|Ուղևորդ վնասվեց։|Твой пассажир пострадал.
+The patrol stopped you.|Պարեկը քեզ կանգնեցրեց։|Патруль тебя остановил.
+Stopped by the patrol|Պարեկը կանգնեցրեց|Остановлен патрулём
+Fine: {0}|Տուգանք՝ {0}|Штраф: {0}
+You were knocked out.|Քեզ նոկաուտի ենթարկեցին։|Тебя вырубили.
+Patched up at the clinic|Կլինիկայում վիրակապեցին|Подлатали в клинике
+Bill: {0}|Հաշիվ՝ {0}|Счёт: {0}
+{0} s in the air|{0} վ օդում|{0} с в воздухе
+Weapons stay away here|Այստեղ զենքին տեղ չկա|Здесь не место оружию
+A place of respect|Սա հարգանքի վայր է|Это место уважения
+{0} not owned|{0}՝ դեռ չունես|{0}: ещё не куплено
+Gun shops are the W marks on the map|Զենքի խանութները քարտեզի W նշաններն են|Оружейные магазины отмечены на карте буквой W
+Out of ammo|Փամփուշտ չկա|Патроны кончились
+Fists|Բռունցքներ|Кулаки
+Hrazdan 9|Հրազդան 9|Раздан 9
+Shirak SMG|Շիրակ ԱԱՄ|Ширак ПП
+Lori 12|Լոռի 12|Лори 12
+Syunik R4|Սյունիք R4|Сюник R4
+Ararat Launcher|Արարատ նռնականետ|Гранатомёт «Арарат»
+Blasting charge|Պայթուցիկ լիցք|Подрывной заряд
+Pomegranate|Նուռ|Гранат
+Pistol|Ատրճանակ|Пистолет
+Fast, one hand|Արագ, մեկ ձեռքով|Быстрый, для одной руки
+Shotgun, close range|Որսորդական, մոտ տարածության համար|Дробовик, для ближнего боя
+Rifle, long range|Հրացան, հեռու տարածության համար|Винтовка, для дальнего боя
+Rockets, breaks buildings|Հրթիռներ, քանդում է շենքեր|Ракеты, рушит здания
+Throw at a wall, four seconds|Նետիր պատին, չորս վայրկյան|Брось к стене, четыре секунды
+Throw it and run|Նետիր ու փախիր|Бросай и беги
+{0}. You have {1}|{0}։ Ունես՝ {1}|{0}. У тебя: {1}
+{0}. Rounds: {1}|{0}։ Փամփուշտ՝ {1}|{0}. Патроны: {1}
+{0} more: {1}|Եվս {0}՝ {1}|Ещё {0}: {1}
+Sevan 21|Սևան 21|Севан 21
+Kond Mini|Կոնդ Մինի|Конд Мини
+Garni E|Գառնի E|Гарни E
+Aragats 4x4|Արագած 4x4|Арагац 4x4
+Lori Van|Լոռի Վեն|Лори Вэн
+Arpa GT|Արփա GT|Арпа GT
+Zvart V12|Զվարթ V12|Зварт V12
+City classic|Քաղաքային դասական|Городская классика
+Hatchback|Հետչբեք|Хэтчбек
+Executive saloon|Բիզնես սեդան|Бизнес-седан
+Off-roader|Ամենագնաց|Внедорожник
+Minibus|Միկրոավտոբուս|Микроавтобус
+Sports coupe|Սպորտային կուպե|Спортивное купе
+Hypercar|Հիպերքար|Гиперкар
+{0}, {1} km/h|{0}, {1} կմ/ժ|{0}, {1} км/ч
+Tatik Shushan|Տատիկ Շուշան|Татик Шушан
+Lilit|Լիլիթ|Лилит
+Vardan|Վարդան|Вардан
+Aram|Արամ|Арам
+Gor|Գոռ|Гор
+Brother|Ախպեր|Брат
+Warm bread|Տաք հաց|Тёплый хлеб
+{n} jan! The oven never sleeps. Five doors, five warm lavash. Drive like the bread is watching.|{n} ջա՛ն։ Թոնիրը երբեք չի քնում։ Հինգ դուռ, հինգ տաք լավաշ։ Այնպես քշիր, ասես հացը քեզ է նայում։|{n} джан! Тонир никогда не спит. Пять дверей, пять тёплых лавашей. Езжай так, будто хлеб на тебя смотрит.
+Deliver lavash {0} of 5|Տար լավաշը՝ {0} / 5|Отвези лаваш: {0} из 5
+Stop in the light. Crashes cool the bread.|Կանգնիր լույսի մեջ։ Վթարներից հացը սառում է։|Остановись в луче. От аварий хлеб остывает.
+The bread went cold.|Հացը սառեց։|Хлеб остыл.
+Still steaming! You drive like your grandfather. That is a compliment, mostly.|Դեռ գոլորշի է տալիս։ Պապիդ պես ես քշում։ Գովասանք է, հիմնականում։|Ещё дымится! Водишь, как твой дед. Это комплимент, в основном.
+Two more. Do not eat the samples, I counted them.|Եվս երկուսը։ Չփորձես ուտել, հաշվել եմ։|Ещё два. Не вздумай есть, я их посчитала.
+The last encore|Վերջին բիսը|Последний бис
+I play the square in three minutes, and my duduk is older than both of us. Gently on the corners, please.|Երեք րոպեից հրապարակում եմ նվագում, իսկ դուդուկս երկուսիցս էլ մեծ է։ Շրջադարձերին՝ մեղմ, խնդրում եմ։|Через три минуты я играю на площади, а мой дудук старше нас обоих. На поворотах помягче, пожалуйста.
+Take Lilit to Republic Square|Լիլիթին տար Հանրապետության հրապարակ|Отвези Лилит на площадь Республики
+Keep her calm: brake early, no drifting|Մի անհանգստացրու նրան. շուտ արգելակիր, առանց դրիֆտի|Не пугай её: тормози заранее, без дрифта
+Lilit got out and hailed a minibus.|Լիլիթն իջավ ու երթուղային կանգնեցրեց։|Лилит вышла и поймала маршрутку.
+The concert started without her.|Համերգն առանց նրա սկսվեց։|Концерт начался без неё.
+You hear that? The fountains are already in tune.|Լսո՞ւմ ես։ Շատրվաններն արդեն լարված են։|Слышишь? Фонтаны уже настроены.
+Down the Cascade|Կասկադով ներքև|Вниз по Каскаду
+Everybody walks down the Cascade. Nobody has done it on four wheels. I will hold the camera.|Բոլորը Կասկադով ոտքով են իջնում։ Չորս անիվով՝ դեռ ոչ ոք։ Տեսախցիկը ես կպահեմ։|По Каскаду все спускаются пешком. На четырёх колёсах ещё никто. Камеру держу я.
+Drive down the Cascade|Իջիր Կասկադով|Съезжай по Каскаду
+Air time {0} s. You need 1.5 s before the bottom.|Օդում՝ {0} վ։ Մինչև ներքև պետք է 1.5 վ։|В воздухе: {0} с. До низа нужно 1.5 с.
+Gor ran out of battery.|Գոռի մարտկոցը նստեց։|У Гора села батарея.
+The car did not survive the stairs.|Մեքենան չդիմացավ աստիճաններին։|Машина не пережила лестницу.
+Brother. BROTHER. I forgot to press record.|Ախպե՛ր։ ԱԽՊԵ՛Ր։ Մոռացել եմ ձայնագրումը միացնել։|Брат. БРАТ. Я забыл нажать запись.
+Not enough air. Take the steps faster.|Քիչ մնացիր օդում։ Աստիճաններն ավելի արագ անցիր։|Мало воздуха. Проходи ступени быстрее.
+The Kentron ring|Կենտրոնի օղակը|Кольцо Кентрона
+One lap around the heart of the city. Three of us, one of you. The loser lights the grill.|Մեկ շրջան քաղաքի սրտով։ Մենք երեքն ենք, դու՝ մեկը։ Պարտվողը մանղալն է վառում։|Один круг вокруг сердца города. Нас трое, ты один. Проигравший разжигает мангал.
+Go!|Առա՛ջ|Вперёд!
+Get ready|Պատրաստվիր|Приготовься
+Eight checkpoints, three rivals|Ութ կետ, երեք մրցակից|Восемь точек, три соперника
+Position {0} of 4|Տեղ՝ {0} / 4|Место: {0} из 4
+Checkpoint {0} of {1}|Կետ՝ {0} / {1}|Точка {0} из {1}
+You finished in place {0}. Only first counts.|Քո տեղը՝ {0}։ Միայն առաջինն է հաշվվում։|Твоё место: {0}. Считается только первое.
+Fine, fine. I will light the grill.|Լավ, լավ։ Մանղալը ես կվառեմ։|Ладно, ладно. Мангал за мной.
+The stolen duduk|Գողացված դուդուկը|Украденный дудук
+A dark off-roader took my case from the stage. That duduk is apricot wood, eighty years old. Please, stop him!|Մուգ ամենագնացով մեկը բեմից տարավ պատյանս։ Դուդուկը ծիրանի փայտից է, ութսուն տարեկան։ Խնդրում եմ, կանգնեցրո՛ւ նրան։|Тёмный внедорожник увёз мой футляр прямо со сцены. Этому дудуку восемьдесят лет, он из абрикоса. Прошу, останови его!
+Ram the off-roader {0} of 5|Խփիր ամենագնացին՝ {0} / 5|Тарань внедорожник: {0} из 5
+He is getting away!|Նա փախչում է|Он уходит!
+Hit it from behind or the side|Խփիր հետևից կամ կողքից|Бей сзади или сбоку
+Not a scratch on it. You, on the other hand, look terrible.|Վրան ոչ մի քերծվածք չկա։ Իսկ դու սարսափելի տեսք ունես։|На нём ни царапины. А вот ты выглядишь ужасно.
+He vanished into the side streets.|Նա անհետացավ նրբանցքներում։|Он скрылся в переулках.
+Hit {0} of 5|Հարված՝ {0} / 5|Удар {0} из 5
+Borrowed lightning|Փոխառած կայծակ|Молния взаймы
+See that Zvart V12? Its owner bet it on the race and lost. He has not told the patrol that. Bring it to my garage.|Տեսնո՞ւմ ես այն Զվարթ V12-ը։ Տերը մրցավազքի վրա էր դրել ու պարտվեց։ Պարեկին դա չի ասել։ Բեր ավտոտնակս։|Видишь тот Зварт V12? Хозяин поставил его на гонку и проиграл. Патрулю он об этом не сказал. Пригони его ко мне в гараж.
+The Zvart is wrecked.|Զվարթը ջարդուփշուր եղավ։|Зварт разбит.
+Take the Zvart V12|Վերցրու Զվարթ V12-ը|Возьми Зварт V12
+Get out of your car and into the orange one|Իջիր քո մեքենայից ու նստիր նարնջագույնը|Выйди из машины и сядь в оранжевую
+Four patrols already? Lose them before you come here. I just painted the door.|Արդեն չո՞րս պարեկ։ Մինչև այստեղ գալը պոկվիր նրանցից։ Դուռը նոր եմ ներկել։|Уже четыре патруля? Оторвись, прежде чем ехать сюда. Я только что покрасил дверь.
+Get back in the Zvart V12|Նորից նստիր Զվարթ V12-ը|Вернись в Зварт V12
+It is marked on your map|Նշված է քարտեզիդ վրա|Он отмечен на карте
+Lose the patrols|Պոկվիր պարեկներից|Оторвись от патрулей
+Bring the Zvart to the garage|Զվարթը բեր ավտոտնակ|Пригони Зварт в гараж
+Courtyards and side streets hide you|Բակերն ու նրբանցքները քեզ կթաքցնեն|Дворы и переулки тебя укроют
+Mind the paint|Ներկը խնայիր|Береги краску
+You know what? Keep it. My insurance would cry.|Գիտե՞ս ինչ։ Քեզ լինի։ Ապահովագրությունս լաց կլինի։|Знаешь что? Оставь себе. Моя страховка бы заплакала.
+Melon season|Ձմերուկի սեզոն|Арбузный сезон
+Twelve watermelons, one minute, one very steady hand. My uncle grew them. He is not to know.|Տասներկու ձմերուկ, մեկ րոպե, մեկ շատ ամուր ձեռք։ Քեռիս է աճեցրել։ Նա չպիտի իմանա։|Двенадцать арбузов, одна минута, одна очень твёрдая рука. Их вырастил мой дядя. Ему знать не надо.
+Hit the melons: {0} of {1}|Խփիր ձմերուկներին՝ {0} / {1}|Стреляй по арбузам: {0} из {1}
+Aim, then shoot. They are all around you.|Նշան բռնիր ու կրակիր։ Նրանք շուրջդ են։|Прицелься и стреляй. Они вокруг тебя.
+Every single one! Now quick, before he counts them.|Մինչև վերջինը։ Դե արագ, քանի չի հաշվել։|Все до одного! Теперь быстро, пока он не пересчитал.
+{0} of {1} melons. The melons won.|{0} / {1} ձմերուկ։ Ձմերուկները հաղթեցին։|Арбузы: {0} из {1}. Арбузы победили.
+Pick up the passenger|Վերցրու ուղևորին|Забери пассажира
+Fares this shift: {0}|Ուղևորներ այս հերթափոխին՝ {0}|Поездок за смену: {0}
+the drop-off|նշված վայր|отмеченное место
+Drive to {0}|Հասցե՝ {0}|Адрес: {0}
+Fare {0}. Crashes shrink the tip.|Վճար՝ {0}։ Վթարները քչացնում են թեյավճարը։|Плата: {0}. Аварии уменьшают чаевые.
+Your passenger walked. {0} fares, {1}.|Ուղևորդ ոտքով գնաց։ Ուղևորներ՝ {0}, վաստակ՝ {1}։|Пассажир ушёл пешком. Поездок: {0}, заработано: {1}.
+Fare paid|Ուղևորը վճարեց|Поездка оплачена
+Shift over|Հերթափոխն ավարտվեց|Смена окончена
+{0} fares, {1}|Ուղևորներ՝ {0}, վաստակ՝ {1}|Поездок: {0}, заработано: {1}
+Get in a car first|Նախ մեքենա նստիր|Сначала сядь в машину
+Taxi shift started|Տաքսու հերթափոխը սկսվեց|Смена в такси началась
+Pick up the waving passenger|Վերցրու ձեռքով անող ուղևորին|Забери пассажира, который машет рукой
+Job done|Գործն արված է|Задание выполнено
+Job failed|Գործը ձախողվեց|Задание провалено
+{0} Go back to the marker to try again.|{0} Վերադարձիր նշանի մոտ՝ նորից փորձելու։|{0} Вернись к метке, чтобы попробовать снова.
+{0}: {1}|{0}՝ {1}|{0}: {1}
+Every job done, and the whole city knows your name. Now come and eat.|Բոլոր գործերն արված են, ամբողջ քաղաքը գիտի անունդ։ Հիմա արի հաց կեր։|Все задания сделаны, и весь город знает твоё имя. А теперь иди есть.
+Vardan's garage|Վարդանի ավտոտնակը|Гараж Вардана
+Repair|Վերանորոգում|Ремонт
+No damage|Վնաս չկա|Повреждений нет
+Condition {0}%|Վիճակը՝ {0}%|Состояние: {0}%
+Done|Արված է|Готово
+Fix for {0}|Սարքել՝ {0}|Починить: {0}
+Repaint for {0}|Ներկել՝ {0}|Перекрасить: {0}
+Paint {0}|Ներկ {0}|Краска {0}
+Engine tuning|Շարժիչի ուժեղացում|Тюнинг двигателя
+Level {0} of 3|Մակարդակ՝ {0} / 3|Уровень {0} из 3
+Maximum|Առավելագույն|Максимум
+Take out|Հանել|Взять
+Not enough money|Փողը չի հերիքում|Не хватает денег
+Iron Apricot|Երկաթե ծիրան|Железный абрикос
+Kond Arms|Կոնդի զինանոց|Арсенал Конда
+Aresh Arms|Արեշի զինանոց|Арсенал Ареша
+Arev Motors|Արև Մոթորս|Арев Моторс
+Sipan Auto Salon|Սիփան ավտոսրահ|Автосалон «Сипан»
+Start: {0}|Սկսել՝ {0}|Начать: {0}
+Bring a car for this one|Սրա համար մեքենայով արի|Для этого нужна машина
+Open the garage|Բացել ավտոտնակը|Открыть гараж
+Enter {0}|Մտնել՝ {0}|Войти: {0}
+Pomegranate {0} of 25|Նուռ {0} / 25|Гранат {0} из 25
+Every pomegranate found!|Բոլոր նռները գտնված են|Все гранаты найдены!
+{n}! Over here! Look at you. Seven years in Russia and you still walk like you owe somebody money.|{n}, այստե՛ղ եմ։ Մի տես ինքդ քեզ։ Յոթ տարի Ռուսաստանում, ու դեռ այնպես ես քայլում, ասես մեկին պարտք ես։|{n}! Я здесь! Ты посмотри на себя. Семь лет в России, а ходишь всё так же, будто кому-то должен.
+Aram jan. You got old.|Արամ ջան։ Ծերացել ես։|Арам джан. Ты постарел.
+I got rich eyes and empty pockets. Come, the car is running. If I stop the engine we will be here until spring.|Աչքս կուշտ է, գրպանս՝ դատարկ։ Արի, մեքենան աշխատում է։ Եթե անջատեմ, մինչև գարուն այստեղ ենք։|Глаза богатые, карманы пустые. Пошли, машина заведена. Если заглушу, будем тут до весны.
+I thought the city would look smaller.|Կարծում էի՝ քաղաքն ավելի փոքր կթվա։|Я думал, город покажется меньше.
+It grew, brother. And listen to me, this is important: in this city you can have anything you want. Anything.|Մեծացել է, ախպեր։ Ու լավ լսիր, սա կարևոր է. այս քաղաքում կարող ես ունենալ ինչ ուզես։ Ամեն ինչ։|Он вырос, брат. И слушай внимательно, это важно: в этом городе можно получить всё, что хочешь. Всё.
+With what money? I came back with one bag.|Ի՞նչ փողով։ Մի պայուսակով եմ եկել։|На какие деньги? Я вернулся с одной сумкой.
+With work. People need things carried, fetched, chased. You do the job, they pay. No questions, except how fast.|Աշխատանքով։ Մարդիկ ուզում են՝ մի բան տանես, բերես, մեկի հետևից ընկնես։ Գործն անում ես, վճարում են։ Մի հարց կա միայն՝ որքան արագ։|Работой. Людям надо что-то отвезти, привезти, кого-то догнать. Делаешь дело, они платят. Вопрос один: как быстро.
+Then you stop working for people, and start owning. See these buildings? The bakery, the hotel, that ugly block. Nearly every one has a price.|Հետո դադարում ես ուրիշի համար աշխատել ու սկսում ես տեր լինել։ Տեսնո՞ւմ ես այս շենքերը։ Փուռը, հյուրանոցը, այն տգեղ շենքը։ Գրեթե ամեն մեկը գին ունի։|Потом перестаёшь работать на других и начинаешь владеть. Видишь эти здания? Пекарня, гостиница, вон та уродливая коробка. Почти у каждого есть цена.
+Buy one and it feeds you every minute, even while you sleep. Fix it up, it feeds you more.|Մեկն առար՝ ամեն րոպե քեզ կերակրում է, նույնիսկ երբ քնած ես։ Բարելավիր՝ ավելի շատ կկերակրի։|Купишь одно, и оно кормит тебя каждую минуту, даже когда ты спишь. Улучшишь, кормит сильнее.
+And everybody is happy to share?|Ու բոլորն ուրախությամբ կիսվո՞ւմ են։|И все рады делиться?
+Ha! No. There are four crews. They own the good doors, and they put men in front of them.|Հա՜։ Չէ։ Չորս խումբ կա։ Լավ դռները նրանցն են, ու առջևը մարդիկ են կանգնեցրել։|Ха! Нет. Есть четыре банды. Хорошие двери у них, и перед дверями стоят люди.
+So you hire men too. Put them at your doors, take them with you. If a crew comes at night, somebody must be standing there.|Դու էլ մարդ ես վարձում։ Կանգնեցրու դռներիդ մոտ, տար քեզ հետ։ Եթե գիշերը խումբ գա, մեկը պիտի այնտեղ կանգնած լինի։|Значит, и ты нанимаешь людей. Ставь их у своих дверей, бери с собой. Если ночью придёт банда, кто-то должен там стоять.
+And if I want a door that belongs to a crew?|Իսկ եթե ուզեմ դուռ, որը խմբի՞նն է։|А если я хочу дверь, которая принадлежит банде?
+Then you bring something loud. Get past the guards, break the building, pay for the repairs, and hang your own sign on it.|Այդ դեպքում աղմկոտ մի բան ես բերում։ Անցնում ես պահակներին, քանդում շենքը, վճարում վերանորոգման համար ու կախում քո ցուցանակը։|Тогда приносишь что-нибудь громкое. Проходишь охрану, ломаешь здание, платишь за ремонт и вешаешь свою вывеску.
+Cars from the salon, weapons from the gun shop. And me, on the phone, day or night. Well, not before ten.|Մեքենաները՝ ավտոսրահից, զենքը՝ զենքի խանութից։ Իսկ ես՝ հեռախոսով, օր ու գիշեր։ Դե, տասից շուտ՝ ոչ։|Машины в салоне, оружие в оружейном. А я на телефоне, днём и ночью. Ну, не раньше десяти.
+Here we are, home. That old Sevan is yours, my uncle does not need it. Start small, {n}. Then do not stay small.|Հասանք, տանն ենք։ Այն հին Սևանը քոնն է, քեռուս պետք չէ։ Սկսիր փոքրից, {n}։ Բայց փոքր մի մնա։|Вот мы и дома. Тот старый Севан теперь твой, дяде он не нужен. Начни с малого, {n}. Но маленьким не оставайся.
+{n} jan, you are back! The oven is hot and I need a driver. Follow the numbered lights on your map.|{n} ջան, վերադարձե՛լ ես։ Թոնիրը տաք է, ինձ վարորդ է պետք։ Գնա քարտեզիդ համարակալված լույսերով։|{n} джан, ты вернулся! Тонир горячий, мне нужен водитель. Ищи на карте огни с номерами.
+Do a job for money|Գործ արա ու փող վաստակիր|Выполни задание за деньги
+Drive to a numbered light on the map|Գնա քարտեզի որևէ համարակալված լույսի մոտ|Езжай к огню с номером на карте
+Your first money at home! Now stop spending it on coffee and buy a door.|Տանը վաստակած առաջին փո՛ղդ։ Հիմա վերջացրու սուրճի վրա ծախսելը ու մի դուռ առ։|Твои первые деньги дома! Хватит тратить их на кофе, купи себе дверь.
+Buy your first business|Գնիր առաջին բիզնեսդ|Купи свой первый бизнес
+Stop at a door with a For sale sign|Կանգնիր «Վաճառվում է» ցուցանակով դռան մոտ|Остановись у двери с вывеской «Продаётся»
+You are an owner now. Say it slowly, it feels good. Next, buy a weapon. Owners get visitors.|Հիմա դու տեր ես։ Դանդաղ ասա, հաճելի է։ Հաջորդը՝ զենք առ։ Տերերին հյուրեր են գալիս։|Теперь ты хозяин. Скажи это медленно, приятно же. Дальше купи оружие. К хозяевам приходят гости.
+Buy a weapon at a gun shop|Զենք գնիր զենքի խանութից|Купи оружие в оружейном магазине
+Good. Now you need people. My cousin knows some serious boys. Hire one on your phone.|Լավ է։ Հիմա մարդիկ են պետք։ Զարմիկս լուրջ տղաներ գիտի։ Մեկին վարձիր հեռախոսով։|Хорошо. Теперь нужны люди. Мой двоюродный брат знает серьёзных ребят. Найми одного по телефону.
+Hire your first man|Վարձիր առաջին մարդուդ|Найми первого человека
+Phone, then Crew|Հեռախոս, հետո՝ Խումբ|Телефон, затем Банда
+He does not talk much. That is what you pay for. Put him at the door of your business.|Շատ չի խոսում։ Հենց դրա համար ես վճարում։ Կանգնեցրու բիզնեսիդ դռան մոտ։|Он мало говорит. За это ты и платишь. Поставь его у двери своего бизнеса.
+Place a guard at your business|Պահակ դիր բիզնեսիդ մոտ|Поставь охранника у своего бизнеса
+Use the panel at your door, or your phone|Դռանդ մոտ կամ հեռախոսով|У своей двери или по телефону
+Now you can sleep. But the good doors belong to the crews. Buy blasting charges and take one.|Հիմա կարող ես քնել։ Բայց լավ դռները խմբերինն են։ Պայթուցիկ լիցքեր առ ու մեկը վերցրու։|Теперь можно спать. Но хорошие двери у банд. Купи подрывные заряды и забери одну.
+Take over a crew business|Գրավիր խմբի որևէ բիզնես|Захвати бизнес банды
+Beat the guards, wreck it, then claim it|Հաղթիր պահակներին, քանդիր, հետո վերցրու|Победи охрану, разнеси здание и забери его
+The whole city heard that! They will come for you now. Keep guards at every door.|Ամբողջ քաղաքը լսեց։ Հիմա քո հետևից կգան։ Ամեն դռան մոտ պահակ պահիր։|Это слышал весь город! Теперь придут за тобой. Держи охрану у каждой двери.
+Own five businesses|Ունեցիր հինգ բիզնես|Владей пятью бизнесами
+{0} of 5|{0} / 5|{0} из 5
+{0} of 15|{0} / 15|{0} из 15
+Five doors! My mother asked if you are married.|Հինգ դո՛ւռ։ Մայրս հարցրեց՝ ամուսնացա՞ծ ես։|Пять дверей! Моя мама спросила, женат ли ты.
+Upgrade a business to level 3|Բիզնեսը հասցրու 3-րդ մակարդակի|Улучши бизнес до 3 уровня
+Better places earn more|Լավ վայրերն ավելի շատ են բերում|Лучшие места приносят больше
+Now it looks like money. Keep going, this city has seven thousand doors.|Հիմա փողի տեսք ունի։ Շարունակիր, այս քաղաքը յոթ հազար դուռ ունի։|Вот теперь пахнет деньгами. Продолжай, в этом городе семь тысяч дверей.
+Own fifteen businesses|Ունեցիր տասնհինգ բիզնես|Владей пятнадцатью бизнесами
+I picked you up with one bag, brother. One bag. Now look out of any window.|Քեզ մի պայուսակով դիմավորեցի, ախպեր։ Մի պայուսակով։ Հիմա որ պատուհանից ուզում ես նայիր։|Я встретил тебя с одной сумкой, брат. С одной. А теперь выгляни в любое окно.
+From Aram|Արամից|От Арама
+Copper Crew|Պղնձե խումբ|Медные
+Night Shift|Գիշերային հերթափոխ|Ночная смена
+The Anvils|Զնդաններ|Наковальни
+River Lot|Գետափնյաներ|Речные
+Yours|Քոնն է|Твоё
+For sale|Վաճառվում է|Продаётся
+For sale {0}|Վաճառվում է՝ {0}|Продаётся: {0}
+Wrecked|Ավերված|Разрушено
+{0}, level {1}|{0}, մակարդակ {1}|{0}, уровень {1}
+Your businesses earned {0}|Բիզնեսներդ վաստակել են {0}|Твои бизнесы заработали {0}
+Collect it on your phone|Հավաքիր հեռախոսով|Забери по телефону
+Income collected|Եկամուտը հավաքված է|Доход собран
+Building wrecked|Շենքն ավերված է|Здание разрушено
+{0}. Clear the guards, then claim it at the door.|{0}։ Հաղթիր պահակներին ու վերցրու դռան մոտ։|{0}. Разберись с охраной и забери его у двери.
+No free men|Ազատ մարդ չկա|Нет свободных людей
+Hire more on your phone|Վարձիր հեռախոսով|Найми ещё по телефону
+They are already with you|Նրանք արդեն քեզ հետ են|Они уже с тобой
+{0} men with you|Քեզ հետ է {0} մարդ|С тобой людей: {0}
+1 man with you|Քեզ հետ է 1 մարդ|С тобой 1 человек
+They ride in your car and shoot back|Նստում են մեքենադ ու պատասխան կրակ են տալիս|Едут в твоей машине и отстреливаются
+Your men went home|Մարդիկդ տուն գնացին|Твои люди ушли домой
+Six guards is the limit|Վեց պահակը սահմանն է|Больше шести охранников нельзя
+One of your men is down|Մարդկանցիցդ մեկն ընկավ|Один из твоих людей выбыл
+{0} left in your crew|Խմբումդ մնաց {0}|Осталось в банде: {0}
+Dropped cash|Ընկած փող|Выпавшие деньги
+Jobs pay. Check your phone.|Գործերը փող են բերում։ Նայիր հեռախոսդ։|За задания платят. Загляни в телефон.
+It is yours|Քոնն է|Теперь твоё
+{0}. {1} a minute.|{0}։ Րոպեում՝ {1}։|{0}. В минуту: {1}.
+Guards are still standing|Պահակները դեռ կանգնած են|Охрана ещё стоит
+Deal with them first|Նախ նրանց հարցը լուծիր|Сначала разберись с ними
+Not enough money for repairs|Վերանորոգման փողը չի հերիքում|Не хватает денег на ремонт
+{0} needed|Պետք է {0}|Нужно {0}
+Taken over|Գրավված է|Захвачено
+{0} is open again.|{0}՝ նորից բաց է։|{0}: снова открыто.
+{0} belongs to you now.|{0}՝ հիմա քոնն է։|{0}: теперь твоё.
+{n}, {0} are at your {1}. Nobody is guarding it. Go!|{n}, հարձակվել են՝ {0}։ Տեղը՝ {1}։ Ոչ ոք չի պահպանում։ Գնա՛։|{n}, на нас напали: {0}. Место: {1}. Охраны нет. Гони!
+{n}, {0} are at your {1}. {2} of ours are at the door. Go!|{n}, հարձակվել են՝ {0}։ Տեղը՝ {1}։ Մերոնք դռան մոտ՝ {2}։ Գնա՛։|{n}, на нас напали: {0}. Место: {1}. Наших у двери: {2}. Гони!
+{n}, {0} are at your {1}. {2} of ours is at the door. Go!|{n}, հարձակվել են՝ {0}։ Տեղը՝ {1}։ Մերոնք դռան մոտ՝ {2}։ Գնա՛։|{n}, на нас напали: {0}. Место: {1}. Наших у двери: {2}. Гони!
+Defended|Պաշտպանված է|Защищено
+Business defended|Բիզնեսը պաշտպանված է|Бизнес защищён
+Business wrecked|Բիզնեսն ավերված է|Бизнес разрушен
+{0} Repair it at the door.|{0} Վերանորոգիր դռան մոտ։|{0} Почини его у двери.
+Defend your {0}|Պաշտպանիր՝ {0}|Защити: {0}
+{0} of {1} attackers left|Մնացել է {0} / {1} հարձակվող|Осталось нападающих: {0} из {1}
+Every attacker is down.|Բոլոր հարձակվողներն ընկան։|Все нападавшие повержены.
+They gave up and ran.|Հանձնվեցին ու փախան։|Они сдались и убежали.
+{0} burned it.|Այրեցին՝ {0}։|Сожгли: {0}.
+Marked in red on your map|Քարտեզիդ վրա կարմիրով է նշված|Отмечено красным на карте
+Your guards held the door.|Պահակներդ դուռը պահեցին։|Охрана удержала дверь.
+Your guards held the door, but one man is out.|Պահակներդ դուռը պահեցին, բայց մեկը շարքից դուրս եկավ։|Охрана удержала дверь, но один человек выбыл.
+{0} guards were not enough.|Պահակները քիչ էին՝ {0}։|Охраны не хватило: {0}.
+1 guard was not enough.|Մեկ պահակը քիչ էր։|Одного охранника не хватило.
+Nobody was guarding it.|Ոչ ոք չէր պահպանում։|Его никто не охранял.
+Back|Հետ|Назад
+Contacts|Կոնտակտներ|Контакты
+Next: {0}|Հաջորդը՝ {0}|Дальше: {0}
+Everything done. Enjoy the view.|Ամեն ինչ արված է։ Վայելիր տեսարանը։|Всё сделано. Наслаждайся видом.
+Call|Զանգել|Позвать
+Businesses|Բիզնեսներ|Бизнесы
+{0} owned, {1} a minute|Ունես՝ {0}, րոպեում՝ {1}|Твоих: {0}, в минуту: {1}
+You own none yet|Դեռ չունես|Пока нет ни одного
+Open|Բացել|Открыть
+Collect income|Հավաքել եկամուտը|Собрать доход
+{0} waiting|Սպասում է {0}|Ждёт {0}
+Nothing waiting|Դեռ ոչինչ չկա|Пока пусто
+Empty|Դատարկ|Пусто
+Crew|Խումբ|Банда
+{0} men, {1} free|Մարդ՝ {0}, ազատ՝ {1}|Людей: {0}, свободно: {1}
+Same jobs for everyone, paid every time|Նույն գործերը բոլորի համար, ամեն անգամ վճարվում է|Одни и те же для всех, платят каждый раз
+Shops|Խանութներ|Магазины
+Cars, weapons, garage|Մեքենաներ, զենք, ավտոտնակ|Машины, оружие, гараж
+Bring my car|Բեր մեքենաս|Пригнать мою машину
+Aram parks it next to you for {0}|Արամը կկայանի կողքիդ՝ {0}|Арам поставит её рядом за {0}
+Choose|Ընտրել|Выбрать
+Drive passengers for money|Ուղևոր տար ու վաստակիր|Вози пассажиров за деньги
+End|Ավարտել|Закончить
+Start|Սկսել|Начать
+You own the place, {n}. I should be calling you for advice.|Քաղաքը քոնն է, {n}։ Ես պիտի քեզնից խորհուրդ հարցնեմ։|Город твой, {n}. Это мне пора звонить тебе за советом.
+Pick any numbered light on your map and do the job. Tatik Shushan pays in money and bread.|Ընտրիր քարտեզի որևէ համարակալված լույս ու արա գործը։ Տատիկ Շուշանը վճարում է փողով ու հացով։|Выбери на карте любой огонь с номером и сделай дело. Татик Шушан платит деньгами и хлебом.
+I marked a door you can afford. Stop there and buy it.|Նշեցի մի դուռ, որի համար փողդ կհերիքի։ Կանգնիր ու առ։|Я отметил дверь, которая тебе по карману. Остановись там и купи.
+I marked the closest gun shop. Tell them Aram sent you. Or do not, I owe them.|Նշեցի մոտակա զենքի խանութը։ Ասա՝ Արամն է ուղարկել։ Կամ էլ մի ասա, պարտք եմ։|Я отметил ближайший оружейный. Скажи, что от Арама. Или не говори, я им должен.
+Open Crew on this phone. One man is enough to start.|Բացիր «Խումբ» բաժինն այս հեռախոսով։ Սկզբի համար մեկ մարդը բավական է։|Открой в телефоне раздел «Банда». Для начала хватит одного человека.
+Go to your door and add a guard. Or do it here, under Businesses.|Գնա դռանդ մոտ ու պահակ դիր։ Կամ արա այստեղից՝ «Բիզնեսներ» բաժնում։|Иди к своей двери и поставь охранника. Или сделай это здесь, в разделе «Бизнесы».
+I marked a crew place with few guards. You need blasting charges or the launcher. Bring men.|Նշեցի խմբի մի տեղ, որտեղ քիչ պահակ կա։ Պետք են պայթուցիկ լիցքեր կամ նռնականետ։ Մարդ տար հետդ։|Я отметил место банды, где мало охраны. Нужны подрывные заряды или гранатомёт. Возьми людей.
+More doors, {n}. Look for the For sale signs, or let the income pile up first.|Էլի դռներ, {n}։ Փնտրիր «Վաճառվում է» ցուցանակները կամ նախ թող եկամուտը հավաքվի։|Больше дверей, {n}. Ищи вывески «Продаётся» или сначала подкопи доход.
+Pick your best place and upgrade it at the door. Level three.|Ընտրիր լավագույն տեղդ ու բարելավիր դռան մոտ։ Մինչև երրորդ մակարդակ։|Выбери лучшее место и улучши его у двери. До третьего уровня.
+Keep buying. Keep guards on the doors. Fifteen, and nobody in this city will ask your name again.|Շարունակիր գնել։ Դռների մոտ պահակ պահիր։ Տասնհինգ հատ, ու այս քաղաքում էլ ոչ ոք անունդ չի հարցնի։|Покупай дальше. Держи охрану у дверей. Пятнадцать, и в этом городе больше никто не спросит, как тебя зовут.
+Stop at any door with a For sale sign to buy it.|Գնելու համար կանգնիր «Վաճառվում է» ցուցանակով որևէ դռան մոտ։|Чтобы купить, остановись у любой двери с вывеской «Продаётся».
+Wrecked. Repair for {0} at the door.|Ավերված է։ Վերանորոգումը դռան մոտ՝ {0}։|Разрушено. Ремонт у двери: {0}.
+Level {0}, {1} guards, {2} a minute|Մակարդակ {0}, պահակ՝ {1}, րոպեում՝ {2}|Уровень {0}, охрана: {1}, в минуту: {2}
+Manage|Կառավարել|Управлять
+Go there|Գնալ այնտեղ|Поехать туда
+Sets a route on your map|Երթուղի է դնում քարտեզիդ վրա|Проложит маршрут на карте
+Closed until it is fixed|Փակ է մինչև վերանորոգումը|Закрыто до ремонта
+Income|Եկամուտ|Доход
+{0} a minute after wages. {1} waiting.|Րոպեում՝ {0}, աշխատավարձերը հանած։ Սպասում է {1}։|В минуту: {0} за вычетом зарплат. Ждёт {1}.
+Collect all|Հավաքել բոլորը|Собрать всё
+Upgrade|Բարելավում|Улучшение
+Level {0} of 5. Next level earns {1} a minute.|Մակարդակ՝ {0} / 5։ Հաջորդը րոպեում կբերի {1}։|Уровень {0} из 5. Следующий приносит в минуту {1}.
+Top level|Ամենաբարձր մակարդակ|Высший уровень
+Add a guard|Ավելացնել պահակ|Добавить охранника
+{0} of 6 at the door. {1} free men. Wage {2} a minute each.|Դռան մոտ՝ {0} / 6։ Ազատ մարդ՝ {1}։ Մեկի վարձը րոպեում՝ {2}։|У двери: {0} из 6. Свободных людей: {1}. Зарплата каждого в минуту: {2}.
+Add|Ավելացնել|Добавить
+Remove a guard|Հանել պահակին|Убрать охранника
+He goes back to your crew|Վերադառնում է խումբդ|Он вернётся в банду
+Remove|Հանել|Убрать
+Hire a man|Վարձել մարդ|Нанять человека
+{0} of {1} in your crew|Խմբումդ՝ {0} / {1}|В банде: {0} из {1}
+Bring men with you|Մարդ տանել քեզ հետ|Взять людей с собой
+Up to {0} walk with you, ride along and fight|Մինչև {0} հոգի քայլում, նստում են մեքենադ ու կռվում|До {0} человек ходят, ездят и дерутся рядом с тобой
+Send them home|Ուղարկել տուն|Отправить домой
+They stay in your crew|Մնում են խմբումդ|Они остаются в банде
+Send|Ուղարկել|Отправить
+Men who fall are gone for good. Guards on duty cannot come with you.|Ընկածներն այլևս չեն վերադառնում։ Հերթապահ պահակները չեն կարող գալ քեզ հետ։|Павшие не возвращаются. Охранники на посту не могут пойти с тобой.
+Pays {0} and up|Վճարում է {0}-ից սկսած|Платят от {0}
+Pays {0} and up. Done {1} times|Վճարում է {0}-ից սկսած։ Արված է {1} անգամ|Платят от {0}. Сделано раз: {1}
+Repair, paint, tune, change car|Վերանորոգում, ներկում, ուժեղացում, մեքենայի փոխում|Ремонт, покраска, тюнинг, смена машины
+Weapons, ammo, explosives|Զենք, փամփուշտ, պայթուցիկ|Оружие, патроны, взрывчатка
+New cars|Նոր մեքենաներ|Новые машины
+Stop first|Նախ կանգնիր|Сначала остановись
+For sale. {0} square metres.|Վաճառվում է։ {0} քառ. մետր։|Продаётся. {0} кв. метров.
+Buy this business|Գնել այս բիզնեսը|Купить этот бизнес
+Earns {0} a minute|Րոպեում բերում է {0}|Приносит в минуту {0}
+Owned by {0}.|Տերը՝ {0}։|Владелец: {0}.
+Repair and take over|Վերանորոգել ու վերցնել|Починить и забрать
+It opens again under your name|Նորից կբացվի քո անունով|Откроется снова под твоим именем
+Leave it in ruins|Թողնել ավերակ|Оставить в руинах
+They earn nothing here|Այստեղից ոչինչ չեն վաստակի|Здесь они ничего не заработают
+Level {0}, {1} guards, walls at {2}%. It is not for sale. Beat the guards, then wreck the building with blasting charges, a launcher or pomegranates.|Մակարդակ {0}, պահակ՝ {1}, պատերը՝ {2}%։ Չի վաճառվում։ Հաղթիր պահակներին, հետո քանդիր շենքը պայթուցիկ լիցքերով, նռնականետով կամ նռներով։|Уровень {0}, охрана: {1}, стены: {2}%. Не продаётся. Победи охрану, затем разнеси здание зарядами, гранатомётом или гранатами.
+Take what they earn|Վերցրու նրանց եկամուտը|Забери их доход
+{0} a minute once it is yours|Րոպեում՝ {0}, երբ քոնը լինի|{0} в минуту, когда станет твоим
+Got it|Պարզ է|Понятно
+Repair {0}|Վերանորոգել՝ {0}|Починить: {0}
+Manage {0}|Կառավարել՝ {0}|Управлять: {0}
+Buy {0}: {1}|Գնել՝ {0}, {1}|Купить: {0}, {1}
+Claim {0}|Վերցնել՝ {0}|Забрать: {0}
+Look at {0}|Նայել՝ {0}|Осмотреть: {0}
+Drive it|Քշել|Поехать`;
+const FIRST=`Masis|Մասիս|Масис
+Arev|Արև|Арев
+Garun|Գարուն|Гарун
+Sipan|Սիփան|Сипан
+Lusin|Լուսին|Лусин
+Tsiran|Ծիրան|Циран
+Shirak|Շիրակ|Ширак
+Aragil|Արագիլ|Арагил
+Karmir|Կարմիր|Кармир
+Hin Tun|Հին տուն|Хин Тун
+Nur|Նուռ|Нур
+Vardavar|Վարդավառ|Вардавар`;
+const KIND=`bakery|փուռ|Пекарня
+coffee bar|սրճարան|Кофейня
+pharmacy|դեղատուն|Аптека
+bookshop|գրախանութ|Книжный магазин
+flower shop|ծաղկի սրահ|Цветочный магазин
+wine cellar|գինու մառան|Винный погреб
+fruit shop|մրգի խանութ|Фруктовая лавка
+barber|վարսավիրանոց|Парикмахерская
+barbecue house|խորովածանոց|Шашлычная
+sweet shop|քաղցրավենիքի խանութ|Кондитерская
+shoe repair|կոշիկի արհեստանոց|Ремонт обуви
+souvenir shop|հուշանվերների խանութ|Сувенирная лавка
+restaurant|ռեստորան|Ресторан
+night club|գիշերային ակումբ|Ночной клуб
+print house|տպարան|Типография
+dance school|պարի դպրոց|Школа танцев
+billiard hall|բիլիարդի սրահ|Бильярдная
+guest house|հյուրատուն|Гостевой дом
+car wash|ավտոլվացում|Автомойка
+carpet house|գորգերի տուն|Дом ковров
+apartment block|բնակելի շենք|Жилой дом
+hotel|հյուրանոց|Гостиница
+office block|գրասենյակային շենք|Офисное здание
+market hall|շուկա|Крытый рынок
+cinema|կինոթատրոն|Кинотеатр
+textile works|տեքստիլ ֆաբրիկա|Текстильная фабрика
+cognac cellars|կոնյակի մառան|Коньячные погреба`;
+// Russian street names. Armenian ones come with the map data. Streets not listed keep the Latin name.
+const ST=`Monte Melkonian Avenue|проспект Монте Мелконяна
+Kievyan Street|Киевская улица
+Sevastopolian Street|Севастопольская улица
+Barbyus Street|улица Барбюса
+Tsitsernakaberd Highway|Цицернакабердское шоссе
+Brazil Square|площадь Бразилии
+Admiral Isakov Avenue|проспект Адмирала Исакова
+Komitas Avenue|проспект Комитаса
+Marshal Baghramyan Avenue|проспект Маршала Баграмяна
+Marshal Baghramyan Street|проспект Маршала Баграмяна
+Hrachya Kochar Street|улица Грачья Кочара
+Aygedzor Street|улица Айгедзор
+Gyulbenkyan Street|улица Гюльбенкяна
+Victor Hambardzumyan Street|улица Виктора Амбарцумяна
+Hakob Paronyan Street|улица Акопа Пароняна
+Paronyan Street|улица Пароняна
+Dzorapi Street|улица Дзорапи
+Rustaveli Street|улица Руставели
+Leo Street|улица Лео
+Kond|Конд
+Kond Street|улица Конда
+Mesrop Mashtots Avenue|проспект Месропа Маштоца
+Argishti Street|улица Аргишти
+Bryusov Street|улица Брюсова
+Victory Bridge|мост Победы
+Arshakuniats Avenue|проспект Аршакуняц
+Grigor Lusavorich Street|улица Григора Лусаворича
+Italy Street|улица Италии
+Beirut Street|Бейрутская улица
+Zakian Street|улица Закяна
+Saryan Street|улица Сарьяна
+Amiryan Street|улица Амиряна
+Frik Street|улица Фрика
+Proshyan Street|улица Прошяна
+Derenik Demirchyan Street|улица Дереника Демирчяна
+Vahram Papazyan Street|улица Ваграма Папазяна
+Antarayin Street|улица Антараин
+Yekmalyan Street|улица Екмаляна
+Aram Street|улица Арама
+Buzand Street|улица Бузанда
+Karen Demirchyan Street|улица Карена Демирчяна
+King Pap Street|улица Царя Папа
+Khoren Abrahamyan Street|улица Хорена Абраамяна
+Movses Khorenatsi Street|улица Мовсеса Хоренаци
+Yeznik Koghbatsi Street|улица Езника Кохбаци
+Vazgen Sargsyan Street|улица Вазгена Саргсяна
+Parpetsi Street|улица Парпеци
+Pushkin Street|улица Пушкина
+Leonid Azgaldyan Street|улица Леонида Азгалдяна
+Riga Street|Рижская улица
+Aleksandr Spendiarian Street|улица Александра Спендиарова
+Tumanyan Street|улица Туманяна
+Moskovyan Street|Московская улица
+Anton Kochinyan Street|улица Антона Кочиняна
+Republic Square|площадь Республики
+Teryan Street|улица Теряна
+Abovyan Street|улица Абовяна
+Petros Adamyan Street|улица Петроса Адамяна
+Mher Mkrtchyan Street|улица Мгера Мкртчяна
+Tigran Mets Avenue|проспект Тиграна Меца
+Zavaryan Street|улица Заваряна
+Nar-Dos Street|улица Нар-Доса
+Agatangeghos Street|улица Агатангехоса
+Sevan Street|Севанская улица
+Rostom Street|улица Ростома
+Tolstoy Street|улица Толстого
+Yervand Kochar Street|улица Ерванда Кочара
+Khanjyan Street|улица Ханджяна
+Tchaykovsky Street|улица Чайковского
+Hanrapetutyan Street|улица Анрапетутян
+Hanrapetutyun Street|улица Анрапетутян
+Melik-Adamyan Street|улица Мелик-Адамяна
+Nalbandyan Street|улица Налбандяна
+Square of France|площадь Франции
+Sayat-Nova Avenue|проспект Саят-Новы
+Avetik Isahakyan Street|улица Аветика Исаакяна
+Tamanyan Street|улица Таманяна
+Stepan Zoryan Street|улица Степана Зоряна
+Lalayants Street|улица Лалаянца
+Azatutyan Avenue|проспект Азатутян
+Northern Ray|Северный Луч
+Byron Street|улица Байрона
+Vardanants Street|улица Вардананц
+Sakharov square|площадь Сахарова
+Aghayan Street|улица Агаяна
+Koryun Street|улица Корюна
+Alek Manoukyan Street|улица Алека Манукяна
+Charents Street|улица Чаренца
+Kristapor Street|улица Христофора
+Kajaznuni Street|улица Каджазнуни
+Manuk Abeghyan Street|улица Манука Абегяна
+Armen Tigranyan Street|улица Армена Тиграняна
+Abovyan square|площадь Абовяна
+Mkhitar Heratsi Street|улица Мхитара Гераци
+Armenak Armenakyan Street|улица Арменака Арменакяна
+Varshavyan Street|Варшавская улица
+Myasnikyan Avenue|проспект Мясникяна
+Prague Street|Пражская улица
+Saralanj Highway|Сараланджское шоссе
+Silva Kaputikyan Street|улица Сильвы Капутикян
+James Bryce Street|улица Джеймса Брайса
+India Street|улица Индии
+Israyelyan Street|улица Исраеляна`;
+export const LANGS=[['hy','Հայերեն'],['ru','Русский'],['en','English']];
+const KEY='pink-stone-yerevan-lang',rows=(s,k=2)=>s.split('\n').map(l=>l.split('|')),D=new Map(),P=[],RU=new Map(rows(ST));
+const add=(e,h,r)=>{const v={hy:h,ru:r};if(/\{\d\}/.test(e)){const order=[];const re=e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\{(\d)\\\}/g,(_,i)=>{order.push(+i);return'(.+?)'});P.push({re:new RegExp('^'+re+'$'),order,v,n:e.replace(/\{\d\}/g,'').length})}else D.set(e,v)};
+export const table=rows(T);for(const r of table)add(...r);for(const[a,b,c]of rows(FIRST))for(const[k,h,r]of rows(KIND))D.set(a+' '+k,{hy:`«${b}» ${h}`,ru:`${r} «${c}»`});P.sort((a,b)=>b.n-a.n);
+const guess=()=>{const n=(navigator.languages||[navigator.language||'']).map(l=>l.slice(0,2)).find(l=>LANGS.some(k=>k[0]===l));return n||'en'};
+let cur=null;try{cur=localStorage.getItem(KEY)}catch{}if(!LANGS.some(l=>l[0]===cur))cur=guess();
+export const lang=()=>cur,missing=new Set();const memo=new Map();
+export function tr(s){if(cur==='en'||!s||typeof s!=='string'||!/[a-z]/i.test(s))return s;let r=memo.get(s);if(r!==undefined)return r;r=look(s);if(memo.size>900)memo.clear();memo.set(s,r);return r}
+function look(s){const d=D.get(s);if(d)return d[cur];const low=D.get(s[0].toUpperCase()+s.slice(1));if(low){const v=low[cur];return v[0].toLowerCase()+v.slice(1)}for(const p of P){const m=p.re.exec(s);if(m){const a=[];p.order.forEach((k,i)=>a[k]=tr(m[i+1]));return p.v[cur].replace(/\{(\d)\}/g,(_,i)=>a[i])}}missing.add(s);return s}
+// street names: [Armenian, Latin]
+export function street(n){if(cur==='hy')return n[0];if(cur==='ru'&&n[1]){const x=RU.get(n[1]);if(x)return x;const m=/^(.*?) (\d+)(?:st|nd|rd|th) (?:lane|deadlock)$/.exec(n[1]),b=m&&RU.get(m[1]);if(b)return`${b}, ${m[2]}-й переулок`}return n[1]||n[0]}
+// text written in the page itself
+const seen=new Map(),SKIP=/^(SCRIPT|STYLE|SVG|CANVAS)$/i;
+export function page(root=document.body){document.documentElement.lang=cur;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,p=n.parentElement;if(!p||SKIP.test(p.tagName)||p.closest('[data-dyn]'))continue;let o=seen.get(n);if(!o){const t=n.data.trim();if(!D.has(t))continue;seen.set(n,o=[n.data,t])}n.data=o[0].replace(o[1],tr(o[1]))}
+  for(const e of root.querySelectorAll('[aria-label]')){const o=e.dataset.al??=e.getAttribute('aria-label');if(D.has(o))e.setAttribute('aria-label',tr(o))}}
+const subs=[];export const onLang=f=>subs.push(f);
+export function setLang(l){cur=l;memo.clear();try{localStorage.setItem(KEY,l)}catch{}page();for(const f of subs)f()}
+// a row of language buttons
+export function picker(el){const draw=()=>el.replaceChildren(...LANGS.map(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.lang=k;b.setAttribute('aria-pressed',k===cur);b.onclick=()=>setLang(k);return b}));el.setAttribute('role','group');draw();onLang(draw)}

@@ -1,5 +1,6 @@
 // On-screen controls for phones and tablets. Every control tracks its own finger, so they all work together.
 import {clamp} from './core.js';
+import {tr,lang,onLang} from './lang.js';
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const B=[ // id, label, icon, shown when: c = in car, w = walking, a = always
   ['gas','Gas','<path d="M12 4l7 8h-4v8H9v-8H5z"/>','c'],['brake','Brake','<path d="M12 20l7-8h-4V4H9v8H5z"/>','c'],
@@ -21,6 +22,6 @@ export function makeTouch({tap,look}){
   el.addEventListener('contextmenu',e=>e.preventDefault());
   st.show=v=>{st.on=v;el.hidden=!v;document.body.classList.toggle('touch',v)};
   st.reset=()=>{drop();for(const k in st.held)st.held[k]=0;for(const b of el.querySelectorAll('.on'))b.classList.remove('on')};
-  let was=null;st.mode=(car,near,slow)=>{const k=car+'|'+near+'|'+slow;if(k===was)return;const carWas=was&&was.startsWith('true');if(was!==null&&carWas!==car)st.reset();was=k;el.classList.toggle('incar',car);for(const[i,,,w]of B){const b=$('t-'+i);if(b)b.hidden=w==='c'&&!car||w==='w'&&car}const d=$('t-door');d.querySelector('span').textContent=car?'Get out':'Get in';d.setAttribute('aria-label',car?'Get out':'Get in');d.classList.toggle('dim',car?!slow:!near)};
+  const names=()=>{for(const[i,l]of B){const b=$('t-'+i);if(i==='door'||!b)continue;b.querySelector('span').textContent=tr(l);b.setAttribute('aria-label',tr(l))}};names();onLang(names);let was=null;st.mode=(car,near,slow)=>{const k=car+'|'+near+'|'+slow+'|'+lang();if(k===was)return;const carWas=was&&was.startsWith('true');if(was!==null&&carWas!==car)st.reset();was=k;el.classList.toggle('incar',car);for(const[i,,,w]of B){const b=$('t-'+i);if(b)b.hidden=w==='c'&&!car||w==='w'&&car}const d=$('t-door');d.querySelector('span').textContent=tr(car?'Get out':'Get in');d.setAttribute('aria-label',tr(car?'Get out':'Get in'));d.classList.toggle('dim',car?!slow:!near)};
   st.steer=()=>-Math.sign(st.x)*Math.pow(Math.abs(clamp(st.x,-1,1)),1.35);
   return st}
