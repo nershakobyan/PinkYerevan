@@ -2,10 +2,10 @@
 import * as T from 'three';
 import {W,clamp,lerp,sstep,TAU,rng} from './core.js';
 export const U={uTime:{value:0},uNight:{value:0},uFocus:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uHaze:{value:new T.Color()},uTreeR:{value:120},uWet:{value:0},uSnow:{value:0},uRain:{value:0},uMist:{value:0}};
-export const env={hour:16.8,rate:1/55,night:0,cloud:.35,fog:0,bolt:0,gloom:0};      // game hours per second
+export const env={hour:17.6,rate:1/55,night:0,cloud:.45,fog:0,bolt:0,gloom:0};      // game hours per second
 const C=h=>new T.Color(h);
 // hour, zenith, horizon, sun colour, sun power, ambient
-const K=[[0,'#050a1c','#131c36','#7f9bd6',.5,.42],[4.6,'#0a1430','#2c2f4e','#7f9bd6',.45,.42],[6,'#35538c','#f0a07c','#ff9a5c',1.6,.55],[7.5,'#3d7cc4','#f2d3b4','#ffd2a0',3.2,.8],[11,'#2f74c8','#bcd8ea','#fff1dc',4.2,1],[16,'#2f72c4','#c6d9e4','#ffecd0',4.1,.95],[18.2,'#3f70b4','#f0cba6','#ffc58c',3.7,.9],[19.6,'#36406f','#f2805a','#ff7a45',1.9,.6],[20.6,'#141c40','#5c4263','#8a86c8',.45,.45],[22,'#050a1c','#141d38','#7f9bd6',.5,.42],[24,'#050a1c','#131c36','#7f9bd6',.5,.42]].map(k=>[k[0],C(k[1]),C(k[2]),C(k[3]),k[4],k[5]]);
+const K=[[0,'#050a1c','#131c36','#7f9bd6',.5,.42],[4.6,'#0a1430','#2c2f4e','#7f9bd6',.45,.42],[6,'#35538c','#f0a07c','#ff9a5c',1.6,.55],[7.5,'#3d7cc4','#f2d3b4','#ffd2a0',3.2,.8],[11,'#2f74c8','#bcd8ea','#fff1dc',4.2,1],[14.5,'#2f72c4','#c2d8e6','#ffefd6',4.2,.92],[16.6,'#3d78ac','#dcdad0','#ffdcae',4.7,.66],[18.4,'#3f7099','#e8dcc6','#ffc488',4.9,.58],[19.6,'#36406f','#f2805a','#ff7a45',1.9,.6],[20.6,'#141c40','#5c4263','#8a86c8',.45,.45],[22,'#050a1c','#141d38','#7f9bd6',.5,.42],[24,'#050a1c','#131c36','#7f9bd6',.5,.42]].map(k=>[k[0],C(k[1]),C(k[2]),C(k[3]),k[4],k[5]]);
 const noise=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
@@ -21,9 +21,9 @@ export function makeSky(scene,renderer){
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);float s=max(dot(v,sun),0.);
       vec3 c=mix(hor,zen,pow(clamp(y*1.5,0.,1.),.52));
       float side=pow(max(dot(normalize(v.xz+1e-4),normalize(sun.xz+1e-4))*.5+.5,0.),2.);c=mix(c,hor*mix(vec3(.82,.86,1.05),vec3(1.1,1.02,.95),side),exp(-y*6.)*.7);
-      c+=(1.-smoothstep(.5,1.,cl)*.85)*sunC*(pow(s,9.)*.16+pow(s,90.)*.35)*(1.-night*.9);
-      if(v.y>.015){vec2 q=v.xz/(v.y+.13);float a=fbm(q*1.05+t*.004),b=fbm(q*2.7-t*.006);float cv=(cl-.35)*.62;float m=smoothstep(.47-cv,.78-cv*1.15,a*.72+b*.32)*smoothstep(.015,.2,v.y);
-        float lit=fbm(q*1.05+sun.xz*.16+t*.004);vec3 cc=mix(mix(hor,vec3(1.),.35)*1.12+sunC*.22*(s*.7+.3),mix(zen,hor,.55)*.78,smoothstep(.42,.8,lit));cc=mix(cc,mix(hor,zen,.5)*(.72+.5*lit),smoothstep(.6,1.,cl)*(1.-night*.6));cc=mix(cc,zen*1.8+.012,night*.85);c=mix(c,cc,m*.8);
+      c+=(1.-smoothstep(.5,1.,cl)*.85)*sunC*(pow(s,5.)*.2*smoothstep(.75,.25,sun.y)+pow(s,9.)*.2+pow(s,60.)*.7)*(1.-night*.9);
+      if(v.y>.015){vec2 q=v.xz/(v.y+.13);float a=fbm(q*1.05+t*.004),b=fbm(q*2.7-t*.006),b2=fbm(q*6.1+t*.008);a+=(b2-.5)*.16;float cv=(cl-.35)*.62;float m=smoothstep(.47-cv,.78-cv*1.15,a*.72+b*.32)*smoothstep(.015,.2,v.y);
+        float lit=fbm(q*1.05+sun.xz*.16+t*.004);vec3 cc=mix(mix(hor,vec3(1.),.35)*1.12+sunC*.22*(s*.7+.3),mix(zen,hor,.55)*.78,smoothstep(.42,.8,lit));{float dens=smoothstep(.5-cv,.95-cv,a*.72+b*.32),low=smoothstep(.62,.2,sun.y)*(1.-night),rim=(1.-dens)*pow(s,2.5);cc=mix(cc,cc*mix(vec3(.5,.56,.68),vec3(1.12,1.04,.95),smoothstep(.75,.3,dens)*.7+.3*lit),.75*(1.-night));cc+=sunC*(rim*1.5+pow(s,14.)*.9)*low;}cc=mix(cc,mix(hor,zen,.5)*(.72+.5*lit),smoothstep(.6,1.,cl)*(1.-night*.6));cc=mix(cc,zen*1.8+.012,night*.85);{float day=1.-night;vec3 belly=mix(zen,hor,.35)*vec3(.62,.66,.74);cc=mix(cc,belly,day*(1.-mist)*smoothstep(.5,.8,a*.55+lit*.5+b2*.12)*(1.-smoothstep(.55,1.,cl)*.7)*(1.-pow(s,12.)*.7)*.8);}c=mix(c,cc,m*.92);
         vec2 g=floor(v.xz/(v.y+.35)*150.);float st=step(.9965,h21(g));c+=st*night*(1.-m)*.75*(.6+.4*sin(t*2.+h21(g+3.)*60.));}
       float dim=1.-smoothstep(.6,.95,cl)*.97;c=mix(c,hor,mist*exp(-y*2.5)*.98);float disk=dim*(1.-mist)*smoothstep(.99955,.99975,dot(v,sun));c+=sunC*disk*9.*(1.-night);
       float md=dot(v,moon);c+=dim*vec3(.85,.9,1.)*night*(smoothstep(.99982,.99988,md)*1.3+pow(max(md,0.),350.)*.16);
@@ -39,7 +39,7 @@ export function makeSky(scene,renderer){
   scene.add(sun,sun.target);const hemi=new T.HemisphereLight('#fff','#a58672',.5);scene.add(hemi);
   scene.fog=new T.FogExp2('#ccc',.00026);
   const S={sun,hemi,sky,setShadow(r,s){sc.left=sc.bottom=-r;sc.right=sc.top=r;sc.updateProjectionMatrix();sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}S.r=r;S.s=s},
-    update(dt,focus){env.hour=(env.hour+dt*env.rate)%24;U.uTime.value+=dt;const h=env.hour;let i=0;while(K[i+1][0]<h)i++;const a=K[i],b=K[i+1],t=(h-a[0])/(b[0]-a[0]);
+    update(dt,focus){env.hour=(env.hour+dt*env.rate*(env.hour>16.4&&env.hour<19.3?.4:1))%24;U.uTime.value+=dt;const h=env.hour;let i=0;while(K[i+1][0]<h)i++;const a=K[i],b=K[i+1],t=(h-a[0])/(b[0]-a[0]);
       u.zen.value.lerpColors(a[1],b[1],t);u.hor.value.lerpColors(a[2],b[2],t);u.sunC.value.lerpColors(a[3],b[3],t);let pw=lerp(a[4],b[4],t);const ov=sstep(.5,1,env.cloud),fg=env.fog;u.cl.value=env.cloud;U.uMist.value=Math.min(1,fg*1.1);for(const[c,k]of[[u.zen.value,.8],[u.hor.value,.72]]){const l=c.r*.25+c.g*.6+c.b*.15;c.lerp(grey.setRGB(l*.93,l*.98,l*1.05),ov*k)}{const h=u.hor.value;u.zen.value.lerp(h,ov*.45+fg*.4*(1-ov*.45));h.multiplyScalar(1-ov*.22);u.zen.value.multiplyScalar(1-ov*.12)}if(env.bolt>.01){u.zen.value.addScalar(env.bolt*.5);u.hor.value.addScalar(env.bolt*.4)}pw*=(1-ov*.86)*(1-fg*.7);
       const n=env.night=U.uNight.value=h>12?sstep(18.9,20.5,h):1-sstep(4.9,6.3,h);
       const el=Math.sin((h-5.6)/14.4*Math.PI)*1.02,az=lerp(1.35,-1.75,clamp((h-5.6)/14.4))+Math.PI; // rises east, sets west

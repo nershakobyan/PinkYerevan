@@ -10,16 +10,25 @@ export function impact(c,nx,nz,px,pz,dv){ // damage + feel
   const p=clamp(dv/18);if(c===S.car){S.shake=Math.max(S.shake,p*1.1);emit('crash',dv)}if(dv>2.5){const d=Math.hypot(c.x-S.player.x,c.z-S.player.z);if(d<80)fx.hit(p*(1-d/90));emit('spark',px,c.y+.55,pz,p)}
   if(dv>4){c.hp=Math.max(0,c.hp-dv*.85);emit('dent',c,nx,nz,px,pz,p)}}
 // Tyres: side force grows with slip angle, peaks, then lets go gently.
+// share of the engine that goes to the back wheels: 1 slides its tail, 0 pulls from the front, between is four-wheel drive
+const REAR={sevan:1,garni:1,nairi:1,lori:1,arpa:1,kond:0,hrazdan:0,aragats:.5,zvart:.62};
 const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.02];
 export function stepCar(c,i,DT){
-  const t=TYPES[c.type],boost=c.boost||1,dead=c.hp<=0?.35:c.hp<30?.75:1,G=t.grip*1.12*(1-S.slick*(c.type==='aragats'?.55:1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  const t=TYPES[c.type],boost=c.boost||1,dead=c.hp<=0?.35:c.hp<30?.75:1,G=t.grip*1.12*(1-S.slick*(c.type==='aragats'?.55:1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
   // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
   const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
+  if(mine){c.thr=i.th>(c.thr||0)?Math.min(i.th,(c.thr||0)+DT*5.5):i.th;if(i.th>0&&i.th!==c.thr)i={...i,th:c.thr}}
   // gearbox: a short lift on each change up, and the revs for the engine sound
   const v0=Math.abs(c.spd),q=v0/top;c.gear??=1;c.shift=Math.max(0,(c.shift||0)-DT);if(c.gear<6&&q>GEARS[c.gear]){c.gear++;c.shift=.13}else if(c.gear>1&&q<GEARS[c.gear-1]*.82)c.gear--;const g0=GEARS[c.gear-1]*.55,rv=clamp((q-g0)/(GEARS[c.gear]-g0));c.rpm=damp(c.rpm||0,Math.max(rv,i.th&&q<.05?.45:0,hb&&i.th?.8:0),c.shift>0?16:9,DT);
   // steering: full lock when slow, just enough to reach the tyres' limit when fast, and help holding a slide
-  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*(c.dr>.2?.62:.95),-.6,.6);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
-  if(hb&&v0>5)c.dr=1;else if(c.dr>0){const sl=Math.abs(Math.atan2(c.lat||0,Math.max(1,v0)));c.dr=Math.max(0,c.dr-DT*(i.th>.2&&sl>.12?.12:i.th>.2?1.3:2.6))}else c.dr=0;
+  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(c.dr>.05)w=lerp(w,clamp(sl*.8+i.st*.12,-.7,.7),Math.min(1,c.dr*1.6));else if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*.95,-.6,.6);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
+  // slides: the handbrake throws the tail out, and strong rear-driven cars step out on power. Throttle and steering then hold the angle:
+  // steer in for more, straighten the wheel or lift off to come back
+  {const st=i.st||0,D=c.dd||0,into=st*D,pw=t.acc*boost*i.th*rs/t.grip;
+    if(hb&&v0>5){if(!(c.dr>.3))c.dd=Math.abs(st)>.2?Math.sign(st):Math.sign(c.w)||1;c.dr=1;c.po=0}
+    else if(mine&&!(c.dr>.05)&&rs>.6&&i.th>.9&&Math.abs(st)>.85&&v0>7&&v0<25&&pw>(S.slick>.2?.6:.8)){c.po=(c.po||0)+DT;if(c.po>.5){c.dd=Math.sign(st);c.dr=.42}}
+    else if(c.dr>0){c.po=0;if(v0<4.5)c.dr=0;else if(i.th<.15)c.dr-=DT*1.9;else if(into<-.35)c.dr-=DT*2.6;else if(into<.12)c.dr-=DT*(mine?1.1:2.4);else c.dr=Math.min(Math.max(c.dr,.42),c.dr+DT*.25*(into>.8?1:0));if(c.dr<.06)c.dr=0}
+    else{c.dr=0;c.po=0}}
   const n0=4;let dt=DT/n0;let vf=0,vl=0,sy=0,cy=0,slip=0;
   for(let k=0;k<n0;k++){sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;if(!gr){c.w*=1-.5*dt;c.yaw+=c.w*dt;continue}
     const sp=Math.abs(vf),v=Math.hypot(vf,vl);let ax=0;
@@ -31,21 +40,24 @@ export function stepCar(c,i,DT){
     const tr=clamp((c.axs||0)*.0085,-.13,.13);c.axs=damp(c.axs||0,ax,10,dt);
     const real=vf>0?sstep(2.5,6,v):0,A=Math.max(2,sp);let aw=0,al=0;
     if(real>0){const af=Math.atan2(vl+a*c.w,A)-c.steer,ar=Math.atan2(vl-a*c.w,A),pow=clamp(pull/G,0,1.2);
-      const muF=1-(i.br>0?.16*i.br:0),muR=(hb?.42:1.1-.13*pow*(1-clamp(v/34)))*(1-.3*c.dr*(hb?0:1))*(i.br>0?.92:1);
-      const Ff=-GL*(.5-tr)*muF*tyre(af,16),Fr=-GL*(.5+tr)*muR*tyre(ar,hb?11:19),cs=Math.cos(c.steer),ss=Math.sin(c.steer);
+      const muF=1-(i.br>0?.16*i.br:0)-.2*pow*(1-rs)*(1-clamp(v/40)),muR=(hb?.5:1.1-.16*pow*rs*(1-clamp(v/34)))*(1-.14*c.dr*(hb?0:1))*(i.br>0?.9:1);
+      const Ff=-GL*(.5-tr)*muF*tyre(af,13),Fr=-GL*(.5+tr)*muR*tyre(ar,hb?11:15),cs=Math.cos(c.steer),ss=Math.sin(c.steer);
       al=Ff*cs+Fr;ax-=Ff*ss*.6;aw=(a*Ff*cs-a*Fr)/(a*a*.98);
       // stability help: stops spins, gives way when a drift is asked for
-      const sl=Math.atan2(vl,A),as=1-.8*c.dr,wm=GL/Math.max(v,4)*1.3+c.dr*.9;aw+=sl*7*as-(Math.abs(c.w)>wm?(c.w-Math.sign(c.w)*wm)*9:0)-c.w*(i.st?.25:2.2)*as;if(Math.abs(sl)>.75)aw+=(sl-Math.sign(sl)*.75)*26-c.w*3;
-      if(c.dr>0&&i.th>.2)ax+=Math.abs(vl)*.22;slip=Math.max(slip,Math.abs(ar)-.13,(Math.abs(af)-.17)*.7)}
+      const sl=Math.atan2(vl,A),as=1-c.dr,wm=GL/Math.max(v,4)*1.3+c.dr*1.2;aw+=(sl*7-c.w*(i.st?.25:2.2))*as-(Math.abs(c.w)>wm?(c.w-Math.sign(c.w)*wm)*9:0);
+      if(c.dr>0){const into=clamp((i.st||0)*c.dd,-.4,1),tg=-c.dd*c.dr*(.66+.34*rs)*(hb?.62:Math.max(0,.2+.38*into+.1*i.th)),pr=(vf*al-vl*ax)/(v*v),k=Math.min(1,c.dr*1.7);
+        aw=aw*(1-k)+clamp((pr+(sl-tg)*(hb?3.4:2.7)-c.w)*(hb?7:8.5),-16,16)*k;if(i.th>.2&&!hb)ax+=Math.abs(vl)*(.32+.2*pow)}
+      if(Math.abs(sl)>.95)aw+=(sl-Math.sign(sl)*.95)*26-c.w*3;slip=Math.max(slip,Math.abs(ar)-.13,(Math.abs(af)-.17)*.7)}
     // walking pace and reverse: the wheels simply roll where they point
     if(real<1){const r=1-real,wk=vf*Math.tan(c.steer)/L,cap=GL*1.1/Math.max(2,sp);aw=aw*real+(clamp(wk,-cap,cap)-c.w)*18*r;al=al*real-clamp(vl*14,-G*1.3,G*1.3)*r}
     let nf=vf+ax*dt;if(i.br>0&&vf>.5&&nf<0)nf=0;let nl=vl+al*dt;if(!i.th&&!i.br&&Math.abs(nf)<.5){nf*=1-8*dt;nl*=1-8*dt}
     c.vx=sy*nf+cy*nl;c.vz=cy*nf-sy*nl;c.w+=aw*dt;c.yaw+=c.w*dt}
   sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;const sp=Math.abs(vf);dt=DT;
   // body motion
-  const la=c.w*vf,ax=(vf-(c.pvf??vf))/Math.max(dt,.001);c.pvf=vf;c.brv+=((clamp(la,-14,14)*.0058-c.br)*90-c.brv*12)*dt;c.br+=c.brv*dt;c.bpv+=((clamp(-ax,-16,16)*.0034-c.bp)*90-c.bpv*12)*dt;c.bp+=c.bpv*dt;
+  const la=c.w*vf,ax=(vf-(c.pvf??vf))/Math.max(dt,.001);c.pvf=vf;c.brv+=((clamp(la,-14,14)*.0092-c.br)*78-c.brv*9.5)*dt;c.br+=c.brv*dt;c.bpv+=((clamp(-ax,-16,16)*.0056-c.bp)*78-c.bpv*9.5)*dt;c.bp+=c.bpv*dt;
   c.spin+=vf/t.wr*dt;c.spd=vf;c.lat=vl;c.brake=i.br>0&&vf>.5||i.hb;c.slide=slip>.1;c.slipAmt=gr?clamp(slip*2.6*clamp(sp/9)+(hb&&sp>4?.35:0)+(i.br>.8&&sp>9?.25:0)+(mine&&i.th&&sp>.5&&sp<6&&t.acc*boost>11?.4:0)):0;
-  const n=Math.ceil(Math.hypot(c.vx,c.vz)*dt/.8)||1;for(let k=0;k<n;k++){c.x+=c.vx*dt/n;c.z+=c.vz*dt/n;walls(c,t)}settle(c,t,dt)}
+  const n=Math.ceil(Math.hypot(c.vx,c.vz)*dt/.8)||1;for(let k=0;k<n;k++){c.x+=c.vx*dt/n;c.z+=c.vz*dt/n;walls(c,t)}settle(c,t,dt);if(mine)springs(c,t,dt)}
+function springs(c,t,dt){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),y=c.y+.35,w=c.wy??=[0,0,0,0],r=c.gr||0,p=c.gp||0,v=Math.abs(c.spd),hx=t.W/2-t.ww/2;c.rn=(c.rn||0)+v*dt;for(let k=0;k<4;k++){const z=(k<2?1:-1)*t.wb/2,x=(k%2?1:-1)*hx;let d;if(c.ground){const g=ground(c.x+sy*z+cy*x,c.z+cy*z-sy*x,y),pl=c.gy+x*Math.sin(r)-z*Math.sin(p);d=clamp(g-pl,-.06,.06)+Math.sin(c.rn*(2.1+k*.37)+k*2)*.005*clamp(v/12)-x*c.br+z*c.bp}else d=-.07;w[k]=damp(w[k],clamp(d,-.09,.09),c.ground?26:7,dt)}}
 function walls(c,t){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),r=t.W*.52;for(const o of[t.L*.5-r,0,-t.L*.5+r]){const px=c.x+sy*o,pz=c.z+cy*o;collide(px,pz,r,c.y,hit);let nx=hit.nx,nz=hit.nz,ddx=hit.x-px,ddz=hit.z-pz,hh=hit.hit;
     if(!hh)posts(px,pz,r+.5,p=>{if(!p.on||hh)return;const dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx,dz);if(d<r+p.r){const v=Math.hypot(c.vx,c.vz);if(p.ref&&v>5){p.on=false;emit('knock',p.ref,c.vx,c.vz);c.vx*=.9;c.vz*=.9;impact(c,dx/d,dz/d,p.x,p.z,v*.25);return}nx=dx/(d||1);nz=dz/(d||1);const k=r+p.r-d;ddx=nx*k;ddz=nz*k;hh=true}});
     if(!hh)continue;c.x+=ddx;c.z+=ddz;const vn=c.vx*nx+c.vz*nz;if(vn<0){const tx=-nz,tz=nx,vt=c.vx*tx+c.vz*tz,f=1-clamp(-vn*.016,0,.35);c.vx=tx*vt*f-nx*vn*.22;c.vz=tz*vt*f-nz*vn*.22;const lev=(sy*o)*nz-(cy*o)*nx;c.w+=clamp(lev*vn*.055,-2.2,2.2);impact(c,nx,nz,px-nx*r,pz-nz*r,-vn)}}

@@ -1,6 +1,6 @@
 // Everything you hear is synthesised here: engine, tyres, sirens and three original radio stations.
 import {clamp,rng} from './core.js';
-let A=null,master,sfx,music,noiseB,eng,skid,sir,wind,wet,radio=null;
+let tur,A=null,master,sfx,music,noiseB,eng,skid,sir,wind,wet,radio=null;
 export const STATIONS=['Radio off','Duduk Hours','Kond Beat','Night Marshrutka'];
 export const vol={muted:false};
 export function initAudio(){if(A){A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)}catch{return}
@@ -9,10 +9,15 @@ export function initAudio(){if(A){A.resume();return}try{A=new(window.AudioContex
   const loop=(type,f,q)=>{const s=A.createBufferSource();s.buffer=noiseB;s.loop=true;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=A.createGain();g.gain.value=0;s.connect(b).connect(g).connect(sfx);s.start();return{b,g}};
   skid=loop('bandpass',1150,3.2);wind=loop('lowpass',500,.4);wet=loop('bandpass',2600,.35);
   const g=A.createGain(),f=A.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=400;f.Q.value=1.5;const ws=A.createWaveShaper(),c=new Float32Array(256);for(let i=0;i<256;i++)c[i]=Math.tanh((i/128-1)*2.6);ws.curve=c;const os=[[.5,'sawtooth',.5],[1,'sawtooth',.34],[1.503,'square',.12],[2.01,'triangle',.2]].map(([m,t,v])=>{const o=A.createOscillator(),k=A.createGain();o.type=t;k.gain.value=v;o.connect(k).connect(ws);o.start();return[o,m]});ws.connect(f).connect(g).connect(sfx);const en=loop('bandpass',300,.8);eng={g,f,os,en};
+  {const o=A.createOscillator(),g=A.createGain();o.type='sine';g.gain.value=0;o.connect(g).connect(sfx);o.start();tur={o,g}}
   const so=A.createOscillator(),sg=A.createGain(),sf=A.createBiquadFilter();so.type='square';sf.type='bandpass';sf.frequency.value=1000;sf.Q.value=.7;sg.gain.value=0;so.connect(sf).connect(sg).connect(sfx);so.start();sir={o:so,g:sg}}
 export const rainSound=(r,w)=>{if(A)wet.g.gain.setTargetAtTime(r*.13+(r>.05?w*.002:0),A.currentTime,.5)};
 export const setMute=m=>{vol.muted=m;if(A)master.gain.setTargetAtTime(m?0:.8,A.currentTime,.05)};
-export function engine(on,rpm,load,slip,speed,sirenD,t){if(!A)return;const n=A.currentTime;const f=28+rpm*118;for(const[o,m]of eng.os)o.frequency.setTargetAtTime(f*m,n,.03);eng.f.frequency.setTargetAtTime(260+rpm*1500+load*1300,n,.05);eng.g.gain.setTargetAtTime(on?.07+load*.085+rpm*.03:0,n,.06);eng.en.g.gain.setTargetAtTime(on?.03+load*.05:0,n,.08);eng.en.b.frequency.setTargetAtTime(200+rpm*900,n,.05);
+// each car has its own voice: [pitch, brightness, loudness, turbo]
+const VO={sevan:[.86,.75,.9,0],kond:[1.12,.85,.85,0],garni:[.72,.8,.85,.4],hrazdan:[1.05,.6,.6,0],aragats:[.62,.9,1.1,.3],nairi:[1,1.05,1.05,1],lori:[.66,.7,1,.5],arpa:[1.16,1.25,1.12,.8],zvart:[1.5,1.5,1.1,0]};let spool=0,ld=0;
+export function shiftSound(k){if(!A)return;const v=VO[k]||VO.sevan;if(v[3]>.6)hiss(.22,.16,2600,'bandpass',1.6);if(v[1]>1){const t=A.currentTime+.05;for(let i=0;i<2;i++){hiss(.05,.34,700,'lowpass',1,sfx,t+i*.07);tone(88,.07,.3,'square',sfx,t+i*.07,50,.002,500)}}}
+export function engine(on,rpm,load,slip,speed,sirenD,t,kind){if(!A)return;const n=A.currentTime,vo=VO[kind]||VO.sevan;const f=(28+rpm*118)*vo[0];
+  spool=Math.max(0,Math.min(1,spool+(load*rpm-spool)*.05));tur.g.gain.setTargetAtTime(on?spool*vo[3]*.05:0,n,.08);tur.o.frequency.setTargetAtTime(1500+spool*5200,n,.06);if(on&&ld>.6&&load<.1&&spool>.45&&vo[3]>.6)hiss(.3,.2*spool,3000,'bandpass',1.2);ld=load;for(const[o,m]of eng.os)o.frequency.setTargetAtTime(f*m,n,.03);eng.f.frequency.setTargetAtTime((260+rpm*1500+load*1300)*vo[1],n,.05);eng.g.gain.setTargetAtTime(on?(.07+load*.085+rpm*.03)*vo[2]:0,n,.06);eng.en.g.gain.setTargetAtTime(on?.03+load*.05:0,n,.08);eng.en.b.frequency.setTargetAtTime(200+rpm*900,n,.05);
   skid.g.gain.setTargetAtTime(clamp(slip)*.24,n,.05);skid.b.frequency.setTargetAtTime(950+slip*420,n,.06);wind.g.gain.setTargetAtTime(clamp(speed/60)*.2,n,.2);
   const s=clamp(1-sirenD/190);sir.g.gain.setTargetAtTime(s*s*.085,n,.1);sir.o.frequency.setTargetAtTime(690+Math.sin(t*3.6)*250,n,.03)}
 const env=(g,a,d,v,t)=>{g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
