@@ -20,6 +20,7 @@ export async function load(progress){
   W.H=new Float32Array(t.nx*t.nz);rows.forEach((r,j)=>r.forEach((v,i)=>W.H[j*t.nx+i]=v/10));
   W.horizon=out.horizon;W.land=out.land.map(([t,...r])=>({t,rings:r.map(undelta)}));
   W.trees=out.trees.flat();W.paths=out.paths.map(([t,p])=>({t,p:undelta(p)}));
+  W.trees=W.trees.filter(([x,z])=>Math.hypot(x/10,z/10-5)>76); // the real square is open stone, without trees
   // roads
   const [n,no,...ed]=out.roads;W.names=n.names;W.nodes=no.nodes.map(([x,z,h])=>({x:x/10,z:z/10,h:h/10,e:[]}));
   W.edges=ed.map(([a,b,c,o,w,nm,f,p],id)=>{
