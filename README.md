@@ -37,3 +37,5 @@ Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevat
 ## How the streets were made
 
 `data/looks.json` gives about 3,100 buildings their period, stone and number of floors. It is made by `tools/looks.py` from OpenStreetMap addresses (© OpenStreetMap contributors, ODbL) and a hand-written list of known buildings. The facades (`js/facades.js`) and the special buildings (`js/icons.js`) are our own drawings; no photos are used in the game.
+
+Traffic lights, stops, drinking fountains, benches, bins, statues, trolleybus wires, kerb parking and the kind of each shop come from OpenStreetMap (© OpenStreetMap contributors) through `tools/street.py`. Signs name the trade, never a real business.

@@ -64,6 +64,8 @@ function addBridge(e){const A=W.nodes[e.a],B=W.nodes[e.b],hw=e.w/2+1.7;e.y=s=>le
     const L=e.cum[i]-e.cum[i-1]||1,nx=-(q[1]-p[1])/L*hw,nz=(q[0]-p[0])/L*hw;for(const s of[1,-1])addWall(p[0]+nx*s,p[1]+nz*s,q[0]+nx*s,q[1]+nz*s,Math.min(a,b)-1.2,Math.max(a,b)+1.1)}}
 const inPoly=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 export function buildingAt(x,z){const l=bGrid.get(key(Math.floor(x/40),Math.floor(z/40)));if(l)for(const b of l)if(inPoly(x,z,b.rings[0])){let h=false;for(let i=1;i<b.rings.length;i++)if(inPoly(x,z,b.rings[i]))h=true;if(!h)return b}return null}
+// traffic lights: 0 go, 1 wait, 2 stop. The clock is shared, so all players see the same lights
+export const light=(n,e)=>{if(!n.sig)return 0;const t=Date.now()/1000%26,g=n.sig(e)?(t+13)%26:t;return g<10.5?0:g<12.5?1:2};light.now=()=>{const t=Date.now()/1000%26;return[10.5,12.5,13,23.5,25.5].filter(q=>t>q).length+'x'};
 // height of whatever is under a point at height y
 export function ground(x,z,y=1e9){
   let g=terrain(x,z);const l=dGrid.get(key(Math.floor(x/24),Math.floor(z/24)));

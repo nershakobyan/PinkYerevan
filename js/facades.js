@@ -112,7 +112,7 @@ export function dress(b,B,D,E,R,lite){
     const mit=(j,o)=>{const q=nr[(j-1+n)%n],w=nr[j%n],P=r[j%n],dd=1+q[0]*w[0]+q[1]*w[1],kk=dd>.35?1/dd:1;return[P[0]+(q[0]+w[0])*kk*o,P[1]+(q[1]+w[1])*kk*o]};
     for(let i=0;i<n;i++){const p=r[i],z=r[(i+1)%n],[nx,nz,L]=nr[i],win=L>2.2&&!ft.includes('B'),nb=win?Math.max(1,Math.round(L/f.bw)):L/3,S=win?st:6,c0=64-(nb>>1),u0=win&&s!==8?c0:0,v0=(b.lo-1-y0)/fh,v1=b.h/fh,tx=(z[0]-p[0])/L,tz=(z[1]-p[1])/L;
       const V=(P,y,u,v)=>B.v(P[0],y,P[1],nx,0,nz,u,v,S,FL,sd,sh,col);B.q(V(p,b.lo-1,u0,v0),V(p,top,u0,v1),V(z,top,u0+nb,v1),V(z,b.lo-1,u0+nb,v0));
-      if(L>.6){const ring=(y0,y1,o,c=tr,low)=>{const A=mit(i,o),e=mit(i+1,o),U=nb,k=.35*Math.min(1,(y1-y0));m1.copy(c);const w=(P,y,a,b2,c2,u,v)=>B.v(P[0],y,P[1],a,b2,c2,u,v,6,1,sd,0,m1);
+      if(L>.6){const ring=(y0,y1,o,c=tr,low)=>{const A=mit(i,o),e=mit(i+1,o),U=nb,k=.35*Math.min(1,(y1-y0));m1.copy(c);const w=(P,y,a,b2,c2,u,v)=>B.v(P[0],y,P[1],a,b2,c2,b2?u:u*f.bw/3,b2?v:(y-y0)/3-40,6,1,sd,0,m1);
           if(!low)B.q(w(p,y0,0,-1,0,0,0),w(A,y0+k,0,-1,0,0,.2),w(e,y0+k,0,-1,0,U,.2),w(z,y0,0,-1,0,U,0));B.q(w(A,y0+k,nx,0,nz,0,-1),w(A,y1,nx,0,nz,0,-.9),w(e,y1,nx,0,nz,U,-.9),w(e,y0+k,nx,0,nz,U,-1));B.q(w(A,y1,0,1,0,0,.1),w(p,y1,0,1,0,0,.3),w(z,y1,0,1,0,U,.3),w(e,y1,0,1,0,U,.1))};
         ring(top-f.ch,top+.06,f.co);
         if(s===1){if(FL>1)ring(y0+fh-.2,y0+fh+.16,.26);ring(b.lo-1,y0+.75,.14,dk,1)}
@@ -121,6 +121,7 @@ export function dress(b,B,D,E,R,lite){
         if(s===6){if(FL>3)ring(y0+fh*2-.2,y0+fh*2+.16,.35);if(FL>6)ring(y0+fh*(FL-1)-.2,y0+fh*(FL-1)+.16,.45)}
         if(s===5&&FL>3){ring(y0+fh-.15,y0+fh+.35,1.1)}
         if(s===3)ring(y0+fh-.1,y0+fh+.14,.18)}
+      if((s===1||s===2||s===4||s===9)&&L>9&&r===r0){m1.set(sd%3?'#8d8a86':'#6a4a3e');for(const a of L>30?[.35,L/2,L-.35]:[.35]){const X=p[0]+tx*a+nx*.1,Z2=p[1]+tz*a+nz*.1,c=(u,o2,y,n0,n1)=>D.v(X+tx*u+nx*o2,y,Z2+tz*u+nz*o2,n0,0,n1,0,0,6,1,sd,0,m1),bt=b.lo-.3,tp=top-f.ch;D.q(c(-.07,.09,bt,nx,nz),c(-.07,.09,tp,nx,nz),c(.07,.09,tp,nx,nz),c(.07,.09,bt,nx,nz));D.q(c(-.07,-.08,bt,-tx,-tz),c(-.07,-.08,tp,-tx,-tz),c(-.07,.09,tp,-tx,-tz),c(-.07,.09,bt,-tx,-tz));D.q(c(.07,.09,bt,tx,tz),c(.07,.09,tp,tx,tz),c(.07,-.08,tp,tx,tz),c(.07,-.08,bt,tx,tz))}}
       if(r!==r0||L<7)continue;
       // balconies and projecting bays, in the same bays the drawing makes special
       const bwid=L/nb,isF=i===fi,P=(a,o)=>[p[0]+tx*a+nx*o,p[1]+tz*a+nz*o],face=(Q,A,e,ya,yb,n0,S2,c,U=1,v0=0,v1=.4)=>{const w=(P2,y,u,v)=>Q.v(P2[0],y,P2[1],n0[0],0,n0[1],u,v,S2,S2===6?1:FL,sd,S2===6?0:sh,c);Q.q(w(A,ya,0,v0),w(A,yb,0,v1),w(e,yb,U,v1),w(e,ya,U,v0))},flat=(Q,a0,a1,o0,o1,y,up,c)=>{const v=[P(a0,o0),P(a1,o0),P(a1,o1),P(a0,o1)].map((q,k)=>Q.v(q[0],y,q[1],0,up,0,k%3?1:0,k>1?.4:0,6,1,sd,0,c));up<0?Q.q(v[0],v[1],v[2],v[3]):Q.q(v[0],v[3],v[2],v[1])};

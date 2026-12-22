@@ -8,7 +8,7 @@ export const ICON={
     const w=Math.min(a.L*.72,40),x0=a.L/2,h=a.h,pale=C('#d3c8b4'),dk=C('#6d6762');
     for(const e of[-1,1])a.box(x0+e*w/2,a.gr,1.2,5,h+1.6-a.gr,4.4,pale),a.box(x0+e*w/2,h+1.6,1.2,5.6,.5,5,dk);
     a.box(x0,3.6,2.2,w-5,.7,4.6,dk);a.box(x0,h-3,1,w-5,3.3,1.4,dk);const n=9;for(let i=0;i<=n;i++){const x=x0-(w-6)/2+(w-6)*i/n;a.box(x,4.3,1.3,.7,h-7.2,.9,dk);a.box(x,a.gr,3.9,.6,3.6-a.gr,.6,dk)}
-    for(let i=0;i<9;i++){const g=new T.BoxGeometry(1.1,1.1,.3);g.rotateZ(Math.PI/4);g.translate(x0-(w-9)/2+(w-9)*i/8,h-1.3,1.8);a.add(g,pale)}for(const e of[-1,1])for(let i=0;i<3;i++){const g=new T.BoxGeometry(.9,.9,.3);g.rotateZ(Math.PI/4);g.translate(x0+e*(w/2+4+i*2.4),h-1.6,.2);a.add(g,dk)}},
+    for(let i=0;i<9;i++){const g=new T.BoxGeometry(1.1,1.1,.3);g.rotateZ(Math.PI/4);g.translate(x0-(w-9)/2+(w-9)*i/8,h-1.3,1.8);a.add(g,pale)}for(const e of[-1,1])for(let i=0;i<3&&w/2+6+i*2.4<a.L/2;i++){const g=new T.BoxGeometry(.9,.9,.3);g.rotateZ(Math.PI/4);g.translate(x0+e*(w/2+4+i*2.4),h-1.6,.2);a.add(g,dk)}},
   S(a){ // Rossiya cinema: two hanging concrete roofs sweeping up to a tall ridge
     const c=C('#f1ebdf'),d=C('#b5afa6'),W=Math.min(a.L,92)/2,D=Math.min(a.dep*.62,64),x=a.L/2;a.box(x,a.h-.5,-a.dep/2,a.L+5,.9,a.dep+7,c);
     for(const e of[-1,1]){const p=[[e*.8,a.h],[e*(W-15),a.h],[e*(W+1),14.5],[e*(W+1),16.2]];for(let i=1;i<=14;i++){const t=i/14;p.push([e*(W+1-(W+.2)*t),16.2+15*Math.pow(t,2.3)])}if(e<0)p.reverse();

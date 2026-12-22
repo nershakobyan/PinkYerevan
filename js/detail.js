@@ -1,6 +1,6 @@
 // Close-up detail: grass, benches and planters, tyre smoke, sparks and skid marks.
 import * as T from 'three';
-import {W,terrain,rng,TAU,addPost,clamp} from './core.js';
+import {W,terrain,rng,TAU,addPost,clamp,edgesNear,buildingAt} from './core.js';
 import {U} from './env.js';
 import {TYPES} from './cars.js';
 import {S} from './sim.js';
@@ -18,13 +18,14 @@ export function makeGrass(scene,cap,R){
   return f=>{if(Math.hypot(f.x-ox,f.z-oz)<4)return;ox=f.x;oz=f.z;let k=0;const a=Math.floor((ox-R)/st),b=Math.ceil((ox+R)/st),c0=Math.floor((oz-R)/st),d0=Math.ceil((oz+R)/st);
     for(let i=a;i<=b&&k<cap;i++)for(let j=c0;j<=d0&&k<cap;j++){let q=Math.imul(i,374761393)+Math.imul(j,668265263)|0;q=Math.imul(q^q>>>13,1274126177);q=(q^q>>>16)>>>0;const u=(q&1023)/1023,v=(q>>>10&1023)/1023,t=(q>>>20&1023)/1023,x=(i+u)*st,z=(j+v)*st,mx=x-W.x0|0,mz=z-W.z0|0;if(mx<0||mz<0||mx>=w||mz>=h||!mask[mz*w+mx]||(x-ox)**2+(z-oz)**2>R*R)continue;Q.setFromAxisAngle(UP,t*TAU);const s=.8+u*.75;im.setMatrixAt(k,M.compose(V.set(x,terrain(x,z)-.01,z),Q,I.set(s,s*(.75+v*.6),s)));im.setColorAt(k++,col.set(t<.2?'#a3a062':t<.6?'#7f9150':'#6d8445'))}
     im.count=k;im.instanceMatrix.needsUpdate=im.instanceColor.needsUpdate=true}}
-export function makeProps(scene,lamps,cap,range){
+const onRoad=(x,z)=>{for(const e of edgesNear(x,z,26))if(e.c<5&&!(e.f&2))for(let i=1;i<e.p.length;i++){const a=e.p[i-1],b=e.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<e.w/2+.3)return true}return false};
+export function makeProps(scene,lamps,real,cap,range){
   const bx=(w,h,d,x,y,z,c,rx=0)=>{const g=new T.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);g.translate(x,y,z);return tint(g,c)},wood='#8a5a3a',iron='#2b2d2f';
   const bench=[];for(let i=0;i<4;i++)bench.push(bx(1.7,.045,.095,0,.46,-.17+i*.115,wood));for(let i=0;i<3;i++)bench.push(bx(1.7,.1,.035,0,.62+i*.135,-.27-i*.03,wood,-.18));for(const s of[-.7,.7])bench.push(bx(.06,.46,.06,s,.23,.16,iron),bx(.06,.95,.06,s,.46,-.25,iron,-.1),bx(.07,.05,.5,s,.66,-.02,iron));
   const pot=[tint(new T.CylinderGeometry(.62,.46,.6,16).translate(0,.3,0),'#b98f7c'),tint(new T.TorusGeometry(.6,.05,6,20).rotateX(Math.PI/2).translate(0,.6,0),'#cda491'),tint(new T.CylinderGeometry(.57,.57,.04,16).translate(0,.59,0),'#4a3a2e')],r=rng(12);for(let i=0;i<46;i++){const a=r()*TAU,d=Math.sqrt(r())*.52,y=.66+(.55-d)*.45+r()*.1;pot.push(tint(new T.IcosahedronGeometry(.09+r()*.05,0).translate(Math.cos(a)*d,y,Math.sin(a)*d),i%3?['#6d8445','#5c7440','#7f9150'][i%3]:['#c01834','#e8b23a','#f0e4d6','#d5607a'][i>>2&3]))}
   const bin=[tint(new T.CylinderGeometry(.24,.2,.78,14).translate(0,.45,0),'#4a5a52'),tint(new T.CylinderGeometry(.26,.26,.06,14).translate(0,.86,0),iron),tint(new T.CylinderGeometry(.03,.03,.1,6).translate(0,.05,0),iron)];
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.75}),K=[bench,pot,bin].map(g=>{const m=new T.InstancedMesh(mergeG(g),mat,cap);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m);return m});const L=[];
-  lamps.forEach((l,i)=>{const s=Math.sin(l.a),c=Math.cos(l.a),q=(i*7)%10,k=q<3?0:q<6?1:q===6?2:-1;if(k<0)return;const side=k===2?1.2:4.6,back=k===0?-.55:-.15;const x=l.x+c*side+s*back,z=l.z-s*side+c*back,p={k,x,z,a:l.a,m:new T.Matrix4().compose(V.set(x,terrain(x,z),z),Q.setFromAxisAngle(UP,l.a),I.set(1,1,1)),kind:'prop'};addPost(x,z,k===0?.6:k===1?.55:.25,p);L.push(p)});S.benches=L.filter(p=>p.k===0);
+  lamps.forEach((l,i)=>{const s=Math.sin(l.a),c=Math.cos(l.a),q=(i*7)%10,k=q>2&&q<5?1:-1;if(k<0)return;const side=k===2?1.2:4.6,back=k===0?-.55:-.15;const x=l.x+c*side+s*back,z=l.z-s*side+c*back,p={k,x,z,a:l.a,m:new T.Matrix4().compose(V.set(x,terrain(x,z),z),Q.setFromAxisAngle(UP,l.a),I.set(1,1,1)),kind:'prop'};if(onRoad(x,z)||buildingAt(x,z))return;addPost(x,z,k===0?.6:k===1?.55:.25,p);L.push(p)});for(const b of real){const p={k:0,x:b.x,z:b.z,a:b.a,m:new T.Matrix4().compose(V.set(b.x,terrain(b.x,b.z),b.z),Q.setFromAxisAngle(UP,b.a),I.set(1,1,1)),kind:'prop'};addPost(b.x,b.z,.6,p);L.push(p)}S.benches=L.filter(p=>p.k===0);
   let ox=1e9,oz=1e9;return{set(p,m){p.m.copy(m);ox=1e9},update(f){if(Math.hypot(f.x-ox,f.z-oz)<12)return;ox=f.x;oz=f.z;for(const m of K)m.count=0;for(const p of L){const dx=p.x-ox,dz=p.z-oz;if(dx*dx+dz*dz>range*range)continue;const m=K[p.k];if(m.count<cap)m.setMatrixAt(m.count++,p.m)}for(const m of K)m.instanceMatrix.needsUpdate=true}}}
 export function makeFx(scene){
   const N=900,P=Array.from({length:N},()=>({t:0})),pos=new Float32Array(N*3),dat=new Float32Array(N*4),col=new Float32Array(N*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('d',new T.BufferAttribute(dat,4));g.setAttribute('c',new T.BufferAttribute(col,3));let ni=0;
