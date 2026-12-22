@@ -1,8 +1,8 @@
 // Shared uniforms, sky, sun, horizon mountains, time of day.
 import * as T from 'three';
 import {W,clamp,lerp,sstep,TAU,rng} from './core.js';
-export const U={uTime:{value:0},uNight:{value:0},uFocus:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uHaze:{value:new T.Color()},uTreeR:{value:120}};
-export const env={hour:16.8,rate:1/55,night:0};      // game hours per second
+export const U={uTime:{value:0},uNight:{value:0},uFocus:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uHaze:{value:new T.Color()},uTreeR:{value:120},uWet:{value:0},uSnow:{value:0},uRain:{value:0},uMist:{value:0}};
+export const env={hour:16.8,rate:1/55,night:0,cloud:.35,fog:0,bolt:0,gloom:0};      // game hours per second
 const C=h=>new T.Color(h);
 // hour, zenith, horizon, sun colour, sun power, ambient
 const K=[[0,'#050a1c','#131c36','#7f9bd6',.5,.42],[4.6,'#0a1430','#2c2f4e','#7f9bd6',.45,.42],[6,'#35538c','#f0a07c','#ff9a5c',1.6,.55],[7.5,'#3d7cc4','#f2d3b4','#ffd2a0',3.2,.8],[11,'#2f74c8','#bcd8ea','#fff1dc',4.2,1],[16,'#2f72c4','#c6d9e4','#ffecd0',4.1,.95],[18.2,'#3f70b4','#f0cba6','#ffc58c',3.7,.9],[19.6,'#36406f','#f2805a','#ff7a45',1.9,.6],[20.6,'#141c40','#5c4263','#8a86c8',.45,.45],[22,'#050a1c','#141d38','#7f9bd6',.5,.42],[24,'#050a1c','#131c36','#7f9bd6',.5,.42]].map(k=>[k[0],C(k[1]),C(k[2]),C(k[3]),k[4],k[5]]);
@@ -10,20 +10,23 @@ const noise=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
 export {noise};
+// how much settled snow covers a spot (0..1), for materials that include the noise above
+export const snowFn=`uniform float uSnow,uWet,uRain;float cover(vec2 p){float q=.2+.8*(vn(p*.35)*.65+vn(p*1.9)*.35);return smoothstep(q-.15,q+.15,uSnow*1.3);}`;
+export const wxU=sh=>{sh.uniforms.uSnow=U.uSnow;sh.uniforms.uWet=U.uWet;sh.uniforms.uRain=U.uRain};
 const warm=new T.Color('#ffc596');
 export function makeSky(scene,renderer){
-  const u={zen:{value:C('#fff')},hor:{value:C('#fff')},sunC:{value:C('#fff')},sun:U.uSun,night:U.uNight,t:U.uTime,soft:{value:0},moon:{value:new T.Vector3(-.4,.55,.6).normalize()}};
+  const u={zen:{value:C('#fff')},hor:{value:C('#fff')},sunC:{value:C('#fff')},sun:U.uSun,night:U.uNight,t:U.uTime,soft:{value:0},cl:{value:.35},mist:U.uMist,moon:{value:new T.Vector3(-.4,.55,.6).normalize()}};
   const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:u,vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
-    fragmentShader:`varying vec3 d;uniform vec3 zen,hor,sunC,sun,moon;uniform float night,t,soft;${noise}
+    fragmentShader:`varying vec3 d;uniform vec3 zen,hor,sunC,sun,moon;uniform float night,t,soft,cl,mist;${noise}
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);float s=max(dot(v,sun),0.);
       vec3 c=mix(hor,zen,pow(clamp(y*1.5,0.,1.),.52));
       float side=pow(max(dot(normalize(v.xz+1e-4),normalize(sun.xz+1e-4))*.5+.5,0.),2.);c=mix(c,hor*mix(vec3(.82,.86,1.05),vec3(1.1,1.02,.95),side),exp(-y*6.)*.7);
-      c+=sunC*(pow(s,9.)*.16+pow(s,90.)*.35)*(1.-night*.9);
-      if(v.y>.015){vec2 q=v.xz/(v.y+.13);float a=fbm(q*1.05+t*.004),b=fbm(q*2.7-t*.006);float m=smoothstep(.47,.78,a*.72+b*.32)*smoothstep(.015,.2,v.y);
-        float lit=fbm(q*1.05+sun.xz*.16+t*.004);vec3 cc=mix(mix(hor,vec3(1.),.35)*1.12+sunC*.22*(s*.7+.3),mix(zen,hor,.55)*.78,smoothstep(.42,.8,lit));cc=mix(cc,zen*1.8+.012,night*.85);c=mix(c,cc,m*.8);
+      c+=(1.-smoothstep(.5,1.,cl)*.85)*sunC*(pow(s,9.)*.16+pow(s,90.)*.35)*(1.-night*.9);
+      if(v.y>.015){vec2 q=v.xz/(v.y+.13);float a=fbm(q*1.05+t*.004),b=fbm(q*2.7-t*.006);float cv=(cl-.35)*.62;float m=smoothstep(.47-cv,.78-cv*1.15,a*.72+b*.32)*smoothstep(.015,.2,v.y);
+        float lit=fbm(q*1.05+sun.xz*.16+t*.004);vec3 cc=mix(mix(hor,vec3(1.),.35)*1.12+sunC*.22*(s*.7+.3),mix(zen,hor,.55)*.78,smoothstep(.42,.8,lit));cc=mix(cc,mix(hor,zen,.5)*(.72+.5*lit),smoothstep(.6,1.,cl)*(1.-night*.6));cc=mix(cc,zen*1.8+.012,night*.85);c=mix(c,cc,m*.8);
         vec2 g=floor(v.xz/(v.y+.35)*150.);float st=step(.9965,h21(g));c+=st*night*(1.-m)*.75*(.6+.4*sin(t*2.+h21(g+3.)*60.));}
-      float disk=smoothstep(.99955,.99975,dot(v,sun));c+=sunC*disk*9.*(1.-night);
-      float md=dot(v,moon);c+=vec3(.85,.9,1.)*night*(smoothstep(.99982,.99988,md)*1.3+pow(max(md,0.),350.)*.16);
+      float dim=1.-smoothstep(.6,.95,cl)*.97;c=mix(c,hor,mist*exp(-y*2.5)*.98);float disk=dim*(1.-mist)*smoothstep(.99955,.99975,dot(v,sun));c+=sunC*disk*9.*(1.-night);
+      float md=dot(v,moon);c+=dim*vec3(.85,.9,1.)*night*(smoothstep(.99982,.99988,md)*1.3+pow(max(md,0.),350.)*.16);
       if(soft>.5){float g=dot(c,vec3(.25,.6,.15));c=mix(vec3(g),c,.5)*1.3;}gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -31,20 +34,20 @@ export function makeSky(scene,renderer){
   const sky=new T.Mesh(new T.SphereGeometry(1,48,24),mat);sky.frustumCulled=false;sky.renderOrder=-100;scene.add(sky);
   const envScene=new T.Scene(),s2=new T.Mesh(sky.geometry,mat);envScene.add(s2);
   const gm=new T.MeshBasicMaterial({color:'#554a44',side:T.DoubleSide}),gnd=new T.Mesh(new T.CircleGeometry(40,32),gm);gnd.rotation.x=-Math.PI/2;gnd.position.y=-2;envScene.add(gnd);
-  const pm=new T.PMREMGenerator(renderer);let rt=null,last=-9;
+  const pm=new T.PMREMGenerator(renderer);let rt=null,last=-9,lc=-1;const grey=new T.Color();
   const sun=new T.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.35;const sc=sun.shadow.camera;sc.near=1;sc.far=900;
   scene.add(sun,sun.target);const hemi=new T.HemisphereLight('#fff','#a58672',.5);scene.add(hemi);
   scene.fog=new T.FogExp2('#ccc',.00026);
   const S={sun,hemi,sky,setShadow(r,s){sc.left=sc.bottom=-r;sc.right=sc.top=r;sc.updateProjectionMatrix();sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}S.r=r;S.s=s},
     update(dt,focus){env.hour=(env.hour+dt*env.rate)%24;U.uTime.value+=dt;const h=env.hour;let i=0;while(K[i+1][0]<h)i++;const a=K[i],b=K[i+1],t=(h-a[0])/(b[0]-a[0]);
-      u.zen.value.lerpColors(a[1],b[1],t);u.hor.value.lerpColors(a[2],b[2],t);u.sunC.value.lerpColors(a[3],b[3],t);const pw=lerp(a[4],b[4],t);
+      u.zen.value.lerpColors(a[1],b[1],t);u.hor.value.lerpColors(a[2],b[2],t);u.sunC.value.lerpColors(a[3],b[3],t);let pw=lerp(a[4],b[4],t);const ov=sstep(.5,1,env.cloud),fg=env.fog;u.cl.value=env.cloud;U.uMist.value=Math.min(1,fg*1.1);for(const[c,k]of[[u.zen.value,.8],[u.hor.value,.72]]){const l=c.r*.25+c.g*.6+c.b*.15;c.lerp(grey.setRGB(l*.93,l*.98,l*1.05),ov*k)}{const h=u.hor.value;u.zen.value.lerp(h,ov*.45+fg*.4*(1-ov*.45));h.multiplyScalar(1-ov*.22);u.zen.value.multiplyScalar(1-ov*.12)}if(env.bolt>.01){u.zen.value.addScalar(env.bolt*.5);u.hor.value.addScalar(env.bolt*.4)}pw*=(1-ov*.86)*(1-fg*.7);
       const n=env.night=U.uNight.value=h>12?sstep(18.9,20.5,h):1-sstep(4.9,6.3,h);
       const el=Math.sin((h-5.6)/14.4*Math.PI)*1.02,az=lerp(1.35,-1.75,clamp((h-5.6)/14.4))+Math.PI; // rises east, sets west
       const day=h>5.6&&h<20;if(day)U.uSun.value.set(-Math.sin(az)*Math.cos(el),Math.max(.055,Math.sin(el)),-Math.cos(az)*-Math.cos(el)).normalize();else U.uSun.value.copy(u.moon.value);
-      sun.color.copy(u.sunC.value);sun.intensity=pw;hemi.color.copy(u.hor.value).lerp(u.zen.value,.45);hemi.groundColor.set('#a58672').lerp(warm,n);hemi.intensity=lerp(a[5],b[5],t)*(1+n*2.6);
-      scene.fog.color.copy(u.hor.value).lerp(u.zen.value,.18);U.uHaze.value.copy(scene.fog.color);gm.color.copy(u.hor.value).multiplyScalar(.28);
+      sun.color.copy(u.sunC.value);sun.intensity=pw;hemi.color.copy(u.hor.value).lerp(u.zen.value,.45);hemi.groundColor.set('#a58672').lerp(warm,n);hemi.intensity=lerp(a[5],b[5],t)*(1+n*2.6)*(1+ov*.35*(1-n))+env.bolt*2.5;
+      scene.fog.color.copy(u.hor.value).lerp(u.zen.value,.18);scene.fog.density=.00026+ov*.00025+Math.pow(fg,1.7)*.017;U.uHaze.value.copy(scene.fog.color);gm.color.copy(u.hor.value).multiplyScalar(.28);
       const d=U.uSun.value,tx=S.r*2/S.s*4;sun.target.position.set(Math.round(focus.x/tx)*tx,focus.y,Math.round(focus.z/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(d,420);
-      if(Math.abs(h-last)>.22){last=h;u.soft.value=1;const o=pm.fromScene(envScene,0,.1,60);u.soft.value=0;if(rt)rt.dispose();rt=o;scene.environment=o.texture;scene.environmentIntensity=lerp(.8,.85,n)}}};
+      if(Math.abs(h-last)>.22||Math.abs(env.cloud+env.fog-lc)>.12){last=h;lc=env.cloud+env.fog;u.soft.value=1;const o=pm.fromScene(envScene,0,.1,60);u.soft.value=0;if(rt)rt.dispose();rt=o;scene.environment=o.texture;scene.environmentIntensity=lerp(.8,.85,n)}}};
   return S;
 }
 // True elevations around Yerevan, squeezed toward the camera so bearing and angle stay right.
@@ -55,10 +58,10 @@ export function makeHorizon(scene){
     const e=h+996;c.copy(e<1250?town:green).lerp(rock,clamp((e-1300)/1400)).multiplyScalar(.85+r()*.22);c.lerp(snow,sstep(2900+r()*500,3900,e));col.push(c.r,c.g,c.b,clamp(d/90000))}});
   for(let j=0;j<D.length-1;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+A+1;idx.push(a,b,a+1,b,b+1,a+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('col',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();
-  const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{sun:U.uSun,haze:U.uHaze,night:U.uNight},vertexShader:`attribute vec4 col;varying vec4 c;varying vec3 n,p;void main(){c=col;n=normal;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec4 c;varying vec3 n,p;uniform vec3 sun,haze;uniform float night;${noise}
+  const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{sun:U.uSun,haze:U.uHaze,night:U.uNight,mist:U.uMist},vertexShader:`attribute vec4 col;varying vec4 c;varying vec3 n,p;void main(){c=col;n=normal;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec4 c;varying vec3 n,p;uniform vec3 sun,haze;uniform float night,mist;${noise}
     void main(){vec3 N=normalize(n);if(N.y<0.)N=-N;float l=max(dot(N,sun),0.);vec3 a=c.rgb*(.82+.36*vn(p.xz*.02));vec3 o=a*(haze*.55+l*mix(vec3(1.5,1.25,1.),vec3(.1,.13,.22),night));
-      float w=1.-exp(-length(p.xz)*.00011);w=mix(w,.62,smoothstep(.2,.6,c.a));w*=1.-.28*smoothstep(900.,60.,abs(p.y-420.))*step(.4,c.a);o=mix(o,haze,w);
+      float w=1.-exp(-length(p.xz)*.00011);w=mix(w,.62,smoothstep(.2,.6,c.a));w*=1.-.28*smoothstep(900.,60.,abs(p.y-420.))*step(.4,c.a);o=mix(o,haze,max(w,min(1.,mist*2.6)));
       if(night>.05&&c.a<.12){vec2 g=floor(p.xz/16.);o+=step(.975,h21(g))*night*vec3(1.,.72,.4)*.75;}
       gl_FragColor=vec4(o,1.);
 #include <tonemapping_fragment>

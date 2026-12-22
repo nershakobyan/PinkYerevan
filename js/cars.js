@@ -1,7 +1,7 @@
 // Original car designs, lofted from side profiles, drawn as instances.
 import * as T from 'three';
 import {clamp,lerp,sstep,TAU} from './core.js';
-import {U} from './env.js';
+import {U,env} from './env.js';
 import {mergeG,tint,cv,tex} from './ground.js';
 import {proBuild,driverGeo} from './carkit.js';
 const curve=(pts,z)=>{if(z<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(z<=pts[i][0]){const a=pts[i-1],b=pts[i],t=(z-a[0])/(b[0]-a[0]);const m=k=>{const p=pts[k-1]||pts[k],q=pts[k+1]||pts[k];return(q[1]-p[1])/((q[0]-p[0])||1)};const h=b[0]-a[0],t2=t*t,t3=t2*t;const lim=(m1,s)=>Math.sign(m1)===Math.sign(s)?Math.sign(s)*Math.min(Math.abs(m1),Math.abs(s)*2.2):0,s=(b[1]-a[1])/h;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*lim(m(i-1),s)+(-2*t3+3*t2)*b[1]+(t3-t2)*h*lim(m(i),s)}return pts.at(-1)[1]};
@@ -175,7 +175,7 @@ export function makeCars(scene,q){
   const siren=(c,t)=>{const on=Math.floor(t*7+c.id)%2;return on};
   return{M,G,blob,solo,dent,repair,
     // cars: {type,color,x,y,z,yaw,pitch,roll,steer,spin,brake,lights,solo?}
-    draw(cars,cam,t,mine){const n=U.uNight.value;fi=0;let bi=0,be=0,nb=0,nc=0,nd=0;for(const k in pool)for(const l of['hi','lo'])for(const m in pool[k][l])pool[k][l][m].count=0;for(const w of wheels)for(const i of w)i.count=0;
+    draw(cars,cam,t,mine){const n=Math.max(U.uNight.value,env.gloom>.3?.55:0);fi=0;let bi=0,be=0,nb=0,nc=0,nd=0;for(const k in pool)for(const l of['hi','lo'])for(const m in pool[k][l])pool[k][l][m].count=0;for(const w of wheels)for(const i of w)i.count=0;
       const lodD=q.lod;
       for(const c of cars){const dx=c.x-cam.x,dz=c.z-cam.z,d2=dx*dx+dz*dz;if(d2>q.carFar*q.carFar)continue;const s=TYPES[c.type];E.set(c.pitch||0,c.yaw,c.roll||0,'YXZ');Q.setFromEuler(E);m4.compose(V.set(c.x,c.y+(c.sus||0),c.z),Q,one);
         const near=d2<lodD*lodD,p=pool[c.type][near?'hi':'lo'],on=c.lights&&n>.25;const fr=on?1.6+n*3:.62,br=c.brake?3.4:on?.95:.22;

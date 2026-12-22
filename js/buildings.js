@@ -1,7 +1,7 @@
 // 13,700 real footprints dressed with drawn facades: tuff blocks, arches, balconies, shops, glass.
 import * as T from 'three';
 import {W,rng,lerp,clamp,terrain} from './core.js';
-import {U,noise} from './env.js';
+import {U,noise,snowFn,wxU} from './env.js';
 import {cv} from './ground.js';
 import {grandFloors,isGrand,BAY} from './square.js';
 // ---- facade atlas. Each tile is one window bay x one floor. Two canvases: colour (alpha = takes stone tint) and relief/glass.
@@ -58,10 +58,11 @@ const SHOPS=[['ՀԱՑ','Fresh bread','#7a4a1c'],['ՍՈՒՐՃ','Coffee','#3b2a22'
 function signs(an){const c=cv(1024,960),x=c.getContext('2d');SHOPS.forEach(([a,b,col],i)=>[a,b].forEach((t,j)=>{const X=j*512,Y=i*80;x.fillStyle=col;x.fillRect(X,Y,512,80);x.fillStyle='rgba(255,255,255,.1)';x.fillRect(X,Y,512,6);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X,Y+72,512,8);x.fillStyle='#fff3dc';x.textAlign='center';x.textBaseline='middle';let f=50;do x.font=`700 ${f}px "Noto Sans Armenian",system-ui,sans-serif`;while(x.measureText(t).width>450&&(f-=3)>20);x.fillText(t,X+256,Y+41)}));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;return t}
 export function facadeMaterial(q){
   const[tc,td]=atlas(q.an),NR=(q.room||60).toFixed(1),m=new T.MeshStandardMaterial({roughness:.9,metalness:0,envMapIntensity:1});
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{ts:{value:signs(q.an)},tc:{value:tc},td:{value:td},uNight:U.uNight,uTime:U.uTime});
+  m.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{ts:{value:signs(q.an)},tc:{value:tc},td:{value:td},uNight:U.uNight,uTime:U.uTime});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 bs;attribute vec3 tn;varying vec4 B;varying vec3 tnt,wp,wn;varying vec2 fu;').replace('#include <begin_vertex>','#include <begin_vertex>\nB=bs;tnt=tn;fu=uv;wp=position;wn=normal;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      precision highp sampler2DArray;uniform sampler2DArray tc,td;uniform sampler2D ts;float itr=0.,sgn=0.;uniform float uNight,uTime;varying vec4 B;varying vec3 tnt,wp,wn;varying vec2 fu;vec4 BR;float gls,lit;vec4 rel;${noise}`).replace('#include <map_fragment>',`
+      precision highp sampler2DArray;uniform sampler2DArray tc,td;uniform sampler2D ts;float itr=0.,sgn=0.;uniform float uNight,uTime;varying vec4 B;varying vec3 tnt,wp,wn;varying vec2 fu;vec4 BR;float gls,lit;vec4 rel;${noise}${snowFn}`).replace('#include <color_fragment>',`#include <color_fragment>
+{float up=smoothstep(.45,.75,normalize(wn).y);diffuseColor.rgb*=1.-uWet*mix(.12,.35,up);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),up*cover(wp.xz)*.94);}`).replace('#include <map_fragment>',`
       BR=vec4(floor(B.xyz+.5),B.w);bool flat6=B.x>6.1&&B.x<6.3;float xs=0.;if(flat6)BR.x=6.;if(BR.x>7.5){xs=BR.x<8.5?6.:30.;BR.x=BR.x<8.5?5.:0.;}
 #define B BR
       vec2 cell=floor(fu),f=fract(fu);float fi=cell.y,fl=B.y,rs=h21(cell+B.z*.137),va=fi<.5?(h21(vec2(floor(fu.x*.5),B.z))<B.w?1.:0.):fi>fl-1.5?3.:2.;

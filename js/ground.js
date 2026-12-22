@@ -1,7 +1,7 @@
 // Terrain, painted land cover, streets, pavements, crossings, lamps and bridges.
 import * as T from 'three';
 import {W,terrain,clamp,lerp,edgeAt,addPost,rng} from './core.js';
-import {U,noise} from './env.js';
+import {U,noise,snowFn,wxU} from './env.js';
 import {SQ} from './square.js';
 export const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 export function tex(c,{srgb=true,rep=true,an=8}={}){const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=an;return t}
@@ -35,17 +35,17 @@ const bias=(sh,d)=>sh.vertexShader=sh.vertexShader.replace('#include <project_ve
 export function makeTerrain(scene,q){
   const [s1,s2]=splats(q.splat),g=new T.Group(),CH=26;
   const mat=new T.MeshStandardMaterial({roughness:.96,metalness:0,envMapIntensity:.5});
-  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{s1:{value:s1},s2:{value:s2},tp:{value:TX.pave},tg:{value:TX.grass},td:{value:TX.dirt},uTime:U.uTime,uNight:U.uNight,bb:{value:new T.Vector4(W.x0,W.z0,W.x1-W.x0,W.z1-W.z0)}});
+  mat.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{s1:{value:s1},s2:{value:s2},tp:{value:TX.pave},tg:{value:TX.grass},td:{value:TX.dirt},uTime:U.uTime,uNight:U.uNight,bb:{value:new T.Vector4(W.x0,W.z0,W.x1-W.x0,W.z1-W.z0)}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wp,wN;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=position;wN=normal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 wp,wN;uniform sampler2D s1,s2,tp,tg,td;uniform vec4 bb;uniform float uTime,uNight;float wet;${noise}`).replace('#include <map_fragment>',`
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 wp,wN;uniform sampler2D s1,s2,tp,tg,td;uniform vec4 bb;uniform float uTime,uNight;float wet,sno,pud;${noise}${snowFn}`).replace('#include <map_fragment>',`
       vec2 uvs=(wp.xz-bb.xy)/bb.zw;uvs.y=1.-uvs.y;vec4 A=texture2D(s1,uvs),B=texture2D(s2,uvs);float n=vn(wp.xz*1.7)*.5+vn(wp.xz*.13)*.5;
       vec3 di=mix(texture2D(td,wp.xz*.11).rgb,texture2D(tp,wp.xz*.13).rgb*.94,.35+.3*vn(wp.xz*.03));
       vec3 gr=texture2D(tg,wp.xz*.19).rgb*(.62+.42*vn(wp.xz*.045)+.34*vn(wp.xz*.31));gr*=mix(vec3(1.),vec3(1.2,1.02,.72),smoothstep(.45,.75,vn(wp.xz*.017+9.)));gr=mix(gr,gr*vec3(.8,.85,.7),B.b);vec3 pv=texture2D(tp,wp.xz*.25).rgb;
       float vg=smoothstep(.46,.66,vn(wp.xz*.021)*.55+vn(wp.xz*.083)*.3+vn(wp.xz*.6)*.15+(1.-normalize(wN).y)*1.6)*(1.-B.r);vec3 c=mix(di,mix(gr,gr*vec3(1.35,1.12,.72),.35+.5*vn(wp.xz*.03)),vg*.85);c=mix(c,gr,smoothstep(.35,.6,A.r+(n-.5)*.35));c=mix(c,pv,smoothstep(.4,.55,A.g));c=mix(c,pv*.97,smoothstep(.03,.14,B.r)*(1.-smoothstep(.35,.6,A.r)));c=mix(c,vec3(.24,.42,.3)*(.85+.3*vn(wp.xz*.6)),smoothstep(.4,.55,B.g)*.85);
       wet=smoothstep(.42,.52,A.b);c=mix(c,vec3(.045,.12,.13),wet);
-      float slope=1.-normalize(vNormal).y;c*=.86+.28*vn(wp.xz*.011);c*=1.-.62*B.r*(1.-wet);diffuseColor.rgb=c;`)
+      float slope=1.-normalize(vNormal).y;c*=.86+.28*vn(wp.xz*.011);c*=1.-.62*B.r*(1.-wet);sno=cover(wp.xz)*(1.-wet)*smoothstep(.55,.85,normalize(wN).y);pud=smoothstep(.58,.7,vn(wp.xz*.16)*.6+vn(wp.xz*.7)*.4)*uWet*smoothstep(.4,.55,A.g+B.r)*(1.-sno);c*=1.-.34*uWet*(1.-wet);c=mix(c,vec3(.8,.84,.9)*(.9+.12*vn(wp.xz*.8)),sno*.94);diffuseColor.rgb=c;`)
       .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*uNight*.5*(1.-smoothstep(70.,125.,length(wp.xz-vec2(${(SQ.x+20).toFixed(1)},${(SQ.z-12).toFixed(1)}))));`)
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.96,.08,wet);')
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(.96,.5,uWet),.07,pud),.08,wet);roughnessFactor=mix(roughnessFactor,.9,sno);')
       .replace('#include <normal_fragment_maps>',`if(wet>.02){vec2 p=wp.xz*1.4;float e=.15,t=uTime*.8;float a=vn(p+t),b1=vn(p+vec2(e,0)+t),c1=vn(p+vec2(0,e)+t);normal=normalize(normal+(viewMatrix*vec4(a-b1,0.,a-c1,0.)).xyz*wet*.5);}`)};
   const S=W.step;
   for(let cz=0;cz<W.nz-1;cz+=CH)for(let cx=0;cx<W.nx-1;cx+=CH){const w=Math.min(CH,W.nx-1-cx),h=Math.min(CH,W.nz-1-cz),p=[],nn=[],ix=[];
@@ -74,9 +74,9 @@ export function makeRoads(scene){
   for(const n of W.nodes)if(n.e.length>1){let c=5,w=9;for(const e of n.e){if(e.f&2)continue;c=Math.min(c,e.c);w=Math.min(w,e.w)}w=0;for(const e of n.e)if(e.c<5&&!(e.f&2))w=Math.max(w,e.w);if(w)disc(road,n,w/2*(n.j?1.04:1),9,c<4?2:1)}
   // mapped zebra crossings
   for(const p of W.paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<4||L>40)continue;const f={p:[a,b],cum:[0,L],len:L,f:0,w:3.6,a:0,b:0};const wa=W.nodes[0].j;W.nodes[0].j=false;ribbon(road,f,1.8,8,1,3);W.nodes[0].j=wa}
-  const mat=(isRoad)=>{const m=new T.MeshStandardMaterial({roughness:.9,metalness:0,depthWrite:false,envMapIntensity:.55});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{ta:{value:TX.asph},tp:{value:TX.pave},ts:{value:TX.sett},uNight:U.uNight});bias(sh,isRoad?'.5':'.3');
+  const mat=(isRoad)=>{const m=new T.MeshStandardMaterial({roughness:.9,metalness:0,depthWrite:false,envMapIntensity:.55});m.onBeforeCompile=sh=>{wxU(sh);sh.uniforms.uTime=U.uTime;Object.assign(sh.uniforms,{ta:{value:TX.asph},tp:{value:TX.pave},ts:{value:TX.sett},uNight:U.uNight});bias(sh,isRoad?'.5':'.3');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 rd;attribute vec2 kd;varying vec4 R;varying vec2 KD;varying vec3 wp;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=position;R=rd;KD=kd;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec4 R;varying vec2 KD;varying vec3 wp;uniform sampler2D ta,tp,ts;uniform float uNight;float mk;${noise}
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec4 R;varying vec2 KD;varying vec3 wp;uniform sampler2D ta,tp,ts;uniform float uNight,uTime;float mk,sno,pud;${noise}${snowFn}
       float bar(float x,float c,float w){float f=fwidth(x)*.75+.002;return smoothstep(w+f,w-f,abs(x-c))*min(1.,w*2./max(f,.001));}`).replace('#include <map_fragment>',`mk=0.;vec3 c;float hw=R.z,u=R.x,au=abs(u);`+(isRoad?`
       float kind=floor(KD.x+.5),dn=dFdx(R.w)*dFdx(R.y)+dFdy(R.w)*dFdy(R.y);c=texture2D(ta,wp.xz*.21).rgb*vec3(.98,.93,.87);bool ow=fract(KD.x+.5)>.6||fract(KD.x+.5)<.0;float sq=1.-smoothstep(.96,1.,length(wp.xz-vec2(${SQ.x.toFixed(1)},${SQ.z.toFixed(1)}))/${SQ.r.toFixed(1)});
       if(kind<6.5){vec2 pc=floor(vec2(R.y/11.,u/3.3+20.));float ph=h21(pc+floor(hw*7.));vec2 pf=vec2(fract(R.y/11.),fract(u/3.3+20.));if(ph>.86){vec2 q=abs(pf-vec2(.5,.5))-vec2(.2+.24*fract(ph*37.),.34);float d=max(q.x*11.,q.y*3.3),fw=fwidth(d)+.02;c*=mix(1.,.8+.25*fract(ph*91.),smoothstep(fw,-fw,d));c*=1.-.4*smoothstep(.06+fw,.0,abs(d));}
@@ -88,8 +88,10 @@ export function makeRoads(scene){
           if(hw>5.6&&!ow){float ln=(au-.2)/3.25,lx=(fract(ln)-.5)*3.25,d=R.w-12.;if(ln<n&&d>0.&&d<4.2)mk+=d<1.4?bar(lx,0.,d*.3):bar(lx,0.,.09);}}}
       else if(kind<5.5){mk+=bar(u,0.,.055)*smoothstep(.02,.06,.3-fract(R.y/9.))*far;}
       else if(kind>7.5&&kind<8.5){mk=smoothstep(.0,.04,abs(fract(R.y/1.0)-.5)-.25);if(au>1.75)discard;}
-      if(kind<7.5||kind>8.5){vec3 st=texture2D(ts,wp.xz*.42).rgb*vec3(1.,.95,.9)*(.8+.3*vn(wp.xz*.12));c=mix(c,st,sq);mk*=1.-sq;}c=mix(c,vec3(.84,.83,.79),clamp(mk,0.,1.)*wear*.88);`:`c=texture2D(tp,wp.xz*.33).rgb*vec3(1.02,.97,.94);float o=au-hw;c*=.86+.22*vn(wp.xz*.09);c=mix(c,vec3(.6,.58,.56),step(o,.28));c*=1.-.55*smoothstep(.07,.0,abs(o-.31))-.35*smoothstep(.1,0.,o);`)+`diffuseColor.rgb=c;`)
-      .replace('#include <emissivemap_fragment>',`{float sp=28.;float s=(fract(R.y/sp+.5)-.5)*sp;float o=KD.y>1.5?R.z+1.1:R.z+.6;float d1=(R.x-o)*(R.x-o)+s*s,d2=(R.x+o)*(R.x+o)+(sp*.5-abs(s))*(sp*.5-abs(s));float g=KD.y>1.5?1./(1.+d1*.045)+1./(1.+d2*.045)+.12:KD.y>.5?.75/(1.+d1*.06):.0;if(R.w<9.&&KD.y>1.5)g=mix(.75,g,smoothstep(0.,9.,R.w));totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*g*uNight*1.15;}`)};m.customProgramCacheKey=()=>isRoad?'road':'walk';return m};
+      if(kind<7.5||kind>8.5){vec3 st=texture2D(ts,wp.xz*.42).rgb*vec3(1.,.95,.9)*(.8+.3*vn(wp.xz*.12));c=mix(c,st,sq);mk*=1.-sq;}c=mix(c,vec3(.84,.83,.79),clamp(mk,0.,1.)*wear*.88);`:`c=texture2D(tp,wp.xz*.33).rgb*vec3(1.02,.97,.94);float o=au-hw;c*=.86+.22*vn(wp.xz*.09);c=mix(c,vec3(.6,.58,.56),step(o,.28));c*=1.-.55*smoothstep(.07,.0,abs(o-.31))-.35*smoothstep(.1,0.,o);`)+`sno=cover(wp.xz)${isRoad?';float sl=vn(wp.xz*.5)*.6+vn(wp.xz*2.3)*.4,tk=smoothstep(.24,.06,abs(lane-.25)+(sl-.5)*.22);sno*=1.-step(kind,4.5)*smoothstep(hw-.5,hw-1.9,au)*mix(.5+.5*smoothstep(.35,.6,sl),1.,tk)*.93':'*.9'};pud=smoothstep(.57,.69,vn(wp.xz*.16)*.6+vn(wp.xz*.7)*.4${isRoad?'+smoothstep(hw-1.6,hw-.3,au)*.1':''})*uWet*(1.-sno);c*=1.-.42*uWet;c=mix(c,vec3(.3,.29,.28),uSnow*(1.-sno)*${isRoad?'.38*vn(wp.xz*1.3)':'0.'});c=mix(c,vec3(.78,.82,.88)*(.88+.14*vn(wp.xz*.9)),sno*.92);diffuseColor.rgb=c;`)
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(roughness,.36,uWet),.04,pud),.9,sno);')
+      .replace('#include <normal_fragment_maps>',`if(pud*uRain>.02){vec2 p=wp.xz*5.;vec2 i=floor(p),f=fract(p)-.5;float id=h21(i),ph=fract(uTime*1.6+id),r=length(f-(vec2(h21(i+3.),h21(i+7.))-.5)*.4),w=sin((r-ph*.45)*42.)*smoothstep(.12,.0,abs(r-ph*.45))*(1.-ph);normal=normalize(normal+(viewMatrix*vec4(f.x,0.,f.y,0.)).xyz*w*1.1*pud*uRain);}`)
+      .replace('#include <emissivemap_fragment>',`{float sp=28.;float s=(fract(R.y/sp+.5)-.5)*sp;float o=KD.y>1.5?R.z+1.1:R.z+.6;float d1=(R.x-o)*(R.x-o)+s*s,d2=(R.x+o)*(R.x+o)+(sp*.5-abs(s))*(sp*.5-abs(s));float g=KD.y>1.5?1./(1.+d1*.045)+1./(1.+d2*.045)+.12:KD.y>.5?.75/(1.+d1*.06):.0;if(R.w<9.&&KD.y>1.5)g=mix(.75,g,smoothstep(0.,9.,R.w));totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*g*uNight*1.15;totalEmissiveRadiance+=vec3(1.,.62,.3)*g*g*uNight*uWet*(1.-sno)*(.05+.3*pud)*(.7+.5*vn(wp.xz*vec2(3.,3.)+uTime*uRain));}`)};m.customProgramCacheKey=()=>isRoad?'road':'walk';return m};
   const a=new T.Mesh(walk.geo(),mat(false)),b=new T.Mesh(road.geo(),mat(true));a.renderOrder=-9;b.renderOrder=-8;for(const m of[a,b]){m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
   const kb=makeKerbs(scene,vis,mat(false),lamp);crossingSigns(scene);bridges(scene);return{kb,update(c,r){for(const m of kb){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<r+s.radius}}}}
 // raised kerb stones. They stop at crossings and wherever another street runs through.
