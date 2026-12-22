@@ -27,7 +27,7 @@ export function drawMini(p,camYaw){const n=mc.width,h=n/2,v=S.car?Math.abs(S.car
   x.translate(0,-h*.915);x.rotate(-rot);x.fillStyle='#b3122f';x.beginPath();x.arc(0,0,h*.085,0,TAU);x.fill();x.fillStyle='#fff8ee';x.font=`700 ${h*.13}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText('N',0,1);x.restore()}
 // ---- messages
 const timers={};const flash=(id,t)=>{$(id).classList.add('on');clearTimeout(timers[id]);timers[id]=setTimeout(()=>$(id).classList.remove('on'),t*1000)};
-export function toast(a,b='',t=2.6){$('toa').textContent=tr(a);$('tob').textContent=tr(b);flash('toast',t)}
+export function toast(a,b='',t=2.6,raw){$('toa').textContent=raw?a:tr(a);$('tob').textContent=raw?b:tr(b);flash('toast',t)}
 export function banner(a,b,good){$('baa').textContent=tr(a);$('bab').textContent=tr(b);$('banner').classList.toggle('bad',!good);flash('banner',4.2)}
 export function objective(t,sub='',bar=null,time=null){const o=$('obj');o.hidden=!t;if(!t)return;const set=(i,v)=>{if($(i).textContent!==v)$(i).textContent=v};set('ot',tr(t));set('os',tr(sub));$('ob').hidden=bar===null;if(bar!==null)$('obf').style.width=clamp(bar)*100+'%';const s=Math.max(0,Math.ceil(time||0));set('oc',time===null?'':`${s/60|0}:${String(s%60).padStart(2,'0')}`)}
 const FACE={shushan:['Tatik Shushan','#e6b899','#d9d4cf','#8f1f33',1],lilit:['Lilit','#dcaa88','#3a221c','#2f6f73',2],vardan:['Vardan','#c9926d','#1d1614','#d98a2c',3],aram:['Aram','#c9926d','#241a16','#1f2d45',3],you:['You','#dcaa88','#17110f','#4a3226',3],gor:['Gor','#efc7aa','#6b4028','#4d5b45',4]};

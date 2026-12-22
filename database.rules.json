@@ -19,12 +19,18 @@
     "pos": {
       "$cell": {
         ".read": "auth != null",
-        "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isString() && newData.val().length <= 240" }
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length <= 240"
+        }
       }
     },
     "on": {
       ".read": "auth != null",
-      "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" }
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+      }
     },
     "save": {
       "$uid": {
@@ -46,6 +52,60 @@
           "n": { ".validate": "newData.isString() && newData.val().length <= 16" },
           "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200" },
           "$other": { ".validate": false }
+        }
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".write": "auth != null && $f !== $uid && ((auth.uid === $uid && (!newData.exists() || (!data.exists() && root.child('req').child($uid).child($f).exists()) || (data.exists() && newData.child('n').val() === data.child('n').val() && newData.child('t').val() === data.child('t').val() && newData.child('m').val() === data.child('m').val() && newData.child('x').val() === data.child('x').val()))) || (auth.uid === $f && (!newData.exists() || (!data.exists() && root.child('req').child($f).child($uid).exists()) || (data.exists() && newData.child('t').val() === data.child('t').val() && newData.child('r').val() === data.child('r').val()))))",
+          ".validate": "newData.hasChildren(['n','t'])",
+          "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "m": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "x": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "r": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "req": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$from": {
+          ".read": "auth != null && auth.uid === $from",
+          ".write": "auth != null && $from !== $uid && ((auth.uid === $from && (!newData.exists() || (!data.exists() && !root.child('block').child($uid).child($from).exists() && !root.child('friends').child($uid).child($from).exists()))) || (auth.uid === $uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['n','t'])",
+          "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "block": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+        }
+      }
+    },
+    "chat": {
+      "$a": {
+        "$b": {
+          ".read": "auth != null && $a < $b && (auth.uid === $a || auth.uid === $b)",
+          "m": {
+            "$id": {
+              ".write": "auth != null && $a < $b && (auth.uid === $a || auth.uid === $b) && ((!data.exists() && newData.exists() && root.child('friends').child($a).child($b).exists() && root.child('friends').child($b).child($a).exists()) || (data.child('f').val() === auth.uid && !newData.exists()))",
+              ".validate": "newData.hasChildren(['f','x','t'])",
+              "f": { ".validate": "newData.val() === auth.uid" },
+              "x": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
+              "t": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          }
         }
       }
     }

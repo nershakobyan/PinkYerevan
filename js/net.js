@@ -12,6 +12,7 @@ import * as BZ from './biz.js';
 import * as WP from './weapons.js';
 import {cv} from './ground.js';
 import {fx} from './audio.js';
+export const hooks=[]; // called once with database access when the player is online
 export const N={on:false,uid:null,names:new Map(),players:new Map(),state:CONFIG?'off':'none',attack:null,ready:false,google:false,paused:false};
 const V='https://www.gstatic.com/firebasejs/13.5.1/',CELL=500,SHIELD=600000,cell=(x,z)=>Math.floor(x/CELL)+50+'_'+(Math.floor(z/CELL)+50);
 let F,db,off=0,scene,FX,cellNow=null,subs=new Map(),sendT=0,last='',idle=0,shots=0,boom=null,tries=0,alertT=-99,beat=0,hitT=new Map();
@@ -40,7 +41,7 @@ async function sync(){const r=await fetchSave(me());if(r&&(save.uid!==me()||save
 async function start(){N.state='wait';try{await prepare();N.uid=(au.currentUser||(await AU.signInAnonymously(au)).user).uid;let ok=true;try{ok=await sync()}catch(e){console.warn('save',e.message)}if(!ok)return;const d=F;F.onValue(ref('.info/serverTimeOffset'),s=>off=s.val()||0);
     F.onValue(ref('.info/connected'),s=>{const c=s.val()===true;if(c){F.onDisconnect(ref('on/'+me())).remove();F.set(ref('on/'+me()),S.name||'Player');cellNow=null}else if(N.on)toast('Connection lost','Trying again');N.link=c});
     F.onValue(ref('on'),s=>{N.names=new Map(Object.entries(s.val()||{}))});F.onChildAdded(ref('hits/'+me()),s=>{const h=s.val();F.remove(s.ref);gotHit(h)});
-    F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';toast('You are online','Other players share this city with you',4)}else merge(v)});
+    F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';for(const h of hooks)h({F,ref:p=>p?ref(p):F.ref(db)});toast('You are online','Other players share this city with you',4)}else merge(v)});
     setTimeout(()=>{if(!N.on)toast('Could not connect','You play alone for now',4)},12000)
   }catch(e){console.warn('online',e.message);N.state='off';if(++tries>3)N.state='failed';else wait=20;if(tries===1)toast('Could not connect','You play alone for now',4)}}
 // ---- businesses. On the server: o owner, n owner name, l level, g guards, h walls 0-100, c income counted from, s safe until
