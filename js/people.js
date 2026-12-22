@@ -4,7 +4,7 @@ import {TAU,pick} from './core.js';
 import {mergeG,cv,tex} from './ground.js';
 import {U} from './env.js';
 // option numbers (bit = 2^(n-1))
-export const O={long:1,cap:2,skirt:4,jacket:8,beard:16,pack:32,bag:64,glasses:128,bun:256,police:512,pistol:1024,smg:2048,shotgun:4096,rifle:8192,pom:16384,tee:32768};
+export const O={long:1,cap:2,skirt:4,jacket:8,beard:16,pack:32,bag:64,glasses:128,bun:256,police:512,pistol:1024,smg:2048,shotgun:4096,rifle:8192,pom:16384,tee:32768,rocket:65536};
 const idx=b=>Math.round(Math.log2(b))+1;
 // part numbers: 0 skin 1 hair 2 top 3 trousers 4 shoes 5 black 6 jacket 7 white 8 metal 9 accent 10 lips 11 navy 12 vest 13 wood 14 red
 function human(D){const g=[],sg=n=>Math.max(6,Math.round(n*D));const S=2,P=3,K=0,H=1,B=4,E=5;
@@ -43,6 +43,7 @@ function human(D){const g=[],sg=n=>Math.max(6,Math.round(n*D));const S=2,P=3,K=0
     o=O.smg;bx(.04,.3,.06,0,.08,.062,8,o);bx(.028,.045,.1,0,0,-.01,5,o);bx(.026,.036,.17,0,.13,-.04,5,o);cy(.011,.12,.28,.066,5,o);bx(.024,.17,.022,0,-.15,.07,8,o);bx(.026,.02,.085,0,-.235,.045,5,o);
     o=O.shotgun;bx(.036,.2,.06,0,.06,.055,8,o);cy(.013,.52,.4,.072,8,o);cy(.011,.44,.37,.046,8,o);bx(.042,.17,.042,0,.36,.044,13,o);bx(.032,.27,.062,0,-.16,.032,13,o);bx(.03,.05,.08,0,0,0,13,o);
     o=O.rifle;bx(.038,.32,.062,0,.09,.058,8,o);cy(.01,.36,.43,.066,8,o);bx(.04,.2,.042,0,.34,.06,13,o);bx(.026,.05,.16,0,.13,-.035,5,o);bx(.028,.045,.1,0,0,-.01,5,o);bx(.032,.23,.055,0,-.17,.042,13,o);cy(.016,.13,.1,.115,5,o)}
+  {const o=O.rocket;cy(.045,.95,.1,.12,11,o);cy(.062,.14,-.42,.12,5,o);cy(.06,.2,.62,.12,14,o);cy(.03,.1,.76,.12,14,o);bx(.028,.045,.12,0,0,.02,5,o);bx(.028,.04,.1,0,.22,.03,13,o);bx(.012,.06,.09,.05,.12,.2,5,o)}
   ball(-.231,.8,.03,.05,.05,.05,8,14,O.pom,12);ball(-.231,.8,.086,.016,.012,.018,8,14,O.pom,6);
   return mergeG(g)}
 const vert=`
