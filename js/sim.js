@@ -6,21 +6,43 @@ import {fx} from './audio.js';
 export const S={cars:[],peds:[],parked:[],player:null,car:null,heat:0,heatT:0,bust:0,hidden:0,money:0,input:{th:0,br:0,st:0,hb:0,run:0,mx:0,mz:0,jump:0},time:0,shake:0,air:0,drift:0,driftT:0,on:{},debris:[],maxTraffic:26,maxPeds:46,slow:1,siren:1e3,immune:0,hp:100,targets:[],benches:[],aiming:null,shotT:-99};
 const emit=(e,...a)=>S.on[e]&&S.on[e](...a);let cid=1;const hit={};
 export function newCar(type,x,z,yaw=0,o={}){const t=TYPES[type],y=ground(x,z,o.y??1e8>0?terrain(x,z)+3:0);return{id:cid++,type,color:pick(t.colors),x,z,y:ground(x,z,(o.y??terrain(x,z))+1),yaw,vx:0,vz:0,vy:0,w:0,steer:0,spin:0,spd:0,hp:100,bp:0,br:0,bpv:0,brv:0,ground:true,gy:0,lights:true,ai:'free',wreck:0,...o}}
-const mu=t=>TYPES[t].grip;
 export function impact(c,nx,nz,px,pz,dv){ // damage + feel
   const p=clamp(dv/18);if(c===S.car){S.shake=Math.max(S.shake,p*1.1);emit('crash',dv)}if(dv>2.5){const d=Math.hypot(c.x-S.player.x,c.z-S.player.z);if(d<80)fx.hit(p*(1-d/90));emit('spark',px,c.y+.55,pz,p)}
   if(dv>4){c.hp=Math.max(0,c.hp-dv*.85);emit('dent',c,nx,nz,px,pz,p)}}
-export function stepCar(c,i,dt){
-  const t=TYPES[c.type],boost=c.boost||1,sy=Math.sin(c.yaw),cy=Math.cos(c.yaw);let vf=c.vx*sy+c.vz*cy,vl=c.vx*cy-c.vz*sy;const sp=Math.abs(vf),dead=c.hp<=0?.35:c.hp<30?.75:1;
-  const gr=c.ground?1:0,hb=i.hb&&gr;
-  if(gr){const top=t.top*boost;if(i.th>0)vf+=(vf<-1?17:t.acc*boost*dead*i.th*Math.max(0,1-Math.pow(Math.max(0,vf)/top,1.9)))*dt;if(i.br>0)vf-=(vf>.6?17*i.br:i.br*Math.max(0,1-(-vf)/11)*7)*dt;if(!i.th&&!i.br)vf-=Math.sign(vf)*Math.min(sp,(.9+sp*.022)*dt);if(hb)vf-=Math.sign(vf)*Math.min(sp,6.5*dt);vf-=clamp(c.slope||0,-.5,.5)*8.5*dt;if(!i.th&&!i.br&&sp<.5)vf*=1-8*dt}
-  const lim=lerp(.62,.085,sstep(2,46,sp));c.steer=damp(c.steer,i.st*lim,i.st?7:11,dt);
-  const grip=mu(c.type)*(hb?.36:1)*(c.slide?.72:1);c.slide=Math.abs(vl)>3.4;
-  if(gr){const L=t.wb;let want=vf*Math.tan(c.steer)/L;const cap=grip*(c.slide?1.55:1.22)/Math.max(3,sp);want=clamp(want,-cap,cap);if(hb&&sp>6)want*=1.75;c.w=damp(c.w,want,hb?4:9,dt);const k=Math.min(Math.abs(vl)*9*dt,grip*(1.12)*dt);const l0=vl;vl-=Math.sign(vl)*k;if(c.slide&&i.th>.2)vf+=Math.abs(l0-vl)*.32}else c.w*=1-.35*dt;
-  c.yaw+=c.w*dt;const s2=Math.sin(c.yaw),c2=Math.cos(c.yaw);if(gr){c.vx=s2*vf+c2*vl;c.vz=c2*vf-s2*vl}
+// Tyres: side force grows with slip angle, peaks, then lets go gently.
+const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.02];
+export function stepCar(c,i,DT){
+  const t=TYPES[c.type],boost=c.boost||1,dead=c.hp<=0?.35:c.hp<30?.75:1,G=t.grip*1.12,top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  // gearbox: a short lift on each change up, and the revs for the engine sound
+  const v0=Math.abs(c.spd),q=v0/top;c.gear??=1;c.shift=Math.max(0,(c.shift||0)-DT);if(c.gear<6&&q>GEARS[c.gear]){c.gear++;c.shift=.13}else if(c.gear>1&&q<GEARS[c.gear-1]*.82)c.gear--;const g0=GEARS[c.gear-1]*.55,rv=clamp((q-g0)/(GEARS[c.gear]-g0));c.rpm=damp(c.rpm||0,Math.max(rv,i.th&&q<.05?.45:0,hb&&i.th?.8:0),c.shift>0?16:9,DT);
+  // steering: full lock when slow, just enough to reach the tyres' limit when fast, and help holding a slide
+  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.62,L*G/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*(c.dr>.2?.62:.95),-.6,.6);c.steer=damp(c.steer,clamp(w,-.66,.66),i.st?lerp(10,6.5,clamp(v/35)):12,DT)}
+  if(hb&&v0>5)c.dr=1;else if(c.dr>0){const sl=Math.abs(Math.atan2(c.lat||0,Math.max(1,v0)));c.dr=Math.max(0,c.dr-DT*(i.th>.2&&sl>.12?.12:i.th>.2?1.3:2.6))}else c.dr=0;
+  const n0=4;let dt=DT/n0;let vf=0,vl=0,sy=0,cy=0,slip=0;
+  for(let k=0;k<n0;k++){sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;if(!gr){c.w*=1-.5*dt;c.yaw+=c.w*dt;continue}
+    const sp=Math.abs(vf),v=Math.hypot(vf,vl);let ax=0;
+    // engine, brakes, rolling and air drag
+    if(i.th>0)ax+=vf<-.6?G*1.05:t.acc*boost*dead*i.th*(c.shift>0?.35:1)*.86*Math.max(0,1-Math.pow(Math.max(0,vf)/top,1.45));
+    const pull=ax;if(i.br>0)ax-=vf>.5?G*1.12*i.br:i.br*Math.max(0,1+vf/11)*7;
+    if(!i.th&&!i.br)ax-=Math.sign(vf)*Math.min(sp/dt,1+sp*.03);if(hb)ax-=Math.sign(vf)*Math.min(sp/dt,G*(i.th>.2?.2:.5));ax-=clamp(c.slope||0,-.5,.5)*8.5;
+    // weight moves to the back under power and to the front under braking
+    const tr=clamp((c.axs||0)*.0085,-.13,.13);c.axs=damp(c.axs||0,ax,10,dt);
+    const real=vf>0?sstep(2.5,6,v):0,A=Math.max(2,sp);let aw=0,al=0;
+    if(real>0){const af=Math.atan2(vl+a*c.w,A)-c.steer,ar=Math.atan2(vl-a*c.w,A),pow=clamp(pull/G,0,1.2);
+      const muF=1-(i.br>0?.16*i.br:0),muR=(hb?.42:1.1-.13*pow*(1-clamp(v/34)))*(1-.3*c.dr*(hb?0:1))*(i.br>0?.92:1);
+      const Ff=-G*(.5-tr)*muF*tyre(af,16),Fr=-G*(.5+tr)*muR*tyre(ar,hb?11:19),cs=Math.cos(c.steer),ss=Math.sin(c.steer);
+      al=Ff*cs+Fr;ax-=Ff*ss*.6;aw=(a*Ff*cs-a*Fr)/(a*a*.98);
+      // stability help: stops spins, gives way when a drift is asked for
+      const sl=Math.atan2(vl,A),as=1-.8*c.dr,wm=G/Math.max(v,4)*1.3+c.dr*.9;aw+=sl*7*as-(Math.abs(c.w)>wm?(c.w-Math.sign(c.w)*wm)*9:0)-c.w*(i.st?.25:2.2)*as;if(Math.abs(sl)>.75)aw+=(sl-Math.sign(sl)*.75)*26-c.w*3;
+      if(c.dr>0&&i.th>.2)ax+=Math.abs(vl)*.22;slip=Math.max(slip,Math.abs(ar)-.13,(Math.abs(af)-.17)*.7)}
+    // walking pace and reverse: the wheels simply roll where they point
+    if(real<1){const r=1-real,wk=vf*Math.tan(c.steer)/L,cap=G*1.1/Math.max(2,sp);aw=aw*real+(clamp(wk,-cap,cap)-c.w)*18*r;al=al*real-clamp(vl*14,-G*1.3,G*1.3)*r}
+    let nf=vf+ax*dt;if(i.br>0&&vf>.5&&nf<0)nf=0;let nl=vl+al*dt;if(!i.th&&!i.br&&Math.abs(nf)<.5){nf*=1-8*dt;nl*=1-8*dt}
+    c.vx=sy*nf+cy*nl;c.vz=cy*nf-sy*nl;c.w+=aw*dt;c.yaw+=c.w*dt}
+  sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;const sp=Math.abs(vf);dt=DT;
   // body motion
-  const la=c.w*vf,ax=(vf-(c.pvf??vf))/Math.max(dt,.001);c.pvf=vf;c.brv+=((clamp(la,-14,14)*.0062-c.br)*95-c.brv*11)*dt;c.br+=c.brv*dt;c.bpv+=((clamp(-ax,-16,16)*.0036-c.bp)*95-c.bpv*11)*dt;c.bp+=c.bpv*dt;
-  c.spin+=vf/t.wr*dt;c.spd=vf;c.lat=vl;c.brake=i.br>0&&vf>.5||i.hb;c.slipAmt=gr?clamp((Math.abs(vl)-2.4)/7+(hb&&sp>4?.4:0)+(i.br>.8&&sp>9?.25:0)):0;
+  const la=c.w*vf,ax=(vf-(c.pvf??vf))/Math.max(dt,.001);c.pvf=vf;c.brv+=((clamp(la,-14,14)*.0058-c.br)*90-c.brv*12)*dt;c.br+=c.brv*dt;c.bpv+=((clamp(-ax,-16,16)*.0034-c.bp)*90-c.bpv*12)*dt;c.bp+=c.bpv*dt;
+  c.spin+=vf/t.wr*dt;c.spd=vf;c.lat=vl;c.brake=i.br>0&&vf>.5||i.hb;c.slide=slip>.1;c.slipAmt=gr?clamp(slip*2.6*clamp(sp/9)+(hb&&sp>4?.35:0)+(i.br>.8&&sp>9?.25:0)+(mine&&i.th&&sp>.5&&sp<6&&t.acc*boost>11?.4:0)):0;
   const n=Math.ceil(Math.hypot(c.vx,c.vz)*dt/.8)||1;for(let k=0;k<n;k++){c.x+=c.vx*dt/n;c.z+=c.vz*dt/n;walls(c,t)}settle(c,t,dt)}
 function walls(c,t){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),r=t.W*.52;for(const o of[t.L*.5-r,0,-t.L*.5+r]){const px=c.x+sy*o,pz=c.z+cy*o;collide(px,pz,r,c.y,hit);let nx=hit.nx,nz=hit.nz,ddx=hit.x-px,ddz=hit.z-pz,hh=hit.hit;
     if(!hh)posts(px,pz,r+.5,p=>{if(!p.on||hh)return;const dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx,dz);if(d<r+p.r){const v=Math.hypot(c.vx,c.vz);if(p.ref&&v>5){p.on=false;emit('knock',p.ref,c.vx,c.vz);c.vx*=.9;c.vz*=.9;impact(c,dx/d,dz/d,p.x,p.z,v*.25);return}nx=dx/(d||1);nz=dz/(d||1);const k=r+p.r-d;ddx=nx*k;ddz=nz*k;hh=true}});
@@ -29,7 +51,7 @@ function walls(c,t){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),r=t.W*.52;for(co
 export function settle(c,t,dt){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),a=t.wb*.5,b=t.W*.42,y=c.y+.35;const gF=ground(c.x+sy*a,c.z+cy*a,y),gB=ground(c.x-sy*a,c.z-cy*a,y),gL=ground(c.x+cy*b,c.z-sy*b,y),gR=ground(c.x-cy*b,c.z+sy*b,y);
   let g=(gF+gB)/2;g=Math.max(g,(gL+gR)/2-.1);const sf=(gF-gB)/t.wb,sl=(gL-gR)/(2*b);c.gp=-Math.atan(clamp(sf,-1.2,1.2));c.gr=Math.atan(clamp(sl,-1.2,1.2));c.slope=sf;c.gy=g;
   c.vy-=17*dt;let ny=c.y+c.vy*dt;const was=c.ground;const vg=sf*(c.vx*sy+c.vz*cy)+sl*(c.vx*cy-c.vz*sy);
-  if(ny<=g+(was?.07:0)){if(!was&&c.vy-vg<-6){const p=-(c.vy-vg);c.bpv+=p*.05;c.sus=-Math.min(.16,p*.012);if(c===S.car){S.shake=Math.max(S.shake,clamp(p/22));fx.hit(clamp(p/45));emit('land',c.airT)}if(p>19)c.hp-=(p-19)*2.4}ny=g;c.vy=clamp(vg,-14,13);c.ground=true;c.airT=0}else{c.ground=false;c.airT=(c.airT||0)+dt}
+  if(ny<=g+(was?.07:0)){if(!was&&c.vy-vg<-6){const p=-(c.vy-vg);c.bpv+=p*.05;c.sus=-Math.min(.16,p*.012);if(c===S.car){S.shake=Math.max(S.shake,clamp(p/22));fx.hit(clamp(p/45));emit('land',c.airT)}if(p>19)c.hp-=(p-19)*2.4}ny=g;if(was){const st=g-c.y-vg*dt;if(Math.abs(st)>.02&&Math.abs(st)<.4)c.sus=clamp((c.sus||0)-st,-.17,.17)}c.vy=clamp(vg,-14,13);c.ground=true;c.airT=0}else{c.ground=false;c.airT=(c.airT||0)+dt}
   c.y=ny;c.sus=damp(c.sus||0,0,9,dt);const k=c.ground?14:1.2;c.pt=damp(c.pt||0,c.ground?c.gp:c.gp*.3+clamp(-c.vy*.018,-.3,.3),k,dt);c.rt=damp(c.rt||0,c.ground?c.gr:0,k,dt);c.pitch=c.pt+c.bp;c.roll=c.rt+c.br}
 function pairs(list){const n=list.length;for(let i=0;i<n;i++){const a=list[i];for(let j=i+1;j<n;j++){const b=list[j];if(a.still&&b.still)continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>42||Math.abs(a.y-b.y)>1.7)continue;const A=TYPES[a.type],B=TYPES[b.type];
       for(const oa of[A.L*.27,-A.L*.27])for(const ob of[B.L*.27,-B.L*.27]){const ax=a.x+Math.sin(a.yaw)*oa,az=a.z+Math.cos(a.yaw)*oa,bx=b.x+Math.sin(b.yaw)*ob,bz=b.z+Math.cos(b.yaw)*ob;let nx=bx-ax,nz=bz-az;const d=Math.hypot(nx,nz)||.01,r=(A.W+B.W)*.52+.12;if(d>=r)continue;nx/=d;nz/=d;const ma=1/A.mass,mb=1/B.mass,ms=ma+mb,pen=r-d;a.x-=nx*pen*ma/ms;a.z-=nz*pen*ma/ms;b.x+=nx*pen*mb/ms;b.z+=nz*pen*mb/ms;
@@ -46,7 +68,7 @@ function stepLane(c,dt,all){const t=TYPES[c.type];c.t0=(c.t0||0)-dt;if(c.t0<0){c
     const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),look=7+c.v*1.25;const chk=(x,z,r,vx,vz)=>{const dx=x-c.x,dz=z-c.z,f=dx*sy+dz*cy,l=Math.abs(dx*cy-dz*sy);if(f>0&&f<look+r&&l<r+1.05){const vf=Math.max(0,vx*sy+vz*cy);lim=Math.min(lim,Math.max(0,vf+(f-r-3.4)*.75))}};
     for(const o of all)if(o!==c&&Math.abs(o.x-c.x)<34&&Math.abs(o.z-c.z)<34)chk(o.x,o.z,TYPES[o.type].L*.5,o.vx,o.vz);if(!S.car)chk(S.player.x,S.player.z,.8,0,0);for(const p of S.peds)if(Math.abs(p.x-c.x)<16&&Math.abs(p.z-c.z)<16)chk(p.x,p.z,.45,0,0);c.lim=lim}
   c.brake=c.lim<c.v-1.2;c.v+=clamp(c.lim-c.v,-9*dt,3.4*dt);if(c.v<.6)c.stuck=(c.stuck||0)+dt;else c.stuck=0;if(c.stuck>3&&Math.random()<dt*.12&&Math.hypot(c.x-S.player.x,c.z-S.player.z)<40)fx.horn();
-  const L=4.5+c.v*.42;lanePt(c,c.s+L,P);const d=Math.hypot(P.x-c.x,P.z-c.z),want=Math.atan2(P.x-c.x,P.z-c.z),df=wrap(want-c.yaw);const turn=clamp(df*3.4,-1.5,1.5)*clamp(c.v/4);c.yaw+=turn*dt;c.steer=damp(c.steer,clamp(df*1.1,-.55,.55),6,dt);c.s+=c.v*dt*clamp(2-d/L,.15,1.25);
+  const L=4.5+c.v*.42;lanePt(c,c.s+L,P);const d=Math.hypot(P.x-c.x,P.z-c.z),want=Math.atan2(P.x-c.x,P.z-c.z),df=wrap(want-c.yaw);const turn=clamp(df*3.4,-1.5,1.5)*clamp(c.v/4);c.w=0;c.yaw+=turn*dt;c.steer=damp(c.steer,clamp(df*1.1,-.55,.55),6,dt);c.s+=c.v*dt*clamp(2-d/L,.15,1.25);
   c.vx=Math.sin(c.yaw)*c.v;c.vz=Math.cos(c.yaw)*c.v;c.x+=c.vx*dt;c.z+=c.vz*dt;c.spin+=c.v/t.wr*dt;c.spd=c.v;settle(c,t,dt);
   if(c.s>=c.e.len){if(!c.next)chooseNext(c);if(!c.next){c.gone=true;return}c.s-=c.e.len;c.e=c.next.e;c.dir=c.next.dir;chooseNext(c)}}
 function spawnTraffic(front){const p=S.player,a=Math.random()*TAU,r=front?30+Math.random()*150:125+Math.random()*110,N=nearestRoad(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r,3,50);if(!N||N.e.len<14||N.e.f&2)return;const d=Math.hypot(N.x-p.x,N.z-p.z);if(d<(front?26:100))return;
@@ -54,7 +76,7 @@ function spawnTraffic(front){const p=S.player,a=Math.random()*TAU,r=front?30+Mat
   c.s=c.dir>0?N.s:N.e.len-N.s;chooseNext(c);lanePt(c,c.s,P);c.x=P.x;c.z=P.z;c.yaw=Math.atan2(P.dx,P.dz);c.y=ground(c.x,c.z,N.e.f&1?N.e.y(N.s)+1:terrain(c.x,c.z)+1);for(const o of S.cars)if(Math.hypot(o.x-c.x,o.z-c.z)<11)return;S.cars.push(c)}
 // ---- drivers that chase or race with the same physics as the player
 export function drive(c,tx,tz,top,dt){const dx=tx-c.x,dz=tz-c.z,df=wrap(Math.atan2(dx,dz)-c.yaw),sp=c.spd,i={th:0,br:0,st:clamp(df*2.1,-1,1),hb:0};
-  if(c.rev>0){c.rev-=dt;i.br=1;i.st=-i.st}else{const want=top*(1-clamp(Math.abs(df)*.95,0,.72));if(sp<want)i.th=1;else if(sp>want+3)i.br=.75;if(Math.abs(df)>1.2&&sp>13)i.hb=1;if(Math.abs(sp)<1.2&&top>3){c.st=(c.st||0)+dt;if(c.st>1.1){c.rev=1.1;c.st=0}}else c.st=0}stepCar(c,i,dt)}
+  if(c.rev>0){c.rev-=dt;i.br=1;i.st=-i.st}else{const want=top*(1-clamp(Math.abs(df)*.95,0,.72));if(sp<want)i.th=1;else if(sp>want+3)i.br=.75;if(Math.abs(df)>1.2&&sp>13)i.hb=1;if(Math.abs(sp)<1.2&&top>3){c.st=(c.st||0)+dt;if(c.st>1.1){c.st=0;const same=Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))<9;c.jam=same?(c.jam||0)+1:1;c.jx=c.x;c.jz=c.z;c.rev=Math.min(2.6,.8+c.jam*.5);if(c.jam>3&&Math.hypot(c.x-S.player.x,c.z-S.player.z)>45){const N=nearestRoad(tx,tz,3,60)&&nearestRoad(c.x+dx*.3,c.z+dz*.3,3,60);if(N&&!S.cars.some(o=>o!==c&&Math.hypot(o.x-N.x,o.z-N.z)<8)){Object.assign(c,{x:N.x,z:N.z,y:ground(N.x,N.z,terrain(N.x,N.z)+1),vx:0,vz:0,w:0,rev:0,jam:0,yaw:Math.atan2(tx-N.x,tz-N.z)})}}}}else c.st=0}stepCar(c,i,dt)}
 export function follow(c,dt,top){const r=c.path;if(!r||!r.length)return true;while(c.pi<r.length-1&&Math.hypot(r[c.pi][0]-c.x,r[c.pi][1]-c.z)<7+Math.abs(c.spd)*.32)c.pi++;const q=r[c.pi],d=Math.hypot(q[0]-c.x,q[1]-c.z);let tp=top;const n=r[Math.min(r.length-1,c.pi+1)],m=r[Math.min(r.length-1,c.pi+3)];if(n!==m){const a=Math.abs(wrap(Math.atan2(m[0]-n[0],m[1]-n[1])-Math.atan2(q[0]-c.x,q[1]-c.z)));tp*=1-clamp(a*.55,0,.66)}drive(c,q[0],q[1],tp,dt);return c.pi>=r.length-1&&d<10}
 function patrol(c,dt){const p=S.player,d=Math.hypot(p.x-c.x,p.z-c.z);c.siren=S.heat>0;if(S.heat<=0){c.out=false;c.leave=(c.leave||0)+dt;c.lt=(c.lt||0)-dt;if(c.lt<0){c.lt=99;const a=Math.random()*TAU;c.path=route(c.x,c.z,c.x+Math.cos(a)*600,c.z+Math.sin(a)*600,true);c.pi=0}follow(c,dt,13);return}c.leave=0;c.lt=-1;
   if(c.out){stepCar(c,{th:0,br:1,st:0,hb:1},dt);if(Math.abs(c.spd)<.4)c.vx=c.vz=0;if(d>48){S.peds=S.peds.filter(q=>q.car!==c||q.down>0);c.out=false}return}
@@ -98,6 +120,10 @@ function streamParked(){const p=S.player,R=S.parkR||170;for(let i=Math.floor((p.
 // ---- main step
 let tS=0,pS=0,kS=0,stepS=0;
 export function populate(){for(let i=0;i<90;i++)if(S.cars.filter(c=>c.ai==='lane').length<S.maxTraffic)spawnTraffic(true);for(let i=0;i<120;i++)if(S.peds.length<S.maxPeds)spawnPed(true);streamParked()}
+// The screen rarely refreshes in time with the 60 Hz physics: draw everything where it is right now, then put it back.
+export function smooth(t,draw){const p=S.player,v=S.car,o=[p.x,p.y,p.z,p.yaw],L=S.cars.map(c=>[c,c.x,c.y,c.z,c.yaw,c.spin]);for(const c of S.cars){if(c.still)continue;c.x+=c.vx*t;c.z+=c.vz*t;if(c.ground)c.y+=clamp(c.vy,-14,14)*t;else c.y+=c.vy*t;c.yaw+=c.w*t;c.spin+=(c.spd||0)/TYPES[c.type].wr*t}
+  if(v){p.x=v.x;p.y=v.y;p.z=v.z;p.yaw=v.yaw}else if(p.ma!=null){p.x+=Math.sin(p.ma)*(p.v||0)*t;p.z+=Math.cos(p.ma)*(p.v||0)*t}
+  try{draw()}finally{[p.x,p.y,p.z,p.yaw]=o;for(const[c,x,y,z,a,s]of L){c.x=x;c.y=y;c.z=z;c.yaw=a;c.spin=s}}}
 export function step(dt){S.time+=dt;S.immune-=dt;const p=S.player,I=S.input,v=S.car;
   if(v){const nitro=I.run&&S.nitro>0&&I.th>0;v.boost=(S.tune||1)*(nitro?1.55:1);S.nitro=clamp((S.nitro??1)+(nitro?-dt*.33:dt*.045));S.boosting=nitro;v.chauffeur?v.chauffeur(dt):stepCar(v,I,dt);p.x=v.x;p.z=v.z;p.y=v.y;p.yaw=v.yaw;
     if(!v.ground&&v.airT>.25)S.air=v.airT;const sl=Math.abs(v.lat)>4&&v.ground&&Math.abs(v.spd)>7;if(sl){S.drift+=Math.abs(v.lat)*dt*9;S.driftT=.7}else if(S.driftT>0){S.driftT-=dt;if(S.driftT<=0){emit('drift',S.drift);S.drift=0}}}
