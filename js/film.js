@@ -20,7 +20,7 @@ const DRIVE=[
 const REVEAL=[
  {d:1.7,b:1,f:(u,s)=>({p:[s.L/2+1.5,lerp(-1.7,1.1,ease(u)),.62],l:[s.L/2-.5,lerp(-.45,.3,u),.58],v:40})},
  {d:1.6,b:1,f:(u,s)=>({p:[lerp(-1.9,1.3,ease(u)),s.W/2+1.9,.48],l:[lerp(-1.3,1.6,ease(u)),0,.5],v:42})},
- {d:2.6,b:.6,f:(u,s)=>{const a=lerp(.95,.45,ease(u)),r=s.L*lerp(1.15,1.55,ease(u));return{p:[Math.cos(a)*r,-Math.sin(a)*r,lerp(.6,1.35,ease(u))],l:[0,0,.6],v:44}}}];
+ {d:2.6,b:.6,f:(u,s)=>{const a=lerp(.95,.45,ease(u)),r=Math.max(s.L,3.1)*lerp(1.15,1.55,ease(u));return{p:[Math.cos(a)*r,-Math.sin(a)*r,lerp(.6,1.35,ease(u))],l:[0,0,s.bike?.86:.6],v:44}}}];
 function pick(c){const v=Math.abs(c.spd),n=DRIVE.length;for(let i=0;i<n*3;i++){const k=Math.random()*n|0,q=DRIVE[k];if(k===last||q.min&&v<q.min)continue;last=k;return use(q,c)}return use(DRIVE[0],c)}
 // a fixed camera waits by the road ahead and follows the car with a long lens as it goes past
 function use(q,c){shot={...q};t=0;lost=0;if(q.fixed){const v=Math.hypot(c.vx,c.vz),d=clamp(v*2,16,46),a=c.yaw+(c.w||0)*.8,side=Math.random()<.5?1:-1,N=nearestRoad(c.x+Math.sin(a)*d,c.z+Math.cos(a)*d,5,30);if(!N){last=2;return use(DRIVE[0],c)}const o=N.e.w/2+1.1,x=N.x-N.dz*o*side,z=N.z+N.dx*o*side;shot.w=[x,ground(x,z,c.y+3)+1.05,z]}return shot}
