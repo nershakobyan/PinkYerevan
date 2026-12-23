@@ -1,4 +1,5 @@
 // Original car designs, lofted from side profiles, drawn as instances.
+import {paint as paint2,spaced} from './plateart.js';
 import * as T from 'three';
 import {clamp,lerp,sstep,TAU} from './core.js';
 import {U,env} from './env.js';
@@ -173,7 +174,7 @@ export function makeCars(scene,q){
       float rib=.72+.28*step(.35,fract(lu.x*2.2))*step(.3,fract(lu.y*2.2+.1));float k=mix(.55*rib+.5*smoothstep(.7,.0,r),1.,on*.7);diffuseColor.rgb*=k*mix(.35,1.,edge);diffuseColor.rgb+=vec3(.5,.5,.55)*smoothstep(.86,.97,lu.y)*.25*(1.-on);`:`
       vec3 off=mix(vec3(.95,.97,1.),vec3(.16,.17,.19),smoothstep(.3,.95,r));off*=.86+.16*sin(atan(q.y,q.x)*16.)*smoothstep(.3,.6,r);off+=vec3(1.)*smoothstep(.3,.16,length(q-vec2(-.25,.3)))*.7;off=mix(off,vec3(.75,.8,.88),smoothstep(.55,.95,lu.y)*.4);
       diffuseColor.rgb=mix(off*.62*mix(.4,1.,edge),diffuseColor.rgb*(.7+.6*smoothstep(1.,.1,r)),on);`)+`if(vS>.5){vec2 k=floor(lu*7.);float h=fract(sin(dot(k,vec2(12.9,78.2)))*4375.5);diffuseColor.rgb=mix(vec3(.018),vec3(.34,.36,.38),step(.94,h));}}`)};m.customProgramCacheKey=()=>red?'lampR':'lampF';return m};
-  const pcv=cv(512,896),pq=pcv.getContext('2d'),NUM=['34 PS 021','01 AM 374','35 SV 808','61 LU 150','36 GR 777','34 KO 463','22 AR 219','99 ZV 001'];NUM.forEach((t,i)=>{const y=i*112;pq.fillStyle='#f3f3ee';pq.fillRect(0,y,512,112);pq.strokeStyle='#1b1c1e';pq.lineWidth=5;pq.strokeRect(5,y+5,502,102);pq.fillStyle='#1f3f96';pq.fillRect(8,y+8,54,96);for(const[k,c]of['#d22630','#1f49b6','#f2a01f'].entries()){pq.fillStyle=c;pq.fillRect(17,y+20+k*9,36,9)}pq.fillStyle='#fff';pq.font='700 26px Arial,sans-serif';pq.textAlign='center';pq.fillText('AM',35,y+88);pq.fillStyle='#17181a';pq.font='700 80px "Arial Narrow",Arial,sans-serif';pq.fillText(t,284,y+85,420)});
+  const pcv=cv(512,896),pq=pcv.getContext('2d'),NUM=['34 PS 021','01 AM 374','35 SV 808','61 LU 150','36 GR 777','34 KO 463','22 AR 219','99 ZV 001'];NUM.forEach((t,i)=>paint2(pq,512,112,t,i*112));
   const plate=new T.MeshStandardMaterial({map:tex(pcv,{rep:false}),roughness:.45});plate.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
 #ifdef USE_COLOR
       float row=floor(vColor.r*8.);
@@ -182,6 +183,8 @@ export function makeCars(scene,q){
 #endif
       diffuseColor*=texture2D(map,vec2(vMapUv.x,1.-(row+1.-vMapUv.y)/8.));`).replace('#include <color_fragment>','')};
   const M={paint,glass,dark:new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.12}),chrome:new T.MeshStandardMaterial({vertexColors:true,roughness:.16,metalness:.95,envMapIntensity:1.5,onBeforeCompile:shineU}),front:lamp(false),rear:lamp(true),plate},own=(k,t)=>{const m=M[k].clone();m.onBeforeCompile=M[k].onBeforeCompile;m.customProgramCacheKey=M[k].customProgramCacheKey;return m};
+  // an owned car carries its own number
+  const number=(g,n)=>{const m=g.plate;if(!m||!n||g.num===n)return;g.num=n;const w=TYPES[g.t].bike?344:512;if(!g.pm){g.pm=new T.MeshStandardMaterial({map:tex(cv(w,112),{rep:false}),roughness:.45});m.material=g.pm}paint2(g.pm.map.image.getContext('2d'),w,112,spaced(n));g.pm.map.needsUpdate=true};
   const BODY=['paint','glass','chrome','dark','front','rear','plate'],SCAR=['paint','glass','front','rear'];
   const CAP=q.cars,pool={},G={},zero=new T.Color();
   const im=(g,m,n,sh)=>{const i=new T.InstancedMesh(g,m,n);i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.frustumCulled=false;i.castShadow=sh;i.receiveShadow=sh;i.count=0;scene.add(i);return i};
@@ -219,7 +222,7 @@ export function makeCars(scene,q){
   const repair=g=>{for(const k of BODY)if(g[k]){g[k].geometry.dispose();g[k].geometry=g.rest[k].clone()}};
   // broken lamps: bit 0/1 front, 2/3 rear, odd = +x side
   const lamps=(g,lb)=>{for(const[k,s]of[['front',0],['rear',2]]){if(!g[k])continue;const a=g[k].geometry.attributes,p=a.position,v=a.scar;for(let i=0;i<p.count;i++)v.array[i]=lb>>s+(p.getX(i)>0?1:0)&1?255:0;v.needsUpdate=true}};
-  const free=g=>{scene.remove(g);for(const k of BODY)if(g[k]){g[k].geometry.dispose();if(k==='paint'||k==='front'||k==='rear')g[k].material.dispose()}};
+  const free=g=>{scene.remove(g);if(g.pm){g.pm.map.dispose();g.pm.dispose()}for(const k of BODY)if(g[k]){g[k].geometry.dispose();if(k==='paint'||k==='front'||k==='rear')g[k].material.dispose()}};
   // colour, stripes and finish of a car with its own body
   const FIN=[[.34,.46,1,0],[.6,.12,.02,0],[.27,.88,1,0],[.26,.4,1,1]];
   const style=(g,color,lk)=>{const m=g.paint.material,f=FIN[lk&&lk.fin||0];m.color.set(color);m.roughness=f[0];m.metalness=f[1];m.clearcoat=f[2];m.iridescence=f[3];m.iridescenceIOR=1.9;m.iridescenceThicknessRange=[260,420];m.needsUpdate=true;g.pol.str.value=lk&&lk.str||0};
@@ -228,7 +231,7 @@ export function makeCars(scene,q){
   const gc=cv(128),gx=gc.getContext('2d'),gi=gx.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=Math.abs(x-63.5)/64,v=Math.abs(y-63.5)/64,d=Math.hypot(Math.max(0,u-.45),Math.max(0,v-.62)*1.25),k=255*Math.pow(1-sstep(0,.46,d),1.6),i=(y*128+x)*4;gi.data[i]=gi.data[i+1]=gi.data[i+2]=k;gi.data[i+3]=255}gx.putImageData(gi,0,0);
   const glow=im(sg,new T.MeshBasicMaterial({map:tex(gc),transparent:true,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-30}),12,false);glow.renderOrder=-4;glow.instanceColor=new T.InstancedBufferAttribute(new Float32Array(36),3);const GC=GLOW.map(c=>new T.Color(c||'#000')),Qb=new T.Quaternion(),AZ=new T.Vector3(0,0,1);
   const siren=(c,t)=>{const on=Math.floor(t*7+c.id)%2;return on};
-  return{M,G,blob,solo,dent,repair,lamps,free,style,
+  return{M,G,blob,solo,number,dent,repair,lamps,free,style,
     // cars: {type,color,x,y,z,yaw,pitch,roll,steer,spin,brake,lights,solo?}
     draw(cars,cam,t,mine){const n=Math.max(U.uNight.value,env.gloom>.3?.55:0);fi=0;let bi=0,be=0,nr=0,nb=0,nc=0,nd=0,ng=0,nw=[0,0];for(const k in pool)for(const l of['hi','lo'])for(const m in pool[k][l])pool[k][l][m].count=0;for(const w of wheels)for(const i of w)i.count=0;disc.count=0;
       const lodD=q.lod,dtm=clamp(t-t0,.001,.1);t0=t;

@@ -288,6 +288,27 @@ Kayts 600|Կայծ 600|Кайц 600
 Pickup|Պիկապ|Пикап
 Convertible|Կաբրիոլետ|Кабриолет
 Motorbike|Մոտոցիկլ|Мотоцикл
+Back to the salon|Վերադառնալ սրահ|Назад в салон
+You can change the number in any garage|Համարը կարող ես փոխել ցանկացած ավտոտնակում|Номер можно сменить в любом гараже
+Ready|Պատրաստ է|Готово
+Your new car: {0}|Քո նոր մեքենան՝ {0}|Твоя новая машина: {0}
+Free to put on|Դնելն անվճար է|Поставить можно бесплатно
+Your other numbers|Քո մյուս համարները|Твои другие номера
+New number|Նոր համար|Новый номер
+The best number in the city|Քաղաքի ամենալավ համարը|Лучший номер в городе
+You already have this number|Այս համարն արդեն ունես|Этот номер у тебя уже есть
+This number is not available|Այս համարը հասանելի չէ|Этот номер недоступен
+This number is free|Այս համարն ազատ է|Этот номер свободен
+Two digits, two Latin letters, three digits|Երկու թիվ, երկու լատինատառ, երեք թիվ|Две цифры, две латинские буквы, три цифры
+from {0}|սկսած {0}|от {0}
+Choose your number|Ընտրիր քո համարը|Выбери свой номер
+It is worth {0}|Արժե {0}|Стоит {0}
+A rare number!|Հազվագյուտ համար|Редкий номер!
+You may get lucky|Գուցե բախտդ բերի|Вдруг повезёт
+Next random number|Հաջորդ պատահական համարը|Следующий случайный номер
+Buy|Գնել|Купить
+Number plate|Համարանիշ|Номерной знак
+Number|Համար|Номер
 The morning paper|Առավոտյան թերթը|Утренняя газета
 My story is on the front page, {n}, and the delivery boy is asleep! Take the motorbike. Ten doors. Do not stop, just throw. And do not read it before they do.|Իմ հոդվածն առաջին էջում է, {n}, իսկ թերթ բաժանող տղան քնած է։ Վերցրու մոտոցիկլը։ Տասը դուռ։ Մի՛ կանգնիր, ուղղակի նետիր։ Ու իրենցից շուտ չկարդաս։|Моя статья на первой полосе, {n}, а разносчик спит! Бери мотоцикл. Десять дверей. Не останавливайся, просто бросай. И не читай раньше них.
 Papers: {0} of {1}|Թերթեր՝ {0} / {1}|Газеты: {0} из {1}

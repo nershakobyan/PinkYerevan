@@ -11,7 +11,7 @@ import {workJobs} from './workjobs.js';
 import * as CG from './cargo.js';
 import {tr,street} from './lang.js';
 const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
-export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{}};const KEY='pink-stone-yerevan-1';
+export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{},plates:[]};const KEY='pink-stone-yerevan-1';
 let frozen=false; // set once another save is on disk and the page is about to reload
 export const persist=()=>{if(frozen)return;save.money=Math.round(S.money);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 // the online copy of a save. Businesses are not in it, they live in the shared world

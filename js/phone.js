@@ -9,6 +9,8 @@ import {STEPS,current} from './story.js';
 import {fx} from './audio.js';
 import {tr} from './lang.js';
 import * as NET from './net.js';
+import * as PL from './plates.js';
+import {rigOf} from './garage.js';
 import * as SOC from './social.js';
 const am=BZ.am,el=(t,x)=>Object.assign(document.createElement(t),{textContent:tr(x)||''});let api;export const initPhone=a=>api=a;
 // fill(ids, title, build): build gets row(title, detail, button, action, disabled). An action that returns 'x' closes the sheet.
@@ -39,10 +41,12 @@ function crew(){fill('p','Crew',(row,note)=>{back(row);row('Hire a man',`${save.
 const inZone=(q,s)=>q.zone&&q.zone+' headquarters'!==q.name?tr(q.zone)+' · '+tr(s):s;
 function jobs(){fill('p','Jobs',row=>{back(row);JOBS.forEach((j,i)=>row(`${i+1}. ${j.n}`,inZone(j,`Pays ${am(j.pay)} and up${save.done[j.id]?`. Done ${save.done[j.id]} times`:''}`),'Route',routeTo(j.x,j.z)))})}
 function shops(){fill('p','Shops',row=>{back(row);const by=l=>[...l].sort((a,b)=>Math.hypot(a.x-S.player.x,a.z-S.player.z)-Math.hypot(b.x-S.player.x,b.z-S.player.z)),g=by(GARS)[0];row(g.n,'Repair, paint, tune, change car','Route',routeTo(g.x,g.z));for(const s of by(SHOPS))row(s.n,s.k==='gun'?'Weapons, ammo, explosives':'New cars','Route',routeTo(s.x,s.z))})}
-function cars(){fill('p','Bring my car',row=>{back(row);for(const t of save.cars)row(TYPES[t].name,TYPES[t].cls,am(100),()=>{if(S.money<100){toast('Not enough money');return}if(S.car&&Math.abs(S.car.spd)>3){toast('Stop first');return}S.money-=100;api.bring(t);return'x'})})}
+function cars(){fill('p','Bring my car',row=>{back(row);for(const t of save.cars){const d=row(TYPES[t].name,TYPES[t].cls,am(100),()=>{if(S.money<100){toast('Not enough money');return}if(S.car&&Math.abs(S.car.spd)>3){toast('Stop first');return}S.money-=100;api.bring(t);return'x'});d.firstChild.append(PL.picture(PL.spaced(rigOf(t).num),'small'))}})}
 // ---- at a door
 export function doorSheet(q){fill('g',q.name,(row,note)=>{const g=BZ.get(q);if(g.o===0)return own(q,row);if(g.o<0){note(`For sale. ${Math.round(q.fa).toLocaleString('en-US')} square metres.`);row('Buy this business',`Earns ${am(q.price*.035)} a minute`,am(q.price),()=>{GG.buy(q)},S.money<q.price);return}
   note(`Owned by ${BZ.owner(q)}.`);const sf=NET.safe(g);if(sf)note(`Safe from attack for ${sf} more minutes.`);if(g.hp<=0){const c=GG.clear(q);row('Repair and take over',c?'It opens again under your name':'Guards are still standing',am(BZ.fixCost(q)),()=>{GG.claim(q)},!c);row('Leave it in ruins','They earn nothing here','Leave',()=>'x')}else{note(`Level ${g.l}, ${g.g} guards, walls at ${Math.round(g.hp*100)}%. It is not for sale. Beat the guards, then wreck the building with blasting charges, a launcher or pomegranates.`);row('Take what they earn',`${am(q.price*.035*BZ.LV[g.l])} a minute once it is yours`,'Got it',()=>'x')}})}
 export const doorText=q=>{const g=BZ.get(q);return g.o===0?g.hp<=0?`Repair ${q.name}`:`Manage ${q.name}`:g.o<0?`Buy ${q.name}: ${am(q.price)}`:g.hp<=0?`Claim ${q.name}`:`Look at ${q.name}`};
 // ---- car salon
-export function salon(s){fill('g',s.n,row=>{for(const t of Object.keys(TYPES).sort((a,b)=>(TYPES[a].price||900)-(TYPES[b].price||900))){const q=TYPES[t],own=save.cars.includes(t),n=q.price||900;row(q.name,`${q.cls}, ${Math.round(q.top*3.6)} km/h`,own?'Drive it':am(n),()=>{if(own){api.bring(t);return'x'}if(S.money<n)return toast('Not enough money');S.money-=n;save.cars.push(t);persist();fx.win()},!!J.cur&&own)}})}
+// a new car comes with a plain number; swap it here before the first drive
+function papers(s,t){fill('g','Number plate',(row,note)=>{const b=$('gbody');note(`Your new car: ${TYPES[t].name}`);PL.counter(b,rigOf(t),()=>$('gcash').textContent=am(S.money));row('Ready','You can change the number in any garage','Drive it',()=>{api.bring(t);return'x'},!!J.cur);row('Back to the salon','','Back',()=>{salon(s);return'keep'})})}
+export function salon(s){fill('g',s.n,row=>{for(const t of Object.keys(TYPES).sort((a,b)=>(TYPES[a].price||900)-(TYPES[b].price||900))){const q=TYPES[t],own=save.cars.includes(t),n=q.price||900;row(q.name,`${q.cls}, ${Math.round(q.top*3.6)} km/h`,own?'Drive it':am(n),()=>{if(own){api.bring(t);return'x'}if(S.money<n)return toast('Not enough money');S.money-=n;save.cars.push(t);rigOf(t);persist();fx.win();papers(s,t);return'keep'},!!J.cur&&own)}})}
