@@ -1,25 +1,31 @@
 // HUD, minimap, full map and dialogue portraits.
 import {tr,street,onLang} from './lang.js';
-import {W,clamp,nearestRoad,TAU} from './core.js';
+import {W,clamp,nearestRoad,TAU,undeltas} from './core.js';
 import {S} from './sim.js';
 import {PLACES} from './landmarks.js';
 import {env} from './env.js';
 onLang(()=>last=null);
 export const $=i=>document.getElementById(i);
 const COL={land:'#e9d2c0',park:'#a9b57c',water:'#5f9fa6',bld:'#cf9f8c',tall:'#b9857a',road:'#fff6ea',major:'#ffdfa6'},FONT='"Noto Sans Armenian",system-ui,sans-serif';
-export const map={blips:[],route:null,way:null};let base;const bs=.5;
-export function paintMap(){base=document.createElement('canvas');base.width=(W.x1-W.x0)*bs;base.height=(W.z1-W.z0)*bs;const x=base.getContext('2d');x.fillStyle=COL.land;x.fillRect(0,0,base.width,base.height);x.setTransform(bs,0,0,bs,-W.x0*bs,-W.z0*bs);
-  const line=p=>p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])),poly=(rs,c)=>{x.fillStyle=c;x.beginPath();for(const r of rs){line(r);x.closePath()}x.fill('evenodd')};
-  for(const l of W.land)if(l.t<2||l.t===4)poly(l.rings,l.t===4?COL.water:COL.park);for(const b of W.buildings)poly(b.rings,b.sp?'#8f3b46':b.fl>4?COL.tall:COL.bld);
-  x.lineCap=x.lineJoin='round';for(let c=5;c>=0;c--){x.strokeStyle=c<2?COL.major:COL.road;for(const e of W.edges)if(e.c===c){x.lineWidth=Math.max(e.w,c<5?9:4);x.beginPath();line(e.p);x.stroke()}}}
-export function paintB(b,c){const x=base.getContext('2d');x.fillStyle=c;x.beginPath();for(const r of b.rings){r.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()}x.fill('evenodd')}
-const drawBase=x=>x.drawImage(base,W.x0,W.z0,W.x1-W.x0,W.z1-W.z0);
+export const map={blips:[],route:null,way:null};const bs=.5,HW=1150,own=new Map();let base,spare,at=null,job=null;map.tiles=new Map();
+const poly=(x,rs)=>{x.beginPath();for(const r of rs){r.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()}x.fill('evenodd')};
+function*draw0(cx,cz){const c=spare||document.createElement('canvas');spare=null;c.width=c.height=HW*2*bs;const x=c.getContext('2d'),x0=cx-HW,z0=cz-HW;x.fillStyle=COL.land;x.fillRect(0,0,c.width,c.height);x.setTransform(bs,0,0,bs,-x0*bs,-z0*bs);
+  const box=r=>{const p=r[0],q=r[r.length>>1];return Math.max(Math.min(Math.abs(p[0]-cx),Math.abs(q[0]-cx)),Math.min(Math.abs(p[1]-cz),Math.abs(q[1]-cz)))<HW+260},line=p=>p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));
+  const T=[...map.tiles.values()];for(const l of W.farLand)if(l.x1>x0&&l.x0<x0+2*HW&&l.z1>z0&&l.z0<z0+2*HW){x.fillStyle=l.t===4?COL.water:COL.park;poly(x,l.rings)}yield;
+  for(const L of[W.land,...T.map(t=>t.land)])for(const l of L)if(l.t<2||l.t===4){x.fillStyle=l.t===4?COL.water:COL.park;poly(x,l.rings)}yield;
+  let n=0;for(const B of[W.buildings,...T.map(t=>t.buildings)])for(const b of B){if(++n%2500===0)yield;if(!box(b.rings[0]))continue;x.fillStyle=own.get(b)||(b.sp?'#8f3b46':b.fl>4?COL.tall:COL.bld);poly(x,b.rings)}yield;
+  const E=W.edges.filter(e=>box(e.p));yield;x.lineCap=x.lineJoin='round';for(let c=5;c>=0;c--){x.strokeStyle=c<2?COL.major:COL.road;for(const e of E)if(e.c===c){x.lineWidth=Math.max(e.w,c<5?9:4);x.beginPath();line(e.p);x.stroke()}}
+  spare=base;base=c;at=[cx,cz]}
+export function paintMap(){W.farLand??=W.far.land.map(([t,...r])=>{const rings=r.map(undeltas);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[a,b]of rings[0]){x0=Math.min(x0,a);x1=Math.max(x1,a);z0=Math.min(z0,b);z1=Math.max(z1,b)}return{t,rings,x0,x1,z0,z1}});for(const _ of draw0(S.player.x,S.player.z));job=null}
+const tend=p=>{if(!job&&(map.dirty||Math.hypot(p.x-at[0],p.z-at[1])>330)){map.dirty=false;job=draw0(p.x,p.z)}if(Math.hypot(p.x-at[0],p.z-at[1])>HW-400){for(const _ of job||draw0(p.x,p.z));job=null}else if(job&&job.next().done)job=null};
+export function paintB(b,c){own.set(b,c);if(!at)return;const x=base.getContext('2d');x.fillStyle=c;poly(x,b.rings)}
+const drawBase=x=>x.drawImage(base,at[0]-HW,at[1]-HW,2*HW,2*HW);
 const arrow=(x,s)=>{x.fillStyle='#1d1a1d';x.strokeStyle='#fff8ee';x.lineWidth=3*s;x.beginPath();x.moveTo(0,-13*s);x.lineTo(10*s,11*s);x.lineTo(0,5*s);x.lineTo(-10*s,11*s);x.closePath();x.stroke();x.fill()};
 function overlay(x,k,rot,s){if(map.route){x.strokeStyle='#b3122f';x.lineWidth=5.5*s/k;x.lineCap=x.lineJoin='round';x.beginPath();map.route.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
   const dot=(px,pz,c,r,t)=>{x.save();x.translate(px,pz);x.rotate(-rot);x.scale(s/k,s/k);x.fillStyle=c;x.strokeStyle='#fff8ee';x.lineWidth=2;x.beginPath();if(t)x.arc(0,0,r,0,TAU);else{x.moveTo(0,-r);x.lineTo(r,0);x.lineTo(0,r);x.lineTo(-r,0);x.closePath()}x.fill();x.stroke();if(t){x.fillStyle='#fff8ee';x.font='700 13px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(t,0,1)}x.restore()};
   for(const c of S.cars)if(c.ai==='police')dot(c.x,c.z,S.heat>0&&Math.floor(S.time*4)%2?'#d6263c':'#2456c8',7);else if(c.blip)dot(c.x,c.z,c.blip,8);return dot}
 const mc=$('mini'),mx=mc.getContext('2d');let zoom=.8;
-export function drawMini(p,camYaw){const n=mc.width,h=n/2,v=S.car?Math.abs(S.car.spd):0;zoom+=(n/(230+v*7)-zoom)*.06;const rot=camYaw+Math.PI,x=mx,s=n/200;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.save();x.beginPath();x.arc(h,h,h*.88,0,TAU);x.clip();x.fillStyle=COL.land;x.fillRect(0,0,n,n);x.translate(h,h);x.scale(zoom,zoom);x.rotate(rot);x.translate(-p.x,-p.z);drawBase(x);
+export function drawMini(p,camYaw){tend(p);const n=mc.width,h=n/2,v=S.car?Math.abs(S.car.spd):0;zoom+=(n/(230+v*7)-zoom)*.06;const rot=camYaw+Math.PI,x=mx,s=n/200;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.save();x.beginPath();x.arc(h,h,h*.88,0,TAU);x.clip();x.fillStyle=COL.land;x.fillRect(0,0,n,n);x.translate(h,h);x.scale(zoom,zoom);x.rotate(rot);x.translate(-p.x,-p.z);drawBase(x);
   if(env.night>.02){x.globalCompositeOperation='multiply';x.fillStyle=`rgba(98,84,140,${env.night*.6})`;x.fillRect(p.x-700,p.z-700,1400,1400);x.globalCompositeOperation='source-over'}
   const dot=overlay(x,zoom,rot,s),lim=h*.76/zoom;for(const b of map.blips){let dx=b.x-p.x,dz=b.z-p.z;const d=Math.hypot(dx,dz);if(d>lim){if(!b.pin)continue;dx*=lim/d;dz*=lim/d}dot(p.x+dx,p.z+dz,b.c,b.t?11:9,b.t)}x.restore();
   x.save();x.translate(h,h);x.rotate(rot-p.yaw+Math.PI);arrow(x,s);x.restore();

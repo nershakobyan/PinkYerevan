@@ -91,7 +91,8 @@ function draw(st,va){
 const F={1:{bw:2.9,fh:4.3,ex:.9,co:.7,ch:.6,sh:.3,per:4},2:{bw:3.3,fh:3.75,ex:.9,co:.85,ch:.75,sh:.8,per:4},3:{bw:3.8,fh:3.6,ex:.8,co:.25,ch:.4,sh:.35,per:0},4:{bw:3.2,fh:3.15,ex:.5,co:.45,ch:.3,sh:.5,per:4},5:{bw:3.4,fh:3,ex:1.1,co:.2,ch:.7,sh:.4,per:3},6:{bw:3.5,fh:3.75,ex:1,co:.8,ch:.5,sh:1,per:5},7:{bw:3.6,fh:3.35,ex:1.2,co:.35,ch:.5,sh:.6,per:4},8:{bw:3,fh:3.6,ex:.6,co:.2,ch:.4,sh:.5,per:0},9:{bw:3.7,fh:4.3,ex:1.1,co:.9,ch:.8,sh:0,per:0}};
 export function applyLooks(rows){ // called while loading, before walls are made: gives buildings their real floors
   const{names,colours}=rows[0],m=new Map;for(let i=1;i<rows.length;i++)m.set(rows[i][0],rows[i]);
-  return(id,b)=>{const q=m.get(id);if(!q||b.sp)return;b.str=names[q[6]];if(q[4])b.fl=q[4];if(!q[1]){b.h=b.fl*3.1+.3;return}const f=F[q[1]];b.lk={s:q[1],c:colours[q[2]],t:colours[q[3]],f:q[5]};b.h=b.fl*f.fh+f.ex}}
+  const set=(id,b)=>{const q=m.get(id);if(!q||b.sp)return;b.str=names[q[6]];if(q[4])b.fl=q[4];if(!q[1]){b.h=b.fl*3.1+.3;return}const f=F[q[1]];b.lk={s:q[1],c:colours[q[2]],t:colours[q[3]],f:q[5]};b.h=b.fl*f.fh+f.ex};
+  set.row=(q,b)=>{if(!q)return;const f=F[q[1]];b.str=q[6];b.fl=q[4];b.lk={s:q[1],c:q[2],t:q[3],f:q[5]};b.h=b.fl*f.fh+f.ex};return set}
 const HS={},SR=T.SRGBColorSpace,pale=c=>{new T.Color(c).getHSL(HS,SR);const l=HS.l;return new T.Color().setHSL(HS.h,Math.min(1,HS.s*(l<.42?1:l>.7?1.05:1)),l+(1-l)*(l<.42?.09:l<.62?.13:.05),SR)};
 const stoneC=new T.Color(),m1=new T.Color(),dk=new T.Color('#8f8883'),wt=new T.Color('#f3efe6');
 export const railTex=()=>{const c=cv(256,128),x=c.getContext('2d');x.clearRect(0,0,256,128);x.strokeStyle='#fff';x.fillStyle='#fff'; // left: wrought iron, right: stone balusters

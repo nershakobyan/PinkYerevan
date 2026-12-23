@@ -8,7 +8,7 @@ export const W={buildings:[],nodes:[],edges:[],names:[],decks:[],landmarks:{}};
 const undelta=a=>{const o=[];let x=0,z=0;for(let i=0;i<a.length;i+=2){x+=a[i];z+=a[i+1];o.push([x/10,z/10])}return o};
 
 export async function load(progress){
-  const files={terrain:491,horizon:64,roads:416,buildings:874,looks:79,land:75,trees:393,paths:138},tot=Object.values(files).reduce((a,b)=>a+b)*1024;let got=0;
+  const files={terrain:491,horizon:80,roads:2065,buildings:880,looks:79,land:75,trees:393,paths:138,ground:763,far:426},tot=Object.values(files).reduce((a,b)=>a+b)*1024;let got=0;
   const out={};
   await Promise.all(Object.keys(files).map(async k=>{
     const r=await fetch(`data/${k}.json`);if(!r.ok)throw Error(`Could not load data/${k}.json`);
@@ -17,8 +17,12 @@ export async function load(progress){
     out[k]=JSON.parse(await new Blob(parts).text());
   }));
   // terrain
-  const [t,...rows]=out.terrain;Object.assign(W,t);W.x1=W.x0+(t.nx-1)*t.step;W.z1=W.z0+(t.nz-1)*t.step;
-  W.H=new Float32Array(t.nx*t.nz);rows.forEach((r,j)=>r.forEach((v,i)=>W.H[j*t.nx+i]=v/10));
+  const [t,...rows]=out.terrain,[g,...gr]=out.ground;
+  // W is the whole city on a 24 m grid; W.C is the centre, which has its own 12 m grid and is always loaded
+  Object.assign(W,{x0:g.x0,z0:g.z0,step:g.step,nx:g.nx,nz:g.nz,base:t.base,tile:g.tile,far:out.far});W.x1=W.x0+(W.nx-1)*W.step;W.z1=W.z0+(W.nz-1)*W.step;
+  W.H=new Float32Array(W.nx*W.nz);gr.forEach((r,j)=>{let v=0;r.forEach((d,i)=>W.H[j*W.nx+i]=(v+=d)/10)});
+  const cn=(g.core[2]-g.core[0])/t.step+1,C=W.C={x0:t.x0,z0:t.z0,step:t.step,nx:cn,nz:t.nz,x1:g.core[2],z1:g.core[3],H:new Float32Array(cn*t.nz)};rows.forEach((r,j)=>{for(let i=0;i<cn;i++)C.H[j*cn+i]=r[i]/10});
+  {const h=C.H,m=(a,b,c)=>h[b]=(h[a]+h[c])/2,e=(C.nz-1)*cn;for(let i=1;i<cn-1;i+=2){m(i-1,i,i+1);m(e+i-1,e+i,e+i+1)}for(let j=1;j<C.nz-1;j+=2)for(const k of[0,cn-1])m((j-1)*cn+k,j*cn+k,(j+1)*cn+k)} // no gap along the seam
   W.horizon=out.horizon;W.land=out.land.map(([t,...r])=>({t,rings:r.map(undelta)}));
   W.trees=out.trees.flat();W.paths=out.paths.map(([t,p])=>({t,p:undelta(p)}));
   W.trees=W.trees.filter(([x,z])=>Math.hypot(x/10,z/10-5)>76); // the real square is open stone, without trees
@@ -32,32 +36,39 @@ export async function load(progress){
   const seen=new Map();let best=0,bi=-1;
   W.nodes.forEach((n,i)=>{if(seen.has(i))return;let c=0,st=[i];seen.set(i,i);while(st.length){const k=st.pop();c++;for(const e of W.nodes[k].e){const o=e.a===k?e.b:e.a;if(!seen.has(o)){seen.set(o,i);st.push(o)}}}if(c>best){best=c;bi=i}});
   W.nodes.forEach((n,i)=>n.main=seen.get(i)===bi);
-  W.edges.forEach(e=>{e.main=W.nodes[e.a].main;hashLine(eGrid,40,e,e.p)});
+  W.nodes.forEach(n=>n.tk=tileKey(n.x,n.z));W.edges.forEach(e=>{e.main=W.nodes[e.a].main;const m=edgeAt(e,e.len/2);e.tk=tileKey(m.x,m.z);hashLine(eGrid,40,e,e.p)});
   for(const e of W.edges)if(e.f&1)addBridge(e);
   W.trees=W.trees.filter(([x,z])=>!onRoad(x/10,z/10,.4));
   // buildings
-  const look=applyLooks(out.looks);W.buildings=out.buildings.map(([st,h,fl,seed,sp,name,...r],id)=>{
-    const rings=r.map(undelta);let lo=1e9,hi=-1e9,x=0,z=0;for(const p of rings[0]){const g=terrain(p[0],p[1]);lo=Math.min(lo,g);hi=Math.max(hi,g);x+=p[0];z+=p[1]}
-    const k=rings[0].length,b={id,st,h:h/10,fl,seed,sp,name,rings,x:x/k,z:z/k,lo,y0:lerp(lo,hi,.6)};look(id,b);b.top=b.y0+b.h;if(sp)W.landmarks[sp]=b;return b}).filter(b=>b.st>=0&&(b.sp||Math.hypot(b.x+4,b.z-6)>30)); // the middle of Republic Square is open
+  const look=applyLooks(out.looks);W.buildings=out.buildings.map((r,id)=>makeB(r,id,look)).filter(b=>b.st>=0&&(b.sp||Math.hypot(b.x+4,b.z-6)>30)); // the middle of Republic Square is open
   W.solid=b=>{for(const r of b.rings)for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];addWall(p[0],p[1],q[0],q[1],b.lo-8,b.top)}};
-  for(const b of W.buildings)if(b.sp!=='memorial'){
-    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of b.rings[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
-    for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++)push(bGrid,i,j,b)}
+  for(const b of W.buildings)if(b.sp!=='memorial')hashB(b);
 }
 
+
+const makeB=(row,id,look)=>{const[st,h,fl,seed,sp,name,...r]=row;
+    const rings=r.map(undelta);let lo=1e9,hi=-1e9,x=0,z=0;for(const p of rings[0]){const g=terrain(p[0],p[1]);lo=Math.min(lo,g);hi=Math.max(hi,g);x+=p[0];z+=p[1]}
+    const k=rings[0].length,b={id,st,h:h/10,fl,seed,sp,name,rings,x:x/k,z:z/k,lo,y0:lerp(lo,hi,.6)};look(id,b);b.top=b.y0+b.h;if(sp)W.landmarks[sp]=b;return b};
+function hashB(b){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of b.rings[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++)push(bGrid,i,j,b)}
+// ---- tiles around the centre. A tile's walls, posts and houses are noted down, so they can be taken out again
+export const tileKey=(x,z)=>{const C=W.C;return x>C.x0&&x<C.x1&&z>C.z0&&z<C.z1?'c':Math.floor((x-C.x0)/W.tile)+'_'+Math.floor((z-C.z0)/W.tile)};
+let REC=null;export const noting=(list,fn)=>{const o=REC;REC=list;try{return fn()}finally{REC=o}};
+export function forget(list){for(let i=0;i<list.length;i+=3){const m=list[i],k=list[i+1],a=m.get(k);if(!a)continue;const n=a.indexOf(list[i+2]);if(n>=0)a.splice(n,1);if(!a.length)m.delete(k)}list.length=0}
+export const undeltas=undelta;
+export function* tileHouses(D,id0,note){const look=applyLooks([{names:[],colours:[]}]),lk=new Map(D.l.map(r=>[r[0],r]));const out=[];for(let i=0;i<D.b.length;i++){const b=makeB(D.b[i],id0+i,(id,b)=>look.row(lk.get(i),b));out.push(b);noting(note,()=>{hashB(b);W.solid(b)});if(i%60===59)yield}return out}
 // ---- spatial hashes
 const wGrid=new Map(),eGrid=new Map(),bGrid=new Map(),dGrid=new Map(),cGrid=new Map();
-const key=(i,j)=>i*10007+j, push=(m,i,j,v)=>{const k=key(i,j);let a=m.get(k);if(!a)m.set(k,a=[]);if(a.at(-1)!==v)a.push(v)};
-function hashLine(g,s,v,pts){for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i],n=Math.ceil(Math.hypot(c-a,d-b)/(s*.4))||1;for(let k=0;k<=n;k++){const ii=Math.floor(lerp(a,c,k/n)/s),jj=Math.floor(lerp(b,d,k/n)/s);const kk=key(ii,jj);let l=g.get(kk);if(!l)g.set(kk,l=[]);if(!l.includes(v))l.push(v)}}}
+const key=(i,j)=>i*10007+j, push=(m,i,j,v)=>{const k=key(i,j);let a=m.get(k);if(!a)m.set(k,a=[]);if(a.at(-1)!==v){a.push(v);REC&&REC.push(m,k,v)}};
+function hashLine(g,s,v,pts){for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i],n=Math.ceil(Math.hypot(c-a,d-b)/(s*.4))||1;for(let k=0;k<=n;k++){const ii=Math.floor(lerp(a,c,k/n)/s),jj=Math.floor(lerp(b,d,k/n)/s);const kk=key(ii,jj);let l=g.get(kk);if(!l)g.set(kk,l=[]);if(!l.includes(v)){l.push(v);REC&&REC.push(g,kk,v)}}}}
 export function addWall(ax,az,bx,bz,y0,y1){hashLine(wGrid,16,{ax,az,bx,bz,y0,y1},[[ax,az],[bx,bz]])}
 export function addPost(x,z,r,ref){const p={x,z,r,ref,on:true};push(cGrid,Math.floor(x/16),Math.floor(z/16),p);return p}
 export function near(g,s,x,z,r,f){const a=Math.floor((x-r)/s),b=Math.floor((x+r)/s),c=Math.floor((z-r)/s),d=Math.floor((z+r)/s);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const l=g.get(key(i,j));if(l)for(const v of l)f(v)}}
 export const posts=(x,z,r,f)=>near(cGrid,16,x,z,r,f);
 
-export function terrain(x,z){
-  const s=W.step;let u=clamp((x-W.x0)/s,0,W.nx-1.001),v=clamp((z-W.z0)/s,0,W.nz-1.001);const i=u|0,j=v|0;u-=i;v-=j;const k=j*W.nx+i,H=W.H;
-  return u+v<1?H[k]+(H[k+1]-H[k])*u+(H[k+W.nx]-H[k])*v:H[k+W.nx+1]+(H[k+W.nx]-H[k+W.nx+1])*(1-u)+(H[k+1]-H[k+W.nx+1])*(1-v);
-}
+const grid=(G,x,z)=>{const s=G.step;let u=clamp((x-G.x0)/s,0,G.nx-1.001),v=clamp((z-G.z0)/s,0,G.nz-1.001);const i=u|0,j=v|0;u-=i;v-=j;const n=G.nx,k=j*n+i,H=G.H;
+  return u+v<1?H[k]+(H[k+1]-H[k])*u+(H[k+n]-H[k])*v:H[k+n+1]+(H[k+n]-H[k+n+1])*(1-u)+(H[k+1]-H[k+n+1])*(1-v)};
+export function terrain(x,z){const C=W.C;return C&&x>=C.x0&&x<=C.x1&&z>=C.z0&&z<=C.z1?grid(C,x,z):grid(W,x,z)}
 // deck: a sloped strip you can drive on, above the terrain
 export function addDeck(ax,az,ay,bx,bz,by,hw){const L=Math.hypot(bx-ax,bz-az),d={ax,az,ay,by,hw,L,dx:(bx-ax)/L,dz:(bz-az)/L};W.decks.push(d);
   const n=Math.ceil(L/12),m=Math.ceil(hw/12);for(let i=0;i<=n;i++)for(let k=-m;k<=m;k++){const t=i/n*L,o=k/m*hw;push(dGrid,Math.floor((ax+d.dx*t-d.dz*o)/24),Math.floor((az+d.dz*t+d.dx*o)/24),d)}return d}

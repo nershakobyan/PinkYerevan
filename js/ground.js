@@ -17,26 +17,24 @@ export function makeTextures(){
   TX.dirt=tex(grain(512,'#9c8973',22,(x,r,n)=>{speck(x,r,n,700,2.2,['#b9ab99','#7d6e5d','#cabda9'])}));
 }
 // 3 texture channels of land cover, plus ambient occlusion next to walls
-function splats(N){
-  const sx=N/(W.x1-W.x0),sz=N/(W.z1-W.z0);
-  const mk=()=>{const c=cv(N),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);x.setTransform(sx,0,0,sz,-W.x0*sx,-W.z0*sz);x.globalCompositeOperation='lighter';return[c,x]};
+function splats(N,B0,D){
+  const sx=N/B0.w,sz=N/B0.h;
+  const mk=()=>{const c=cv(N),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);x.setTransform(sx,0,0,sz,-B0.x*sx,-B0.z*sz);x.globalCompositeOperation='lighter';return[c,x]};
   const path=(x,rs)=>{x.beginPath();for(const r of rs){r.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}};
   const line=(x,p,w)=>{x.lineWidth=w;x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()};
   const [A,a]=mk(),[B,b]=mk();
-  for(const l of W.land){const c=[['#f00',0],['#f00',1],['#0f0',2],['#0f0',0],['#00f',0]][l.t];a.fillStyle=c[0];path(a,l.rings);a.fill('evenodd');if(c[1]){b.fillStyle=c[1]===1?'#00f':'#0f0';path(b,l.rings);b.fill('evenodd')}}
-  a.strokeStyle='#0f0';a.lineCap='round';for(const p of W.paths)if(p.t!==1)line(a,p.p,p.t===3?5:2.4);
+  for(const l of D.land){const c=[['#f00',0],['#f00',1],['#0f0',2],['#0f0',0],['#00f',0]][l.t];a.fillStyle=c[0];path(a,l.rings);a.fill('evenodd');if(c[1]){b.fillStyle=c[1]===1?'#00f':'#0f0';path(b,l.rings);b.fill('evenodd')}}
+  a.strokeStyle='#0f0';a.lineCap='round';for(const p of D.paths)if(p.t!==1)line(a,p.p,p.t===3?5:2.4);
   a.fillStyle='#0f0';for(const[x,z,r]of[[SQ.x,SQ.z,92],[92,-52,46]]){a.beginPath();a.arc(x,z,r,0,7);a.fill()}
-  for(const e of W.edges)if(e.c===5){line(a,e.p,e.w+1)}
-  b.strokeStyle='rgba(60,0,0,1)';b.lineJoin='round';for(const w of[7,4.2,2])for(const k of W.buildings){path(b,k.rings);b.lineWidth=w;b.stroke()}
+  for(const e of D.edges)if(e.c===5){line(a,e.p,e.w+1)}
+  b.strokeStyle='rgba(60,0,0,1)';b.lineJoin='round';for(const w of[7,4.2,2])for(const k of D.buildings){path(b,k.rings);b.lineWidth=w;b.stroke()}
   b.globalCompositeOperation='source-over';
   return[tex(A,{srgb:false,rep:false}),tex(B,{srgb:false,rep:false})]}
 export const lampGlow=`vec3 lampC=vec3(1.,.62,.3);`;
 // nudge depth toward the eye so painted layers never fight with the terrain
 const bias=(sh,d)=>sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-${d}/max(length(mvPosition.xyz),1.)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}`);
-export function makeTerrain(scene,q){
-  const [s1,s2]=splats(q.splat),g=new T.Group(),CH=26;
-  const mat=new T.MeshStandardMaterial({roughness:.96,metalness:0,envMapIntensity:.5});
-  mat.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{s1:{value:s1},s2:{value:s2},tp:{value:TX.pave},tg:{value:TX.grass},td:{value:TX.dirt},uTime:U.uTime,uNight:U.uNight,bb:{value:new T.Vector4(W.x0,W.z0,W.x1-W.x0,W.z1-W.z0)}});
+function groundMat(N,B,D){const[s1,s2]=splats(N,B,D),mat=new T.MeshStandardMaterial({roughness:.96,metalness:0,envMapIntensity:.5});
+  mat.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{s1:{value:s1},s2:{value:s2},tp:{value:TX.pave},tg:{value:TX.grass},td:{value:TX.dirt},uTime:U.uTime,uNight:U.uNight,bb:{value:new T.Vector4(B.x,B.z,B.w,B.h)}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wp,wN;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=position;wN=normal;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 wp,wN;uniform sampler2D s1,s2,tp,tg,td;uniform vec4 bb;uniform float uTime,uNight;float wet,sno,pud;${noise}${snowFn}`).replace('#include <map_fragment>',`
       vec2 uvs=(wp.xz-bb.xy)/bb.zw;uvs.y=1.-uvs.y;vec4 A=texture2D(s1,uvs),B=texture2D(s2,uvs);float n=vn(wp.xz*1.7)*.5+vn(wp.xz*.13)*.5;
@@ -48,12 +46,19 @@ export function makeTerrain(scene,q){
       .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*uNight*.5*(1.-smoothstep(70.,125.,length(wp.xz-vec2(${(SQ.x+20).toFixed(1)},${(SQ.z-12).toFixed(1)}))));`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(.96,.5,uWet),.07,pud),.08,wet);roughnessFactor=mix(roughnessFactor,.9,sno);')
       .replace('#include <normal_fragment_maps>',`if(wet>.02){vec2 p=wp.xz*1.4;float e=.15,t=uTime*.8;float a=vn(p+t),b1=vn(p+vec2(e,0)+t),c1=vn(p+vec2(0,e)+t);normal=normalize(normal+(viewMatrix*vec4(a-b1,0.,a-c1,0.)).xyz*wet*.5);}`)};
-  const S=W.step;
-  for(let cz=0;cz<W.nz-1;cz+=CH)for(let cx=0;cx<W.nx-1;cx+=CH){const w=Math.min(CH,W.nx-1-cx),h=Math.min(CH,W.nz-1-cz),p=[],nn=[],ix=[];
-    for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){const x=W.x0+(cx+i)*S,z=W.z0+(cz+j)*S;p.push(x,terrain(x,z),z);const dx=terrain(x-S,z)-terrain(x+S,z),dz=terrain(x,z-S)-terrain(x,z+S),l=Math.hypot(dx,2*S,dz);nn.push(dx/l,2*S/l,dz/l)}
-    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=j*(w+1)+i,b=a+1,c=a+w+1,d=c+1;ix.push(a,c,b,b,c,d)}
-    const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(nn,3));ge.setIndex(ix);const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.renderOrder=-10;m.matrixAutoUpdate=false;g.add(m)}
+  mat.userData.free=()=>{s1.dispose();s2.dispose();mat.dispose()};return mat}
+// a square of ground on grid G, with a short skirt so no sky shows through where grids meet
+function groundPatch(S,x0,z0,w,h,skip){const p=[],nn=[],ix=[],id=new Int32Array((w+1)*(h+1)).fill(-1);
+  const v=(i,j)=>{const k=j*(w+1)+i;if(id[k]<0){const x=x0+i*S,z=z0+j*S,dx=terrain(x-S,z)-terrain(x+S,z),dz=terrain(x,z-S)-terrain(x,z+S),l=Math.hypot(dx,2*S,dz);id[k]=p.length/3;p.push(x,terrain(x,z),z);nn.push(dx/l,2*S/l,dz/l)}return id[k]};
+  const on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&!(skip&&skip(x0+(i+.5)*S,z0+(j+.5)*S)),wall=(a,b)=>{const n=p.length/3;for(const q of[a,b]){p.push(p[q*3],p[q*3+1]-9,p[q*3+2]);nn.push(nn[q*3],nn[q*3+1],nn[q*3+2])}ix.push(a,n,b,b,n,n+1,a,b,n,b,n+1,n)};
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!on(i,j))continue;const a=v(i,j),b=v(i+1,j),c=v(i,j+1),d=v(i+1,j+1);ix.push(a,c,b,b,c,d)}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!on(i,j))continue;if(!on(i-1,j)&&(i>0||skip!==0))wall(v(i,j),v(i,j+1));if(!on(i+1,j)&&(i<w-1||skip!==0))wall(v(i+1,j),v(i+1,j+1));if(!on(i,j-1)&&(j>0||skip!==0))wall(v(i,j),v(i+1,j));if(!on(i,j+1)&&(j<h-1||skip!==0))wall(v(i,j+1),v(i+1,j+1))}
+  if(!ix.length)return null;const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(nn,3));ge.setIndex(ix);return ge}
+const groundMesh=(ge,mat)=>{const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.renderOrder=-10;m.matrixAutoUpdate=false;return m};
+export function makeTerrain(scene,q){const C=W.C,B={x:C.x0,z:C.z0,w:C.x1-C.x0,h:C.z1-C.z0},g=new T.Group(),CH=26,mat=groundMat(q.splat,B,{land:W.land,paths:W.paths,edges:W.edges.filter(e=>e.tk==='c'),buildings:W.buildings});
+  for(let cz=0;cz<C.nz-1;cz+=CH)for(let cx=0;cx<C.nx-1;cx+=CH){const w=Math.min(CH,C.nx-1-cx),h=Math.min(CH,C.nz-1-cz);g.add(groundMesh(groundPatch(C.step,C.x0+cx*C.step,C.z0+cz*C.step,w,h,cx&&cz&&cx+CH<C.nx-1&&cz+CH<C.nz-1?0:undefined),mat))}
   scene.add(g);return g}
+export function tileGround(t,q){const S=W.step,C=W.C,n=W.tile/S,ge=groundPatch(S,t.x,t.z,n,n,(x,z)=>x>C.x0&&x<C.x1&&z>C.z0&&z<C.z1);if(!ge)return null;return groundMesh(ge,groundMat(q.lite?512:1024,{x:t.x,z:t.z,w:W.tile,h:W.tile},t))}
 
 class Strip{ // growable ribbon buffer; r = across(m), along(m), half width, metres to nearest junction ; k = kind
   constructor(){this.p=[];this.n=[];this.r=[];this.k=[];this.i=[]}
@@ -66,15 +71,19 @@ function ribbon(s,e,hw,kind,lit,cols){if(e.o)kind+=.2;const pts=[];const st=e.f&
     for(let c=0;c<cols;c++){const o=(c/(cols-1)*2-1)*hw,x=p[0]-dz*o,z=p[1]+dx*o;const y=e.f&1?e.y(p[2]):terrain(x,z),nn=e.f&1?[0,1,0]:tn(x,z);const v=s.v(x,y+.03,z,...nn,o,p[2],e.w/2,ed,kind,lit);if(c===0)first=v}
     if(prev>=0)for(let c=0;c<cols-1;c++){const q=prev+c,r=first+c;s.i.push(q,q+1,r,q+1,r+1,r)}prev=first}}
 function disc(s,n,r,kind,lit){const y=n.dk?()=>n.h:terrain,c=s.v(n.x,y(n.x,n.z)+.03,n.z,...tn(n.x,n.z),0,0,r,0,kind,lit),K=14;for(let i=0;i<K;i++){const a=i/K*6.2832,x=n.x+Math.cos(a)*r,z=n.z+Math.sin(a)*r;s.v(x,y(x,z)+.03,z,...tn(x,z),r*.5,0,r,0,kind,lit)}for(let i=0;i<K;i++)s.i.push(c,c+1+(i+1)%K,c+1+i)}
+const litOf=e=>e.c<=3&&!(e.f&2)?2:e.c===4?1:0;
+function*roadGeo(E,N,P){
+  const walk=new Strip,road=new Strip,lamp=litOf,vis=E.filter(e=>!(e.f&2));
+  for(const e of vis)if(e.c<5)ribbon(walk,e,e.w/2+(e.f&1?1.6:e.c<4?3:1.8),0,lamp(e),5);
+  for(const n of N)if(n.e.length&&!n.dk&&n.e.some(e=>e.c<5&&!(e.f&2)))disc(walk,n,n.w/2+1.8,0,1);
+  yield;for(const c of[5,4,3,2,1,0]){yield;for(const e of vis)if(e.c===c)ribbon(road,e,e.w/2,c+1,lamp(e),c<4?5:3)}
+  for(const n of N)if(n.e.length>1){let c=5,w=9;for(const e of n.e){if(e.f&2)continue;c=Math.min(c,e.c);w=Math.min(w,e.w)}w=0;for(const e of n.e)if(e.c<5&&!(e.f&2))w=Math.max(w,e.w);if(w)disc(road,n,w/2*(n.j?1.04:1),9,c<4?2:1)}
+  // mapped zebra crossings
+  for(const p of P)if(p.t===1){const a=p.p[0],b=p.p.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<4||L>40)continue;const f={p:[a,b],cum:[0,L],len:L,f:0,w:3.6,a:0,b:0};const wa=W.nodes[0].j;W.nodes[0].j=false;ribbon(road,f,1.8,8,1,3);W.nodes[0].j=wa}
+  return[walk,road]}
+let MW,MR,MK;
 export function makeRoads(scene){
   for(const n of W.nodes){n.j=n.e.length>2;n.w=0;n.dk=n.e.length&&n.e.every(e=>e.f&1);for(const e of n.e)n.w=Math.max(n.w,e.w)}
-  const walk=new Strip,road=new Strip,lamp=e=>e.c<=3&&!(e.f&2)?2:e.c===4?1:0,vis=W.edges.filter(e=>!(e.f&2));
-  for(const e of vis)if(e.c<5)ribbon(walk,e,e.w/2+(e.f&1?1.6:e.c<4?3:1.8),0,lamp(e),5);
-  for(const n of W.nodes)if(n.e.length&&!n.dk&&n.e.some(e=>e.c<5&&!(e.f&2)))disc(walk,n,n.w/2+1.8,0,1);
-  for(const c of[5,4,3,2,1,0]){for(const e of vis)if(e.c===c)ribbon(road,e,e.w/2,c+1,lamp(e),c<4?5:3)}
-  for(const n of W.nodes)if(n.e.length>1){let c=5,w=9;for(const e of n.e){if(e.f&2)continue;c=Math.min(c,e.c);w=Math.min(w,e.w)}w=0;for(const e of n.e)if(e.c<5&&!(e.f&2))w=Math.max(w,e.w);if(w)disc(road,n,w/2*(n.j?1.04:1),9,c<4?2:1)}
-  // mapped zebra crossings
-  for(const p of W.paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<4||L>40)continue;const f={p:[a,b],cum:[0,L],len:L,f:0,w:3.6,a:0,b:0};const wa=W.nodes[0].j;W.nodes[0].j=false;ribbon(road,f,1.8,8,1,3);W.nodes[0].j=wa}
   const mat=(isRoad)=>{const m=new T.MeshStandardMaterial({roughness:.9,metalness:0,depthWrite:false,envMapIntensity:.55});m.onBeforeCompile=sh=>{wxU(sh);sh.uniforms.uTime=U.uTime;Object.assign(sh.uniforms,{ta:{value:TX.asph},tp:{value:TX.pave},ts:{value:TX.sett},uNight:U.uNight});bias(sh,isRoad?'.5':'.3');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 rd;attribute vec2 kd;varying vec4 R;varying vec2 KD;varying vec3 wp;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=position;R=rd;KD=kd;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec4 R;varying vec2 KD;varying vec3 wp;uniform sampler2D ta,tp,ts;uniform float uNight,uTime;float mk,sno,pud;${noise}${snowFn}
@@ -93,24 +102,31 @@ export function makeRoads(scene){
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(roughness,.36,uWet),.04,pud),.9,sno);')
       .replace('#include <normal_fragment_maps>',`if(pud*uRain>.02){vec2 p=wp.xz*5.;vec2 i=floor(p),f=fract(p)-.5;float id=h21(i),ph=fract(uTime*1.6+id),r=length(f-(vec2(h21(i+3.),h21(i+7.))-.5)*.4),w=sin((r-ph*.45)*42.)*smoothstep(.12,.0,abs(r-ph*.45))*(1.-ph);normal=normalize(normal+(viewMatrix*vec4(f.x,0.,f.y,0.)).xyz*w*1.1*pud*uRain);}`)
       .replace('#include <emissivemap_fragment>',`{float sp=28.;float s=(fract(R.y/sp+.5)-.5)*sp;float o=KD.y>1.5?R.z+1.1:R.z+.6;float d1=(R.x-o)*(R.x-o)+s*s,d2=(R.x+o)*(R.x+o)+(sp*.5-abs(s))*(sp*.5-abs(s));float g=KD.y>1.5?1./(1.+d1*.045)+1./(1.+d2*.045)+.12:KD.y>.5?.75/(1.+d1*.06):.0;if(R.w<9.&&KD.y>1.5)g=mix(.75,g,smoothstep(0.,9.,R.w));totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*g*uNight*1.15;totalEmissiveRadiance+=vec3(1.,.62,.3)*g*g*uNight*uWet*(1.-sno)*(.05+.3*pud)*(.7+.5*vn(wp.xz*vec2(3.,3.)+uTime*uRain));}`)};m.customProgramCacheKey=()=>isRoad?'road':'walk';return m};
-  const a=new T.Mesh(walk.geo(),mat(false)),b=new T.Mesh(road.geo(),mat(true));a.renderOrder=-9;b.renderOrder=-8;for(const m of[a,b]){m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
-  const kb=makeKerbs(scene,vis,mat(false),lamp);crossingSigns(scene);bridges(scene);return{kb,update(c,r){for(const m of kb){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<r+s.radius}}}}
+  MW=mat(false);MR=mat(true);MK=mat(false);MK.depthWrite=true;MK.side=T.DoubleSide;
+  const E=W.edges.filter(e=>e.tk==='c'),kb=[],r=roadSet(scene,E,W.nodes.filter(n=>n.tk==='c'),W.paths,W.edges.filter(e=>inCore(e,30)),W.nodes);for(const _ of r.make);kb.push(...r.kerbs);crossingSigns(scene,W.paths);bridges(scene);
+  return{kb,add:(...a)=>{const r=roadSet(scene,...a);return r},drop(r){for(const m of r.kerbs)kb.splice(kb.indexOf(m),1);for(const m of[...r.all,...r.kerbs]){scene.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}},update(c,r){for(const m of kb){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<r+s.radius}}}}
+const inCore=(e,g)=>{const C=W.C;return e.p.some(p=>p[0]>C.x0-g&&p[0]<C.x1+g&&p[1]>C.z0-g&&p[1]<C.z1+g)};
+// the streets of one area: E its own streets, near = also the neighbours' that touch it
+function roadSet(scene,E,N,P,near,nn,kb){const r={all:[],kerbs:[]};r.make=function*(){const[w,o]=yield*roadGeo(E,N,P);yield;[[w,MW,-9],[o,MR,-8]].forEach(([g,m,k])=>{if(!g.i.length)return;const a=new T.Mesh(g.geo(),m);a.renderOrder=k;a.receiveShadow=true;a.matrixAutoUpdate=false;a.geometry.computeBoundingSphere();a.frustumCulled=E.length<3000;scene.add(a);r.all.push(a)});yield;
+    r.kerbs=yield*makeKerbs(scene,E.filter(e=>!(e.f&2)),near.filter(e=>!(e.f&2)),P,nn);if(kb)kb.push(...r.kerbs)}();return r}
 // raised kerb stones. They stop at crossings and wherever another street runs through.
-function makeKerbs(scene,vis,mat,lamp){mat.depthWrite=true;const G=new Map(),C=10,put=(x,z,w,id)=>{const k=Math.floor(x/C)*10007+Math.floor(z/C);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(x,z,w,id)};
+function*makeKerbs(scene,vis,near,P,nn){const mat=MK,lamp=litOf,G=new Map(),C=10,put=(x,z,w,id)=>{const k=Math.floor(x/C)*10007+Math.floor(z/C);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(x,z,w,id)};
   const samp=(p,w,id)=>{for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.8));for(let k=0;k<=n;k++)put(lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n),w,id)}};
-  for(const e of vis)samp(e.p,e.w/2+.12,e.id);for(const p of W.paths)if(p.t===1)samp(p.p,2.1,-1);for(const n of W.nodes)if(n.j&&n.e.length)put(n.x,n.z,n.w/2+.3,-2);
+  for(const e of near)samp(e.p,e.w/2+.12,e.id);for(const p of P)if(p.t===1)samp(p.p,2.1,-1);for(const n of nn)if(n.j&&n.e.length)put(n.x,n.z,n.w/2+.3,-2);
   const free=(x,z,id)=>{const i=Math.floor(x/C),j=Math.floor(z/C);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const l=G.get(a*10007+b);if(l)for(let k=0;k<l.length;k+=4)if(l[k+3]!==id&&(l[k]-x)**2+(l[k+1]-z)**2<l[k+2]**2)return false}return true};
-  const ch=new Map(),o={};for(const e of vis){if(e.c>4||e.f&1||e.len<6)continue;const hw=e.w/2,n=Math.max(2,Math.ceil(e.len/2)),k0=Math.floor(e.p[0][0]/260)+','+Math.floor(e.p[0][1]/260);let s=ch.get(k0);if(!s)ch.set(k0,s=new Strip);const lit=lamp(e);
+  yield;let nk=0;const ch=new Map(),o={};for(const e of vis){if(++nk%25===0)yield;if(e.c>4||e.f&1||e.len<6)continue;const hw=e.w/2,n=Math.max(2,Math.ceil(e.len/2)),k0=Math.floor(e.p[0][0]/260)+','+Math.floor(e.p[0][1]/260);let s=ch.get(k0);if(!s)ch.set(k0,s=new Strip);const lit=lamp(e);
     for(const sd of[-1,1]){let prev=-1,last=-9;for(let i=0;i<=n;i++){const t=i/n*e.len;edgeAt(e,t,o);const X=q=>o.x-o.dz*q*sd,Z=q=>o.z+o.dx*q*sd;if(!free(X(hw+.1),Z(hw+.1),e.id)){prev=-1;continue}
         const nxt=i<n&&(edgeAt(e,(i+1)/n*e.len,o),free(X(hw+.1),Z(hw+.1),e.id));edgeAt(e,t,o);if(prev>=0&&nxt&&t-last<5)continue;last=t;
         const sx=-o.dz*sd,sz=o.dx*sd,V=(q,h,nx,ny,nz)=>s.v(X(q),terrain(X(q),Z(q))+h,Z(q),nx,ny,nz,q*sd,t,hw,99,0,lit),a=V(hw-.01,-.02,-sx,.1,-sz);V(hw,.135,-sx,.1,-sz);V(hw+.01,.14,0,1,0);V(hw+.3,.14,0,1,0);V(hw+1.1,.02,sx*.12,.99,sz*.12);
         if(prev>=0)for(const c of[0,2,3])sd<0?s.i.push(prev+c,a+c,prev+c+1,prev+c+1,a+c,a+c+1):s.i.push(prev+c,prev+c+1,a+c,prev+c+1,a+c+1,a+c);prev=a}}}
-  mat.side=T.DoubleSide;const r=[];for(const s of ch.values())if(s.i.length){const m=new T.Mesh(s.geo(),mat);m.geometry.computeBoundingSphere();m.receiveShadow=true;m.renderOrder=-7;m.matrixAutoUpdate=false;scene.add(m);r.push(m)}return r}
-function crossingSigns(scene){const c=cv(128),x=c.getContext('2d');x.fillStyle='#1d5fa8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.beginPath();x.moveTo(64,14);x.lineTo(116,112);x.lineTo(12,112);x.fill();x.fillStyle='#16181c';x.beginPath();x.arc(66,46,7,0,7);x.fill();x.lineWidth=7;x.strokeStyle='#16181c';x.lineCap='round';x.beginPath();x.moveTo(65,56);x.lineTo(62,78);x.lineTo(74,100);x.moveTo(62,78);x.lineTo(48,100);x.moveTo(64,60);x.lineTo(80,74);x.moveTo(64,60);x.lineTo(50,72);x.stroke();
-  const L=[];for(const p of W.paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<6||l>40)continue;const dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;L.push([a[0]-dx*.7-dz*2.5,a[1]-dz*.7+dx*2.5,dx,dz],[b[0]+dx*.7+dz*2.5,b[1]+dz*.7-dx*2.5,-dx,-dz])}
+  const r=[];for(const s of ch.values())if(s.i.length){const m=new T.Mesh(s.geo(),mat);m.geometry.computeBoundingSphere();m.receiveShadow=true;m.renderOrder=-7;m.matrixAutoUpdate=false;scene.add(m);r.push(m)}return r}
+let SG;export function crossingSigns(scene,paths){if(!SG){const c=cv(128),x=c.getContext('2d');x.fillStyle='#1d5fa8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.beginPath();x.moveTo(64,14);x.lineTo(116,112);x.lineTo(12,112);x.fill();x.fillStyle='#16181c';x.beginPath();x.arc(66,46,7,0,7);x.fill();x.lineWidth=7;x.strokeStyle='#16181c';x.lineCap='round';x.beginPath();x.moveTo(65,56);x.lineTo(62,78);x.lineTo(74,100);x.moveTo(62,78);x.lineTo(48,100);x.moveTo(64,60);x.lineTo(80,74);x.moveTo(64,60);x.lineTo(50,72);x.stroke();
+  SG=[new T.MeshStandardMaterial({color:'#8d9296',roughness:.5,metalness:.6}),new T.MeshStandardMaterial({map:tex(c),roughness:.45})]}
+  const L=[];for(const p of paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<6||l>40)continue;const dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;L.push([a[0]-dx*.7-dz*2.5,a[1]-dz*.7+dx*2.5,dx,dz],[b[0]+dx*.7+dz*2.5,b[1]+dz*.7-dx*2.5,-dx,-dz])}
   for(let i=L.length;i--;)if(onRoad(L[i][0],L[i][1],.2)||buildingAt(L[i][0],L[i][1]))L.splice(i,1);
-  const pg=new T.CylinderGeometry(.035,.035,2.9,6);pg.translate(0,1.45,0);const sg=new T.BoxGeometry(.62,.62,.03);sg.translate(0,2.6,.04);const P=new T.InstancedMesh(pg,new T.MeshStandardMaterial({color:'#8d9296',roughness:.5,metalness:.6}),L.length),S=new T.InstancedMesh(sg,new T.MeshStandardMaterial({map:tex(c),roughness:.45}),L.length),M=new T.Matrix4();
-  L.forEach(([x,z,dx,dz],i)=>{M.makeRotationY(Math.atan2(-dz,dx)).setPosition(x,terrain(x,z),z);P.setMatrixAt(i,M);S.setMatrixAt(i,M)});P.castShadow=true;P.frustumCulled=S.frustumCulled=false;scene.add(P,S)}
+  if(!L.length)return[];
+  const pg=new T.CylinderGeometry(.035,.035,2.9,6);pg.translate(0,1.45,0);const sg=new T.BoxGeometry(.62,.62,.03);sg.translate(0,2.6,.04);const P=new T.InstancedMesh(pg,SG[0],L.length),S=new T.InstancedMesh(sg,SG[1],L.length),M=new T.Matrix4();
+  L.forEach(([x,z,dx,dz],i)=>{M.makeRotationY(Math.atan2(-dz,dx)).setPosition(x,terrain(x,z),z);P.setMatrixAt(i,M);S.setMatrixAt(i,M)});P.castShadow=true;P.computeBoundingSphere();S.computeBoundingSphere();scene.add(P,S);return[P,S]}
 function bridges(scene){const p=[],ix=[],col=new T.MeshStandardMaterial({color:'#b9a89a',roughness:.9,side:T.DoubleSide});const q=(a,b,c,d)=>{const k=p.length/3;p.push(...a,...b,...c,...d);ix.push(k,k+1,k+2,k,k+2,k+3)};
   const box=(x,y,z,w,h,d,dx,dz)=>{const c=(a,b,e)=>[x+dx*a*d-dz*b*w,y+e*h,z+dz*a*d+dx*b*w],P=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<4;i++){const s=P[i],t=P[(i+1)%4];q(c(...s,0),c(...t,0),c(...t,1),c(...s,1))}q(c(-1,-1,1),c(1,-1,1),c(1,1,1),c(-1,1,1))};
   for(const e of W.edges)if(e.f&1){const hw=e.w/2+1.7,N=Math.ceil(e.len/6),o={},o2={};for(let i=0;i<N;i++){const s=i/N*e.len,t=(i+1)/N*e.len;edgeAt(e,s,o);edgeAt(e,t,o2);const ya=e.y(s),yb=e.y(t);const L=(k,h,oo,y)=>[oo.x-oo.dz*k,y+h,oo.z+oo.dx*k];
@@ -121,22 +137,25 @@ function bridges(scene){const p=[],ix=[],col=new T.MeshStandardMaterial({color:'
 
 // Street lamps: knockable instanced posts with additive halos at night
 export function makeLamps(scene,cap,range){
-  const L=[],o={};for(const e of W.edges)if(e.c<=3&&!(e.f&2)&&e.len>16){for(let s=0;s<=e.len;s+=14){if(s<7||s>e.len-7)continue;edgeAt(e,s,o);const sd=Math.round(s/14)%2?-1:1,k=sd*(e.w/2+1.1),x=o.x-o.dz*k,z=o.z+o.dx*k;if(onRoad(x,z,.5,e.f&1?2:3)||buildingAt(x,z))continue;L.push({x,z,y:e.f&1?e.y(s):terrain(x,z),a:Math.atan2(o.dz*sd,-o.dx*sd)})}}
   const parts=[];const cyl=(r1,r2,h,y,x=0,rz=0,z=0)=>{const g=new T.CylinderGeometry(r1,r2,h,7,1);g.rotateZ(rz);g.translate(x,y,z);parts.push(g)};
   cyl(.055,.1,7,3.5);cyl(.17,.2,.7,.35);cyl(.05,.05,1.7,7.05,0,0);const arm=new T.TorusGeometry(.8,.045,5,10,Math.PI/2);arm.rotateZ(Math.PI/2);arm.rotateY(-Math.PI/2);arm.translate(0,7.1,.8);parts.push(arm);
   const merged=mergeG(parts),head=new T.SphereGeometry(.24,10,6);head.scale(1,.5,1.7);head.translate(0,7.86,1.05);
   const pole=new T.InstancedMesh(merged,new T.MeshStandardMaterial({color:'#26282b',roughness:.55,metalness:.6}),cap),hm=new T.MeshStandardMaterial({color:'#ddd',emissive:'#ffb060',emissiveIntensity:0}),hd=new T.InstancedMesh(head,hm,cap);
-  const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),I=new T.Vector3(1,1,1),up=new T.Vector3(0,1,0),hp=[];
-  L.forEach((l,i)=>{Q.setFromAxisAngle(up,l.a);M.compose(V.set(l.x,l.y,l.z),Q,I);l.m=M.clone();V.set(0,7.75,1.05).applyMatrix4(M);hp.push(V.x,V.y,V.z);l.post=addPost(l.x,l.z,.16,l);l.i=i;l.kind='lamp'});
-  const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(hp,3));
-  const halo=new T.Points(hg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{n:U.uNight,sc:{value:innerHeight}},vertexShader:`uniform float sc;varying float f;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(sc*2.6/-m.z,90.);f=clamp(exp(m.z*.0011),0.,1.);}`,fragmentShader:`uniform float n;varying float f;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,0.),2.6);gl_FragColor=vec4(vec3(1.,.63,.3)*a*n*f*.85,1.);
+  const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),I=new T.Vector3(1,1,1),up=new T.Vector3(0,1,0);
+  const HM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{n:U.uNight,sc:{value:innerHeight}},vertexShader:`uniform float sc;varying float f;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(sc*2.6/-m.z,90.);f=clamp(exp(m.z*.0011),0.,1.);}`,fragmentShader:`uniform float n;varying float f;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,0.),2.6);gl_FragColor=vec4(vec3(1.,.63,.3)*a*n*f*.85,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`}));
-  halo.frustumCulled=pole.frustumCulled=hd.frustumCulled=false;pole.castShadow=true;scene.add(pole,hd,halo);
-  const G=new Map(),C=80;for(const l of L){const k=Math.floor(l.x/C)*9999+Math.floor(l.z/C);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(l)}let ox=1e9,oz=1e9; // only lamps near the player get real geometry
+}`});
+  const G=new Map(),C=80,sets=new Set();let ox=1e9,oz=1e9; // only lamps near the player get real geometry
+  // the lamps of one area. Returned set can be taken away again
+  const add=(E,r=1e9)=>{const L=[],o={},hp=[],hg=new T.BufferGeometry(),set={list:L,E};
+    for(const e of E)if(e.c<=3&&!(e.f&2)&&e.len>16){for(let s=0;s<=e.len;s+=14){if(s<7||s>e.len-7)continue;edgeAt(e,s,o);const sd=Math.round(s/14)%2?-1:1,k=sd*(e.w/2+1.1),x=o.x-o.dz*k,z=o.z+o.dx*k;if(onRoad(x,z,.5,e.f&1?2:3)||buildingAt(x,z))continue;L.push({x,z,y:e.f&1?e.y(s):terrain(x,z),a:Math.atan2(o.dz*sd,-o.dx*sd)})}}
+    L.forEach((l,i)=>{Q.setFromAxisAngle(up,l.a);M.compose(V.set(l.x,l.y,l.z),Q,I);l.m=M.clone();V.set(0,7.75,1.05).applyMatrix4(M);hp.push(V.x,V.y,V.z);l.post=addPost(l.x,l.z,.16,l);l.i=i;l.hg=hg;l.kind='lamp';const k=Math.floor(l.x/C)*9999+Math.floor(l.z/C);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(l)});
+    hg.setAttribute('position',new T.Float32BufferAttribute(hp,3));if(hp.length)hg.computeBoundingSphere();set.halo=new T.Points(hg,HM);set.halo.frustumCulled=hp.length>0;scene.add(set.halo);sets.add(set);ox=1e9;return set};
+  const drop=set=>{for(const l of set.list){const k=Math.floor(l.x/C)*9999+Math.floor(l.z/C),a=G.get(k),n=a?a.indexOf(l):-1;if(n>=0)a.splice(n,1)}scene.remove(set.halo);set.halo.geometry.dispose();sets.delete(set);ox=1e9};
+  pole.frustumCulled=hd.frustumCulled=false;pole.castShadow=true;scene.add(pole,hd);const L0=add(W.edges.filter(e=>e.tk==='c'));
   const fill=c=>{ox=c.x;oz=c.z;const near=[];for(let i=Math.floor((ox-range)/C);i<=Math.floor((ox+range)/C);i++)for(let j=Math.floor((oz-range)/C);j<=Math.floor((oz+range)/C);j++)for(const l of G.get(i*9999+j)||[]){const d=Math.hypot(l.x-ox,l.z-oz);if(d<range)near.push([d,l])}if(near.length>cap){near.sort((a,b)=>a[0]-b[0]);near.length=cap}near.forEach(([,l],i)=>{pole.setMatrixAt(i,l.m);hd.setMatrixAt(i,l.m)});pole.count=hd.count=near.length;pole.instanceMatrix.needsUpdate=hd.instanceMatrix.needsUpdate=true};
-  return{pole,hd,list:L,hp:hg,update(c){hm.emissiveIntensity=U.uNight.value*5;if(Math.hypot(c.x-ox,c.z-oz)>15)fill(c)},set(l,m){l.m.copy(m);ox=1e9;hg.attributes.position.setY(l.i,-999);hg.attributes.position.needsUpdate=true}}}
+  return{pole,hd,list:L0.list,add,drop,sets,update(c){hm.emissiveIntensity=U.uNight.value*5;if(Math.hypot(c.x-ox,c.z-oz)>15)fill(c)},set(l,m){l.m.copy(m);ox=1e9;l.hg.attributes.position.setY(l.i,-999);l.hg.attributes.position.needsUpdate=true}}}
 export function mergeG(gs){let n=0,k=0;const col=gs.some(g=>g.attributes.color);gs=gs.map(g=>g.index?g:(()=>{const c=g.clone();c.setIndex([...Array(g.attributes.position.count).keys()]);return c})());for(const g of gs){n+=g.attributes.position.count;k+=g.index.count}
   const p=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2),c=col?new Float32Array(n*3).fill(1):0,ix=new Uint32Array(k);let a=0,b=0;for(const g of gs){p.set(g.attributes.position.array,a*3);nn.set(g.attributes.normal.array,a*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,a*2);if(c&&g.attributes.color)c.set(g.attributes.color.array,a*3);for(let i=0;i<g.index.count;i++)ix[b+i]=g.index.array[i]+a;a+=g.attributes.position.count;b+=g.index.count}
   const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(p,3));o.setAttribute('normal',new T.BufferAttribute(nn,3));o.setAttribute('uv',new T.BufferAttribute(uv,2));if(c)o.setAttribute('color',new T.BufferAttribute(c,3));o.setIndex(new T.BufferAttribute(ix,1));return o}

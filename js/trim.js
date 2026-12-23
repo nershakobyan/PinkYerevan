@@ -2,9 +2,11 @@
 // air conditioners, satellite dishes, water tanks, aerials and flower boxes.
 import * as T from 'three';
 import {mergeG,tint} from './ground.js';
-const CELL=32,F=9,grid=new Map();let total=0; // x,y,z,yaw,width,height,depth,colour,kind
+const CELL=32,F=9,base=new Map(),layers=new Set([base]);let grid=base,total=0; // x,y,z,yaw,width,height,depth,colour,kind
 export const KIND={block:0,ac:1,dish:2,tank:3,mast:4,box:5};
 // origin is on the wall; the thing grows out along (nx,nz) and hangs or stands from y
+// things on a tile's houses go in a layer of their own, which leaves with the tile
+export const trimLayer=g=>{grid=g||base};export const newLayer=()=>{const g=new Map();layers.add(g);return g};export const dropLayer=g=>layers.delete(g);
 export function trim(kind,x,y,z,nx,nz,w,h,d,col){const k=Math.floor(x/CELL)*9999+Math.floor(z/CELL);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(x,y,z,Math.atan2(nx,nz),w,h,d,col.isColor?col.getHex():new T.Color(col).getHex(),kind);total++}
 const bx=(w,h,d,x,y,z,c)=>{const g=new T.BoxGeometry(w,h,d);g.translate(x,y,z);return tint(g,c)},cy=(r,r2,h,s,c,f)=>{const g=new T.CylinderGeometry(r,r2,h,s);f?.(g);return tint(g,c)};
 function shapes(lite){
@@ -20,8 +22,8 @@ function shapes(lite){
   const n=g=>{for(const q of g)q.deleteAttribute('uv');return mergeG(g)};return[tint(b,'#ffffff'),n(ac),n(dish),n(tank),n(mast),n(box)]}
 export function makeTrim(scene,lite){
   const R=lite?34:78,cap=lite?[700,40,24,16,12,40]:[6500,220,120,70,50,220],m=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}),M=shapes(lite).map((g,k)=>{const i=new T.InstancedMesh(g,m,cap[k]);i.setColorAt(0,new T.Color());i.castShadow=k>0||!lite;i.receiveShadow=true;i.frustumCulled=false;i.count=0;scene.add(i);return i});
-  for(const[k,a]of grid)grid.set(k,Float32Array.from(a));
+  for(const[k,a]of base)base.set(k,Float32Array.from(a));
   const X=new T.Matrix4(),Q=new T.Quaternion(),up=new T.Vector3(0,1,0),V=new T.Vector3(),S=new T.Vector3(),c=new T.Color();let lx=1e9,lz=1e9;
-  return{total,meshes:M,update(p){if(Math.hypot(p.x-lx,p.z-lz)<6)return;lx=p.x;lz=p.z;for(const i of M)i.count=0;const cells=[];for(let i=Math.floor((lx-R)/CELL);i<=Math.floor((lx+R)/CELL);i++)for(let j=Math.floor((lz-R)/CELL);j<=Math.floor((lz+R)/CELL);j++){const a=grid.get(i*9999+j);if(a)cells.push([Math.hypot((i+.5)*CELL-lx,(j+.5)*CELL-lz),a])}cells.sort((a,b)=>a[0]-b[0]);
+  return{total,meshes:M,again(){lx=1e9},update(p){if(Math.hypot(p.x-lx,p.z-lz)<6)return;lx=p.x;lz=p.z;for(const i of M)i.count=0;const cells=[];for(let i=Math.floor((lx-R)/CELL);i<=Math.floor((lx+R)/CELL);i++)for(let j=Math.floor((lz-R)/CELL);j<=Math.floor((lz+R)/CELL);j++){for(const g of layers){const a=g.get(i*9999+j);if(a)cells.push([Math.hypot((i+.5)*CELL-lx,(j+.5)*CELL-lz),a])}}cells.sort((a,b)=>a[0]-b[0]);
     for(const[,a]of cells)for(let o=0;o<a.length;o+=F){const k=a[o+8],i=M[k];if(i.count>=cap[k]||Math.hypot(a[o]-lx,a[o+2]-lz)>(k===3||k===4?R*1.3:R))continue;Q.setFromAxisAngle(up,a[o+3]);X.compose(V.set(a[o],a[o+1],a[o+2]),Q,S.set(a[o+4],a[o+5],a[o+6]));i.setMatrixAt(i.count,X);i.setColorAt(i.count++,c.setHex(a[o+7]))}
     for(const i of M){i.visible=i.count>0;i.instanceMatrix.needsUpdate=i.instanceColor.needsUpdate=true}}}}

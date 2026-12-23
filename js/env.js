@@ -52,9 +52,9 @@ export function makeSky(scene,renderer){
 }
 // True elevations around Yerevan, squeezed toward the camera so bearing and angle stay right.
 export function makeHorizon(scene){
-  const [hd,...rows]=W.horizon,A=hd.az,D=hd.d,pos=[],col=[],idx=[],dist=d=>d<6000?d:6000+(d-6000)*.045,r=rng(4);
+  const [hd,...rows]=W.horizon,A=hd.az,D=hd.d,pos=[],col=[],idx=[],dist=d=>d<10000?d:10000+(d-10000)*.045,inCity=(x,z)=>x>W.x0+200&&x<W.x1-200&&z>W.z0+200&&z<W.z1-200,r=rng(4);
   const c=new T.Color(),rock=C('#8a6f5c'),green=C('#8b8a5e'),snow=C('#f4f7ff'),town=C('#b59a86');
-  D.forEach((d,j)=>{for(let i=0;i<=A;i++){const a=i%A/A*TAU,h=rows[j][i%A],k=dist(d)/d,ex=d>30000?1.5:1.15;const y=h*k*ex;pos.push(Math.sin(a)*dist(d),y-(d<3000?26:0),-Math.cos(a)*dist(d));
+  D.forEach((d,j)=>{for(let i=0;i<=A;i++){const a=i%A/A*TAU,h=rows[j][i%A],k=dist(d)/d,ex=d>30000?1.5:1.15;const y=h*k*ex;const X=Math.sin(a)*dist(d),Z=-Math.cos(a)*dist(d);pos.push(X,y-(inCity(X,Z)?70:4),Z);
     const e=h+996;c.copy(e<1250?town:green).lerp(rock,clamp((e-1300)/1400)).multiplyScalar(.85+r()*.22);c.lerp(snow,sstep(2900+r()*500,3900,e));col.push(c.r,c.g,c.b,clamp(d/90000))}});
   for(let j=0;j<D.length-1;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+A+1;idx.push(a,b,a+1,b,b+1,a+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('col',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();

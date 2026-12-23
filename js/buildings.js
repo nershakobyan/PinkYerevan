@@ -5,7 +5,7 @@ import {W,rng,lerp,clamp,terrain} from './core.js';
 import {U,noise,snowFn,wxU} from './env.js';
 import {cv} from './ground.js';
 import {AT,sheet,EXTRA,drawFacade,table,dress,Rails,railTex} from './facades.js';
-import {trim,KIND,makeTrim} from './trim.js';
+import {trim,KIND,makeTrim,trimLayer} from './trim.js';
 import {grandFloors,isGrand,BAY} from './square.js';
 // ---- facade atlas. Each tile is one window bay x one floor. Two canvases: colour (alpha = takes stone tint) and relief/glass.
 const N=256;
@@ -110,12 +110,15 @@ export function facadeMaterial(q){
         float low=exp(-max(wp.y*0.+fu.y,0.)*.95);if(B.x<6.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.62,.32)*low*uNight*.42;}`)};
   return m}
 export function makeBuildings(scene,q,progress){
-  const mat=facadeMaterial(q),CH=310,ch=new Map(),R=rng(21),col=new T.Color(),rc=new T.Color(),white=new T.Color('#fff'),bc=new T.Color();
+  const mat=facadeMaterial(q),CH=310,col=new T.Color(),rc=new T.Color(),white=new T.Color('#fff'),bc=new T.Color();
   const skip=new Set(['opera','cathedral','mosque','mother','memorial']);
   const bal=['#d8cfc2','#b7c4c2','#c98e74','#e2d9c8','#8fa6a4','#d3b48c','#a7a19c','#c77f6c'];
   for(const b of W.buildings)if(b.sp!=='memorial')W.solid(b);
-  for(const b of W.buildings){
-    if(skip.has(b.sp))continue;
+  const near=[],main=[],rm=new T.MeshStandardMaterial({map:railTex(),alphaTest:.45,vertexColors:true,side:T.DoubleSide,roughness:.8});let tris=0;
+  // raises a list of houses in small steps; `out` gets the meshes
+  function*raise(list,out,layer){const ch=new Map(),R=rng(21);let cnt=0;
+  for(const b of list){
+    if(skip.has(b.sp))continue;if(++cnt%12===0)yield;trimLayer(layer);
     const k=(Math.floor(b.x/CH))+','+Math.floor(b.z/CH);let c=ch.get(k);if(!c)ch.set(k,c=[new Buf,new Buf,new Rails]);const B=c[0],D=c[1];B.tr=D.tr=null;
     const st=b.st,sd=b.seed,wst=b.sp?(st===5?6:st===6?5:st):st===5?6:st===6?5:st===3&&(sd%7||b.h<16)?8:st===0&&sd%5<2?9:st,FL=grandFloors(b),grand=isGrand(b);const pal=PAL[wst>7?wst:st]||PAL[4];col.set(b.sp?({gov:'#e6b48c',gov2:'#e6b48c',museum:'#eedcc4',marriott:'#e2a78a',mfa:'#e6b08c',hayp:'#e3ae8e'}[b.sp]||'#8d8480'):pal[sd%pal.length]).offsetHSL((sd%13-6)*.0015,0,(sd%17-8)*.006);
     const top=b.top,fh=(b.h-(st===5||grand?0:st<2?1:.5))/FL,sh=b.sp==='gov'||b.sp==='gov2'||b.sp==='museum'||b.sp==='marriott'?.95:st<2&&b.fl>2?.55:st===3?.6:st===2?.22:.12,bw=grand?BAY:wst===8?3.8:st===0?3.3:st===3?3:st===2?3.5:3.4;
@@ -150,7 +153,8 @@ export function makeBuildings(scene,q,progress){
       if(b.fl>=4&&b.rings.length===1){const nn=1+sd%4;for(let i=0;i<nn;i++){const w=1+R()*1.6,h=.9+R()*1.7,t=R()*.5,p=r[(R()*r.length)|0],x=lerp(b.x,p[0],t),z=lerp(b.z,p[1],t);bc.set(['#b9b4ae','#8c5d4c','#d7d4ce','#6f7a80'][(R()*4)|0]);const V=(a,c,y)=>[x+a*w,top+y*h,z+c*w];const Q=(A,E,F,G,n)=>{const j=[A,E,F,G].map((q,u)=>B.v(...q,...n,u%3?1:0,u>1?.5:0,6,1,sd,0,bc));B.q(j[0],j[1],j[2],j[3])};
           Q(V(-1,1,0),V(1,1,0),V(1,1,1),V(-1,1,1),[0,0,1]);Q(V(1,-1,0),V(-1,-1,0),V(-1,-1,1),V(1,-1,1),[0,0,-1]);Q(V(1,1,0),V(1,-1,0),V(1,-1,1),V(1,1,1),[1,0,0]);Q(V(-1,-1,0),V(-1,1,0),V(-1,1,1),V(-1,-1,1),[-1,0,0]);Q(V(-1,1,1),V(1,1,1),V(1,-1,1),V(-1,-1,1),[0,1,0])}}}
   }
-  const rm=new T.MeshStandardMaterial({map:railTex(),alphaTest:.45,vertexColors:true,side:T.DoubleSide,roughness:.8});const near=[],main=[];let tris=0;for(const[k,[B,D,E]]of ch){if(E.k){const d=new T.Mesh(E.geo(),rm);d.receiveShadow=true;d.matrixAutoUpdate=false;scene.add(d);near.push(d);tris+=E.i.length/3}const m=new T.Mesh(B.geo(),mat);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);main.push(m);tris+=B.i.length/3;if(D.k){const d=new T.Mesh(D.geo(),mat);d.castShadow=d.receiveShadow=true;d.matrixAutoUpdate=false;scene.add(d);near.push(d);tris+=D.i.length/3}}
-  const tm=makeTrim(scene,q.lite);return{mat,tris,trim:tm,update(c,R,RB=1e9){tm.update(c);for(const d of main){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<RB+s.radius}for(const d of near){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<R+s.radius}}}}
-// soft ring of anonymous city beyond the mapped area
-export function makeOuterCity(scene){const r=rng(5),n=2600,g=new T.BoxGeometry(1,1,1);g.translate(0,.5,0);const m=new T.InstancedMesh(g,new T.MeshStandardMaterial({roughness:1}),n),M=new T.Matrix4(),Q=new T.Quaternion(),up=new T.Vector3(0,1,0),c=new T.Color();let i=0;while(i<n){const x=lerp(W.x0-900,W.x1+900,r()),z=lerp(W.z0-900,W.z1+900,r());if(x>W.x0-6&&x<W.x1+6&&z>W.z0-6&&z<W.z1+6)continue;Q.setFromAxisAngle(up,r()*3);const h=r()<.2?18+r()*26:5+r()*9;const y=terrain(x,z);M.compose(new T.Vector3(x,y-20,z),Q,new T.Vector3(12+r()*22,h+20,9+r()*9));m.setMatrixAt(i,M);m.setColorAt(i,c.set(PAL[1][r()*8|0]).multiplyScalar(.85));i++}m.frustumCulled=false;scene.add(m)}
+  trimLayer(null);yield;
+  const put=(m,l,sh)=>{m.receiveShadow=true;m.castShadow=sh;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);l.push(m);out.push(m)};
+  for(const[k,c]of ch){const[B,D,E]=c;if(E.k){put(new T.Mesh(E.geo(),rm),near,false);tris+=E.i.length/3}const m=new T.Mesh(B.geo(),mat);put(m,main,true);tris+=B.i.length/3;yield;if(D.k){put(new T.Mesh(D.geo(),mat),near,true);tris+=D.i.length/3;yield}ch.set(k,null)}}
+  for(const _ of raise(W.buildings,[],null));
+  const tm=makeTrim(scene,q.lite);return{mat,get tris(){return tris},main,near,trim:tm,raise,drop(out){for(const m of out){scene.remove(m);m.geometry.dispose();for(const l of[main,near]){const n=l.indexOf(m);if(n>=0)l.splice(n,1)}}},update(c,R,RB=1e9){tm.update(c);for(const d of main){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<RB+s.radius}for(const d of near){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<R+s.radius}}}}
