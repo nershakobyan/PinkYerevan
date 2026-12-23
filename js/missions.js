@@ -10,8 +10,8 @@ import {districtJobs} from './districts.js';
 import {workJobs} from './workjobs.js';
 import * as CG from './cargo.js';
 import {tr,street} from './lang.js';
-export const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
-export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{},plates:[],best:{},home:-1};const KEY='pink-stone-yerevan-1';
+export const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}};export const dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
+export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{},plates:[],best:{},home:-1,chap:0};const KEY='pink-stone-yerevan-1';
 let frozen=false; // set once another save is on disk and the page is about to reload
 export const persist=()=>{if(frozen)return;save.money=Math.round(S.money);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 // the online copy of a save. Businesses are not in it, they live in the shared world
@@ -25,8 +25,8 @@ export const go=(p,r=8,c='#e8475d',o={})=>{J.goal=p?{x:p.x,z:p.z,r,c,...o}:null;
 export function retour(){const g=J.goal||map.way;map.route=!g||g.nogps?null:route(S.player.x,S.player.z,g.x,g.z,!S.car)}
 export function setWay(x,z){if(J.goal)return false;map.way=map.way&&Math.hypot(map.way.x-x,map.way.z-z)<70?null:{x,z};retour();return true}
 export const at=stop=>{const g=J.goal;return g&&dist(g)<g.r&&(!stop||!S.car||Math.abs(S.car.spd)<4)};
-const script=(t,x,z,yaw,o)=>{const c=newCar(t,x,z,yaw,{ai:'script',keep:true,locked:true,...o});S.cars.push(c);return c},free=c=>{if(!c)return;c.keep=c.locked=false;c.blip=0;if(c!==S.car)c.ai='free'};
-const clearSpot=(x,z,r)=>S.cars=S.cars.filter(c=>c===S.car||Math.hypot(c.x-x,c.z-z)>r);
+export const script=(t,x,z,yaw,o)=>{const c=newCar(t,x,z,yaw,{ai:'script',keep:true,locked:true,...o});S.cars.push(c);return c};export const free=c=>{if(!c)return;c.keep=c.locked=false;c.blip=0;if(c!==S.car)c.ai='free'};
+export const clearSpot=(x,z,r)=>S.cars=S.cars.filter(c=>c===S.car||Math.hypot(c.x-x,c.z-z)>r);
 // a street race: checkpoints, rivals [car, colour, boost], their speed, what the host says when you win
 const race=(pts,riv,v,won)=>({
   start(j){j.cp=pts.map(p=>onRoad(...p,2));j.i=0;j.cd=3.4;j.pp=0;j.full=[];const s=S.car;let a=s;for(const p of j.cp){j.full.push(...route(a.x,a.z,p.x,p.z,true));a=p}

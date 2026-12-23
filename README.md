@@ -22,9 +22,15 @@ Then open http://localhost:8000. It needs an internet connection for three.js an
 2. Paste `database.rules.json` into the database's Rules tab and publish.
 3. Copy the project's web config into `js/online.js`. It must include `databaseURL`.
 
-Shared: businesses, guards, damage, players near you, hits, number plates (one owner each, free again after 90 days without playing). Each player keeps their own money, jobs, traffic and police.
+Shared: businesses, guards, damage, players near you, hits, number plates (one owner each, free again after 90 days without playing), races and best times (`js/races.js`), the plate market and its mail (`js/market.js`), and homes that friends can visit (`js/home.js`). Each player keeps their own money, jobs, traffic and police.
 Progress is saved under `save/{player}`, readable only by that player. Signing in with Google opens it on any device.
 Money is counted in the player's browser, so the rules cannot stop someone from editing their own money.
+
+After `database.rules.json` changes, paste it into the Rules tab again and publish. Until then the parts that need the new rules stay switched off for players.
+
+## Story
+
+`js/story.js` holds the first steps, `js/chapters.js` the five chapters. A chapter is a list of stages; a failed chapter starts again from the stage the player reached. It opens after three finished jobs.
 
 ## Updating
 

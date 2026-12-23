@@ -11,7 +11,7 @@ import {fx} from './audio.js';
 export const HIRE=700,MAXMEN=30,FOLLOW=4;const hit={},P=()=>S.player,D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const placed=()=>BZ.mine().reduce((a,q)=>a+BZ.get(q).g,0),free=()=>save.men-placed();
 const alive=f=>S.peds.filter(q=>q.team&&!(q.down>0)&&(!f||f(q)));
-function man(team,x,z,o={}){const crew=o.crew??0,c=team==='me'?BZ.MINE:BZ.CREWS[crew].c,big=Math.random()<.35,q=person({female:false,team,keep:true,shirt:c,coat:c,pants:'#1b1d22',opt:(Math.random()<.5?O.jacket:0)|(Math.random()<.5?O.beard:0)|(Math.random()<.3?O.cap:0)|(Math.random()<.3?O.glasses:0),held:big?O.smg:O.pistol,big,hp:team==='me'?130:100,x,z,post:[x,z],yaw:Math.random()*6,...o});q.y=terrain(x,z);S.peds.push(q);return q}
+export function man(team,x,z,o={}){const crew=o.crew??0,c=team==='me'?BZ.MINE:BZ.CREWS[crew].c,big=Math.random()<.35,q=person({female:false,team,keep:true,shirt:c,coat:c,pants:'#1b1d22',opt:(Math.random()<.5?O.jacket:0)|(Math.random()<.5?O.beard:0)|(Math.random()<.3?O.cap:0)|(Math.random()<.3?O.glasses:0),held:big?O.smg:O.pistol,big,hp:team==='me'?130:100,x,z,post:[x,z],yaw:Math.random()*6,...o});q.y=terrain(x,z);S.peds.push(q);return q}
 // one brain for everyone who fights: find a target, keep a distance, shoot, go back to the post
 export function fighter(q,dt){const p=P();q.rec=Math.max(0,(q.rec||0)-dt*7);q.stun=Math.max(0,(q.stun||0)-dt);
   if(q.hide)return;q.lt=(q.lt??Math.random()*.4)-dt;if(q.lt<0){q.lt=.45;let b=null,bd=48;const hot=q.team==='me'?alive(o=>o.team==='foe'&&o.angry):q.angry?alive(o=>o.team==='me'):[];for(const o of hot){const d=D2(o,q);if(d<bd&&!o.hide){bd=d;b=o}}if(q.team==='foe'&&q.angry&&S.hp>0&&!(p.down>0)){const d=D2(p,q);if(d<bd+8&&d<60){bd=d;b=p}}q.tg=b;q.see=!!b&&blocked(q.x,q.z,b.x,b.z,q.y+1.4)>=1}
@@ -32,7 +32,7 @@ function post(q){const g=BZ.get(q);if(!g.g||g.hp<=0||g.o<0)return;const D=BZ.doo
 export function provoke(q){for(const o of S.peds)if(o.team==='foe'&&!o.net&&(!q||o.biz===q.id)&&D2(o,P())<90)o.angry=true}
 export const clear=q=>{const D=BZ.door(q);return!alive(o=>o.team==='foe'&&!o.net&&Math.hypot(o.x-D.x,o.z-D.z)<45).length};
 S.fighter=fighter;
-export function fallen(q,byMe){if(q.team==='me'){save.men=Math.max(0,save.men-1);if(q.biz!=null){const b=BZ.all.get(q.biz),g=BZ.get(b);if(g.o===0)BZ.set(b,{g:Math.max(0,g.g-1)})}toast('One of your men is down',`${save.men} left in your crew`)}else{if(q.biz!=null){const b=BZ.all.get(q.biz),g=BZ.get(b);if(g.o>0)BZ.set(b,{g:Math.max(0,g.g-1)})}if(byMe)pay(60+Math.round(Math.random()*90),'Dropped cash')}persist()}
+export function fallen(q,byMe){if(q.ally)return;if(q.team==='me'){save.men=Math.max(0,save.men-1);if(q.biz!=null){const b=BZ.all.get(q.biz),g=BZ.get(b);if(g.o===0)BZ.set(b,{g:Math.max(0,g.g-1)})}toast('One of your men is down',`${save.men} left in your crew`)}else{if(q.biz!=null){const b=BZ.all.get(q.biz),g=BZ.get(b);if(g.o>0)BZ.set(b,{g:Math.max(0,g.g-1)})}if(byMe)pay(60+Math.round(Math.random()*90),'Dropped cash')}persist()}
 // ---- buying and taking over
 const late=(r,n)=>r&&r.catch&&r.catch(()=>{S.money+=n;persist();fx.fail();toast('Somebody was faster','You got your money back',4)});
 export function buy(q){if(S.money<q.price)return toast('Not enough money','Jobs pay. Check your phone.');S.money-=q.price;late(BZ.set(q,{o:0,l:1,g:0,hp:1,t:0}),q.price);fx.win();banner('It is yours',`${q.name}. ${BZ.am(BZ.rate(q))} a minute.`,true)}

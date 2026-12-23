@@ -351,6 +351,103 @@ Sleep until morning|Քնել մինչև առավոտ|Спать до утра
 Good morning|Բարի լույս|Доброе утро
 You slept well and feel strong again|Լավ քնեցիր ու նորից ուժեղ ես|Ты хорошо поспал и снова полон сил
 Drive out: {0}|Դուրս գալ մեքենայով՝ {0}|Выехать: {0}
+Rafo|Ռաֆո|Рафо
+Zara|Զառա|Зара
+Hamo|Համո|Амо
+Maro|Մարո|Маро
+The Landlord|Տանտերը|Хозяин
+Story|Պատմություն|История
+Chapter {0} of {1}: {2}|Գլուխ {0} / {1}՝ {2}|Глава {0} из {1}: {2}
+Do {0} more jobs first|Նախ արա ևս {0} գործ|Сначала сделай ещё {0} работы
+The story is told. The city is yours.|Պատմությունն ավարտված է։ Քաղաքը քոնն է։|История рассказана. Город твой.
+You drive well, {n}. Now I have something serious. Look for the gold light on your map.|Լավ ես վարում, {n}։ Հիմա լուրջ գործ ունեմ։ Քարտեզին փնտրիր ոսկե լույսը։|Хорошо водишь, {n}. Теперь есть кое-что серьёзное. Ищи золотой свет на карте.
+{n}, there is more to our story. I put a gold light on your map.|{n}, մեր պատմությունը շարունակություն ունի։ Քարտեզիդ ոսկե լույս եմ դրել։|{n}, у нашей истории есть продолжение. Я поставил золотой свет на карту.
+Copper wire|Պղնձե լար|Медная проволока
+{n}, sit down. No, stay in the car. Somebody buys every street in this city, one door at a time. The Copper Crew carries his money. Follow their van and do not let them see you.|{n}, նստիր։ Չէ, մնա մեքենայում։ Մեկը դուռ առ դուռ գնում է քաղաքի բոլոր փողոցները։ Նրա փողը Պղնձե խումբն է տանում։ Հետևիր նրանց ֆուրգոնին, բայց չտեսնեն քեզ։|{n}, садись. Нет, оставайся в машине. Кто-то скупает все улицы города, дверь за дверью. Его деньги возит Медная бригада. Езжай за их фургоном, и чтобы тебя не заметили.
+They noticed the bump. The money is gone.|Հարվածը զգացին։ Փողը գնաց։|Они заметили удар. Деньги уехали.
+Follow the copper van|Հետևիր պղնձագույն ֆուրգոնին|Следуй за медным фургоном
+Too close! They will see you.|Շատ մոտ ես։ Կտեսնեն։|Слишком близко! Тебя заметят.
+You are losing it|Կորցնում ես|Ты его теряешь
+Stay behind it. {0} m|Մնա հետևից։ {0} մ|Держись позади. {0} м
+They saw you in the mirror.|Հայելու մեջ տեսան քեզ։|Тебя увидели в зеркало.
+You lost the van.|Ֆուրգոնը կորցրիր։|Ты потерял фургон.
+That is the yard. The account book is inside. Take it, and leave quickly.|Սա է բակը։ Հաշվեմատյանը ներսում է։ Վերցրու ու արագ հեռացիր։|Это тот двор. Книга счетов внутри. Возьми и быстро уезжай.
+Take the account book|Վերցրու հաշվեմատյանը|Забери книгу счетов
+They are waiting. Bring your men and enough bullets.|Սպասում են։ Տղաներիդ բեր ու բավարար փամփուշտ։|Там ждут. Бери своих людей и побольше патронов.
+Still standing: {0} of {1}|Դեռ ոտքի են՝ {0} / {1}|Ещё на ногах: {0} из {1}
+You ran from the fight.|Դու փախար կռվից։|Ты сбежал с боя.
+Who let this one in? Boys, show the guest where the door is.|Սրան ո՞վ ներս թողեց։ Տղե՛րք, հյուրին դուռը ցույց տվեք։|Кто его впустил? Парни, покажите гостю, где дверь.
+I have the book. There is one name on every page. The Landlord.|Մատյանն ինձ մոտ է։ Ամեն էջում նույն անունն է՝ Տանտերը։|Книга у меня. На каждой странице одно имя. Хозяин.
+Come home. Now. And bring nobody with you.|Արի տուն։ Հիմա։ Ու հետդ մարդ չբերես։|Езжай домой. Сейчас. И никого не приводи.
+Bring the book to Aram|Մատյանը տար Արամին|Отвези книгу Араму
+Somebody paid them to find you|Մեկը վճարել է, որ քեզ գտնեն|Кто-то заплатил, чтобы тебя нашли
+He is waiting at home|Նա սպասում է տանը|Он ждёт дома
+Rafo carries the money, the Landlord counts it. Four crews, one pocket. {n}... there is a street in this book. It is yours. The one you grew up on.|Ռաֆոն փողը տանում է, Տանտերը՝ հաշվում։ Չորս խումբ, մեկ գրպան։ {n}... այս մատյանում մի փողոց կա։ Քոնն է։ Այն, որտեղ մեծացել ես։|Рафо возит деньги, Хозяин их считает. Четыре бригады, один карман. {n}... в этой книге есть улица. Твоя. Та, где ты вырос.
+The night shift|Գիշերային հերթափոխ|Ночная смена
+Zara runs the Night Shift. She drives better than she lies. She will talk to you, but only if you can stay behind her until the end. Everybody tries. Nobody arrives.|Գիշերային հերթափոխի գլուխը Զառան է։ Ավելի լավ է վարում, քան ստում։ Կխոսի հետդ, եթե մինչև վերջ չկորցնես իրեն։ Բոլորը փորձում են։ Ոչ ոք չի հասնում։|Ночной сменой руководит Зара. Водит она лучше, чем врёт. Поговорит с тобой, только если удержишься за ней до конца. Пробуют все. Не доезжает никто.
+You are the one with one bag? Try to keep my lights in sight.|Մի պայուսակով եկածը դո՞ւ ես։ Փորձիր լույսերս չկորցնել։|Это ты приехал с одной сумкой? Попробуй не потерять мои огни.
+Stay with Zara|Հետ մի մնա Զառայից|Не отставай от Зары
+She is getting away!|Նա հեռանո՛ւմ է։|Она уходит!
+Her lights are gone.|Նրա լույսերն այլևս չեն երևում։|Её огни пропали.
+Company! Do not stop now, it was getting nice.|Հյուրեր ունենք։ Հիմա չկանգնես, նոր էր լավանում։|У нас гости! Не останавливайся, только стало весело.
+You arrived. Good. The patrol works for me until six, so relax. The Landlord wants the whole hill by winter. And somebody told him the day your plane lands. Ask your friend who.|Հասար։ Լավ է։ Պարեկը մինչև վեցն ինձ համար է աշխատում, հանգստացիր։ Տանտերն ուզում է մինչև ձմեռ ամբողջ բլուրը։ Ու մեկը նրան ասել է քո ժամանման օրը։ Ընկերոջդ հարցրու՝ ով։|Доехал. Хорошо. До шести патруль работает на меня, расслабься. Хозяин хочет к зиме весь холм. И кто-то сказал ему, в какой день сядет твой самолёт. Спроси у друга, кто.
+Between hammer and anvil|Մուրճի ու սալի արանքում|Между молотом и наковальней
+{n} jan, Aram did not come for his bread. He always comes for his bread. A boy saw him in a black car with the Anvils, going to Shengavit. Bring him home!|{n} ջան, Արամը հացի չեկավ։ Նա միշտ գալիս է հացի։ Մի տղա տեսել է նրան Սալերի սև մեքենայում, գնում էին Շենգավիթ։ Տուն բեր նրան։|{n} джан, Арам не пришёл за хлебом. Он всегда приходит за хлебом. Мальчик видел его в чёрной машине с Наковальнями, ехали в Шенгавит. Привези его домой!
+Find Aram in Shengavit|Գտիր Արամին Շենգավիթում|Найди Арама в Шенгавите
+The Anvils keep a yard there|Սալերն այնտեղ բակ ունեն|У Наковален там двор
+You came alone for him? He owes money to everybody, brother. Even to me.|Նրա համար մենա՞կ ես եկել։ Նա բոլորին է պարտք, ախպեր։ Նույնիսկ ինձ։|Ты приехал за ним один? Он всем должен, брат. Даже мне.
+Free Aram|Ազատիր Արամին|Освободи Арама
+You came. I did not think... Get the car. They called the others.|Եկար։ Չէի կարծում... Մեքենան բեր։ Մյուսներին կանչեցին։|Ты приехал. Я не думал... Давай машину. Они вызвали остальных.
+Get Aram|Վերցրու Արամին|Забери Арама
+Stop your car next to him|Մեքենան կանգնեցրու նրա կողքին|Останови машину рядом с ним
+Zara says somebody told him when my plane lands.|Զառան ասում է՝ մեկը նրան ասել է իմ ժամանման օրը։|Зара говорит, кто-то сказал ему, когда сядет мой самолёт.
+Me. It was me. I owed him, {n}. He said he only wants to talk to you.|Ես։ Ես եմ ասել։ Պարտք էի նրան, {n}։ Ասաց՝ միայն ուզում է խոսել հետդ։|Я. Это был я. Я был ему должен, {n}. Он сказал, что хочет только поговорить с тобой.
+Seven years ago he burned your father’s shop for that land. I knew. I was afraid. I am telling you now.|Յոթ տարի առաջ այդ հողի համար նա այրեց հորդ խանութը։ Ես գիտեի։ Վախենում էի։ Հիմա ասում եմ։|Семь лет назад он сжёг лавку твоего отца ради этой земли. Я знал. Я боялся. Говорю тебе сейчас.
+Hold on to something.|Մի բանից ամուր բռնվիր։|Держись за что-нибудь.
+Bring Aram home|Արամին տուն տար|Отвези Арама домой
+Aram is hurt. You had to stop.|Արամը վնասվել է։ Ստիպված կանգնեցիր։|Арам ранен. Пришлось остановиться.
+The car is wrecked.|Մեքենան ջարդված է։|Машина разбита.
+Sit, both of you. Eat. Shouting is for after the soup. {n}, your father knew what Aram did. He forgave him before you even landed in Russia.|Նստեք երկուսդ էլ։ Կերեք։ Գոռալը՝ ապուրից հետո։ {n}, հայրդ գիտեր՝ Արամն ինչ է արել։ Ներել էր նրան, դու դեռ Ռուսաստան չհասած։|Садитесь оба. Ешьте. Кричать будете после супа. {n}, твой отец знал, что сделал Арам. Он простил его ещё до того, как ты долетел до России.
+Do not slow down|Չդանդաղես|Не сбавляй скорость
+I am Maro. The river is mine and I am tired of paying him. I want peace with you. Small problem. My cousin does not. He put something under your car, and it is counting your speed. Drive!|Ես Մարոն եմ։ Գետն իմն է, ու հոգնել եմ նրան վճարելուց։ Ուզում եմ հաշտվել հետդ։ Մի փոքր խնդիր կա՝ զարմիկս չի ուզում։ Մեքենայիդ տակ մի բան է դրել, ու այն հաշվում է արագությունդ։ Քշի՛ր։|Я Маро. Река моя, и мне надоело ему платить. Я хочу с тобой мира. Маленькая проблема: мой двоюродный брат не хочет. Он кое-что положил под твою машину, и оно считает твою скорость. Гони!
+It went off when you opened the door. You ran just in time.|Պայթեց, երբ դուռը բացեցիր։ Հազիվ հասցրիր փախչել։|Рвануло, когда ты открыл дверь. Ты еле успел отбежать.
+Get over 50 km/h|Հավաքիր 50 կմ/ժ-ից ավելի|Разгонись больше 50 км/ч
+Stay over 50 km/h|Մի իջիր 50 կմ/ժ-ից|Держись выше 50 км/ч
+It arms in {0} s|Կմիանա {0} վրկ-ից|Сработает через {0} с
+Faster! It is ticking!|Արա՛գ։ Թխկթխկում է։|Быстрее! Оно тикает!
+Karo can take it off. Light {0} of {1}|Կարոն կարող է հանել։ Լույս {0} / {1}|Каро сможет снять. Точка {0} из {1}
+Too slow. The car jumped higher than you did.|Շատ դանդաղ էիր։ Մեքենան քեզնից բարձր թռավ։|Слишком медленно. Машина подпрыгнула выше тебя.
+I hear you! I hear the ticking too. One more turn, then come to me, and do NOT brake at the door.|Լսում եմ քեզ։ Թխկթխկոցն էլ եմ լսում։ Մի պտույտ էլ, հետո արի ինձ մոտ, ու դռան մոտ ՉԱՐԳԵԼԱԿԵՍ։|Слышу тебя! И тиканье слышу. Ещё один поворот, потом ко мне, и НЕ тормози у ворот.
+My cousin says sorry. He also says he is very proud of the wiring.|Զարմիկս ներողություն է խնդրում։ Ասում է նաև, որ լարերով շատ հպարտ է։|Брат просит прощения. Ещё он говорит, что очень гордится проводкой.
+Karo threw it in the river. Dead fish, live driver. I accept. So Copper is broken, Zara is bored, Hamo is ashamed and I am angry. {n}, now the four of us work for you. One night. One door.|Կարոն գետը նետեց։ Ձուկը մեռավ, վարորդը ողջ է։ Ընդունում եմ։ Ուրեմն՝ Պղինձը ջարդված է, Զառան ձանձրանում է, Համոն ամաչում է, ես էլ բարկացած եմ։ {n}, հիմա չորսս էլ քեզ համար ենք աշխատում։ Մի գիշեր։ Մի դուռ։|Каро бросил её в реку. Рыба мертва, водитель жив. Меня устраивает. Итак: Медные разбиты, Заре скучно, Амо стыдно, а я зла. {n}, теперь мы вчетвером работаем на тебя. Одна ночь. Одна дверь.
+All four crews, on one square, and nobody is shooting. My grandmother would call it a miracle. He is in his house above Kanaker. You lead, {n}. This time I am coming with you.|Չորս խումբն էլ մի հրապարակում են, ու ոչ ոք չի կրակում։ Տատս հրաշք կասեր։ Նա Քանաքեռի վերևի իր տանն է։ Դու առաջնորդիր, {n}։ Այս անգամ ես էլ եմ գալիս։|Все четыре бригады на одной площади, и никто не стреляет. Бабушка назвала бы это чудом. Он в своём доме над Канакером. Веди, {n}. В этот раз я еду с тобой.
+Finally a night with traffic.|Վերջապես երթևեկությամբ գիշեր։|Наконец-то ночь с движением.
+I am sorry about your friend. I will hit somebody for it.|Ցավում եմ ընկերոջդ համար։ Մեկին կխփեմ դրա համար։|Мне жаль, что так вышло с твоим другом. Я за это кого-нибудь ударю.
+Nobody touches my river again. Go.|Այլևս ոչ ոք ձեռք չի տա գետիս։ Գնացինք։|Больше никто не тронет мою реку. Поехали.
+For my father’s street.|Հորս փողոցի համար։|За улицу моего отца.
+Lead the crews to Kanaker|Խմբերին տար Քանաքեռ|Веди бригады в Канакер
+They follow your car|Նրանք գալիս են մեքենայիդ հետևից|Они едут за твоей машиной
+Break into the house|Ներխուժիր տուն|Ворвись в дом
+So the baker’s child came back. I offered your father a fair price. He offered me bread.|Ուրեմն հացթուխի զավակը վերադարձավ։ Ես հորդ արդար գին առաջարկեցի։ Նա ինձ հաց առաջարկեց։|Значит, ребёнок пекаря вернулся. Я предложил твоему отцу честную цену. Он предложил мне хлеб.
+Left side! I have the left side! I do not know how to use this!|Ձախը։ Ձախն իմն է։ Չգիտեմ՝ սա ոնց են բանացնում։|Слева! Я держу слева! Я не знаю, как этим пользоваться!
+Keep the house! There are a hundred more. Driver, go!|Տունը պահեք ձեզ։ Հարյուրն էլ կա։ Վարորդ, քշի՛ր։|Забирайте дом! Есть ещё сотня. Водитель, гони!
+He is running. {n}, he is yours.|Փախչում է։ {n}, նա քոնն է։|Он бежит. {n}, он твой.
+Stop the Landlord: {0} of 6|Կանգնեցրու Տանտիրոջը՝ {0} / 6|Останови Хозяина: {0} из 6
+Get in a car!|Մեքենա՛ նստիր։|Садись в машину!
+Ram his car|Խփիր նրա մեքենային|Тарань его машину
+Hit {0} of 6|Հարված {0} / 6|Удар {0} из 6
+The Landlord left the city. He will be back.|Տանտերը լքեց քաղաքը։ Նա կվերադառնա։|Хозяин уехал из города. Он вернётся.
+What do you want? A street? Take the street! Take two!|Ի՞նչ ես ուզում։ Փողո՞ց։ Վերցրու փողոցը։ Երկուսը վերցրու։|Чего ты хочешь? Улицу? Бери улицу! Бери две!
+Enough... enough. The papers are in the car. Every door I bought. Take them.|Հերիք է... հերիք։ Թղթերը մեքենայում են։ Իմ գնած բոլոր դռները։ Վերցրու։|Хватит... хватит. Бумаги в машине. Все двери, что я купил. Забирай.
+I do not want your doors. Give them back to the people who live behind them.|Քո դռները պետք չեն ինձ։ Հետ տուր այն մարդկանց, ովքեր դրանց հետևում են ապրում։|Мне не нужны твои двери. Верни их людям, которые за ними живут.
+All of them? They will not even know who to thank.|Բոլո՞րը։ Չեն էլ իմանա՝ ում շնորհակալություն հայտնեն։|Все? Они даже не узнают, кого благодарить.
+They will know. This city talks.|Կիմանան։ Այս քաղաքը խոսում է։|Узнают. Этот город разговорчивый.
+It is over|Վերջ|Всё кончено
+Listen|Լսիր|Слушай
+Tomorrow a hundred families will find a key under the door. And you, {n}, you came with one bag. Come, my mother cooked. She says bring everybody. Yes, the crews too.|Վաղը հարյուր ընտանիք դռան տակ բանալի կգտնի։ Իսկ դու, {n}, մի պայուսակով էիր եկել։ Գնացինք, մայրս ճաշ է եփել։ Ասում է՝ բոլորին բեր։ Հա, խմբերին էլ։|Завтра сто семей найдут под дверью ключ. А ты, {n}, приехал с одной сумкой. Идём, мама приготовила. Говорит, веди всех. Да, и бригады тоже.
+Your father used to say: a street is not stone, it is who greets you on it. Listen how they greet you now.|Հայրդ ասում էր՝ փողոցը քարը չէ, փողոցը նա է, ով քեզ բարևում է։ Լսիր, թե հիմա ինչպես են քեզ բարևում։|Твой отец говорил: улица это не камни, а те, кто на ней здоровается. Слышишь, как с тобой теперь здороваются?
+Race me tomorrow. No talking this time.|Վաղը մրցիր ինձ հետ։ Այս անգամ՝ առանց խոսելու։|Завтра гонка со мной. На этот раз без разговоров.
+Thank you for coming back. Both times.|Շնորհակալ եմ, որ վերադարձար։ Երկու անգամն էլ։|Спасибо, что вернулся. Оба раза.
 Camera: driver|Տեսախցիկ՝ ղեկից|Камера: из салона
 Camera: film|Տեսախցիկ՝ կինո|Камера: кино
 Let go and the car drives itself|Բաց թող ղեկը, մեքենան ինքը կվարի|Отпусти руль, машина поедет сама
