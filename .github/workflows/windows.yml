@@ -1,0 +1,58 @@
+# Builds the Windows installer and tries it on a real Windows machine. The result is under Artifacts of the finished run.
+name: Windows program
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: sudo apt-get update && sudo apt-get install -y nsis python3-pil unzip
+      - run: desktop/build.sh "$RUNNER_TEMP/exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yerevan-The-Return-Setup
+          path: ${{ runner.temp }}/exe/Yerevan-The-Return-Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+  try:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: Yerevan-The-Return-Setup}
+      - name: Install, start, look, remove
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir="$env:LOCALAPPDATA\Programs\Yerevan The Return"; $exe="$dir\Yerevan The Return.exe"
+          Start-Process .\Yerevan-The-Return-Setup.exe -ArgumentList '/S' -Wait
+          if(!(Test-Path $exe)){throw 'not installed'}
+          if(!(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Yerevan The Return.lnk")){throw 'no desktop icon'}
+          'Graphics choice: ' + (Get-ItemProperty 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences').$exe
+          Start-Process $exe -ArgumentList '--enable-logging=file',"--log-file=$pwd\log.txt"
+          Start-Sleep 60
+          $p=@(Get-Process 'Yerevan The Return' -ErrorAction SilentlyContinue)
+          "Running processes: $($p.Count)"; "Window: $(($p | Where-Object MainWindowTitle).MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$pwd\screen.png")
+          if(Test-Path log.txt){Get-Content log.txt -Tail 40}
+          if(!($p | Where-Object MainWindowTitle)){throw 'the program has no window'}
+          $p | Stop-Process -Force; Start-Sleep 3
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait; Start-Sleep 10
+          if(Test-Path $exe){throw 'not removed'}
+          'Installed, started and removed.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: windows-test-picture, path: screen.png}
