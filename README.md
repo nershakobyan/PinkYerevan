@@ -1,4 +1,4 @@
-# Pink Stone Yerevan
+# Yerevan: The Return
 
 An original open-world driving game set in the real centre of Yerevan, built with three.js. No build step. In Armenian, Russian and English.
 

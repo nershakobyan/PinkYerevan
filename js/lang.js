@@ -292,6 +292,7 @@ The last encore|Վերջին բիսը|Последний бис
 I play the square in three minutes, and my duduk is older than both of us. Gently on the corners, please.|Երեք րոպեից հրապարակում եմ նվագում, իսկ դուդուկս երկուսիցս էլ մեծ է։ Շրջադարձերին՝ մեղմ, խնդրում եմ։|Через три минуты я играю на площади, а мой дудук старше нас обоих. На поворотах помягче, пожалуйста.
 Take Lilit to Republic Square|Լիլիթին տար Հանրապետության հրապարակ|Отвези Лилит на площадь Республики
 Keep her calm: brake early, no drifting|Մի անհանգստացրու նրան. շուտ արգելակիր, առանց դրիֆտի|Не пугай её: тормози заранее, без дрифта
+Yerevan: The Return|Երևան. Վերադարձ|Ереван. Возвращение
 Lilit got out and hailed a minibus.|Լիլիթն իջավ ու երթուղային կանգնեցրեց։|Лилит вышла и поймала маршрутку.
 The concert started without her.|Համերգն առանց նրա սկսվեց։|Концерт начался без неё.
 You hear that? The fountains are already in tune.|Լսո՞ւմ ես։ Շատրվաններն արդեն լարված են։|Слышишь? Фонтаны уже настроены.
