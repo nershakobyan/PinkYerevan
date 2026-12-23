@@ -38,6 +38,7 @@ export async function load(progress){
   W.nodes.forEach((n,i)=>n.main=seen.get(i)===bi);
   W.nodes.forEach(n=>n.tk=tileKey(n.x,n.z));W.edges.forEach(e=>{e.main=W.nodes[e.a].main;const m=edgeAt(e,e.len/2);e.tk=tileKey(m.x,m.z);hashLine(eGrid,40,e,e.p)});
   for(const e of W.edges)if(e.f&1)addBridge(e);
+  for(const e of W.edges)if(e.f&1)addRails(e);
   W.trees=W.trees.filter(([x,z])=>!onRoad(x/10,z/10,.4));
   // buildings
   const look=applyLooks(out.looks);W.buildings=out.buildings.map((r,id)=>makeB(r,id,look)).filter(b=>b.st>=0&&(b.sp||Math.hypot(b.x+4,b.z-6)>30)); // the middle of Republic Square is open
@@ -73,8 +74,10 @@ export function terrain(x,z){const C=W.C;return C&&x>=C.x0&&x<=C.x1&&z>=C.z0&&z<
 export function addDeck(ax,az,ay,bx,bz,by,hw){const L=Math.hypot(bx-ax,bz-az),d={ax,az,ay,by,hw,L,dx:(bx-ax)/L,dz:(bz-az)/L};W.decks.push(d);
   const n=Math.ceil(L/12),m=Math.ceil(hw/12);for(let i=0;i<=n;i++)for(let k=-m;k<=m;k++){const t=i/n*L,o=k/m*hw;push(dGrid,Math.floor((ax+d.dx*t-d.dz*o)/24),Math.floor((az+d.dz*t+d.dx*o)/24),d)}return d}
 function addBridge(e){const A=W.nodes[e.a],B=W.nodes[e.b],hw=e.w/2+1.7;e.y=s=>lerp(A.h,B.h,s/e.len);
-  for(let i=1;i<e.p.length;i++){const p=e.p[i-1],q=e.p[i],a=e.y(e.cum[i-1]),b=e.y(e.cum[i]);addDeck(p[0],p[1],a,q[0],q[1],b,hw);
-    const L=e.cum[i]-e.cum[i-1]||1,nx=-(q[1]-p[1])/L*hw,nz=(q[0]-p[0])/L*hw;for(const s of[1,-1])addWall(p[0]+nx*s,p[1]+nz*s,q[0]+nx*s,q[1]+nz*s,Math.min(a,b)-1.2,Math.max(a,b)+1.1)}}
+  for(let i=1;i<e.p.length;i++){const p=e.p[i-1],q=e.p[i],a=e.y(e.cum[i-1]),b=e.y(e.cum[i]);addDeck(p[0],p[1],a,q[0],q[1],b,hw);}}
+// railings in short pieces; none where another street at the same height joins or crosses
+function addRails(e){const hw=e.w/2+1.7,N=Math.ceil(e.len/6),o={},t={};e.rail=[];const open=(x,z,y)=>{for(const f of edgesNear(x,z,30)){if(f===e||f.c>4||f.f&2)continue;for(let i=1;i<f.p.length;i++){const a=f.p[i-1],b=f.p[i],dx=b[0]-a[0],dz=b[1]-a[1],k=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*k-x,a[1]+dz*k-z)<f.w/2+.7&&Math.abs((f.f&1?f.y(f.cum[i-1]+k*(f.cum[i]-f.cum[i-1])):terrain(x,z))-y)<2.4)return true}}return false};
+  for(let i=0;i<N;i++){edgeAt(e,i/N*e.len,o);edgeAt(e,(i+1)/N*e.len,t);const a=e.y(i/N*e.len),b=e.y((i+1)/N*e.len);for(const s of[-1,1]){const x=o.x-o.dz*hw*s,z=o.z+o.dx*hw*s,u=t.x-t.dz*hw*s,v=t.z+t.dx*hw*s;if([0,.5,1].some(k=>open(lerp(x,u,k),lerp(z,v,k),lerp(a,b,k))))continue;e.rail[i*2+(s>0?1:0)]=1;addWall(x,z,u,v,Math.min(a,b)-1.2,Math.max(a,b)+1.1)}}}
 const inPoly=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 export function buildingAt(x,z){const l=bGrid.get(key(Math.floor(x/40),Math.floor(z/40)));if(l)for(const b of l)if(inPoly(x,z,b.rings[0])){let h=false;for(let i=1;i<b.rings.length;i++)if(inPoly(x,z,b.rings[i]))h=true;if(!h)return b}return null}
 // traffic lights: 0 go, 1 wait, 2 stop. The clock is shared, so all players see the same lights
@@ -103,11 +106,13 @@ export function nearestRoad(x,z,maxC=4,rad=90,main=true){let best=null,bd=1e9;fo
 // is this spot on asphalt? g = extra room, skip = kinds of road that do not count (1 bridge, 2 tunnel)
 export function onRoad(x,z,g=.3,skip=2){for(const e of edgesNear(x,z,26))if(!(e.f&skip))for(let i=1;i<e.p.length;i++){const a=e.p[i-1],b=e.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<e.w/2+(e.c===5?Math.min(g,.3):g))return true}return false}
 export function edgesNear(x,z,r){const s=new Set();near(eGrid,40,x,z,r,e=>s.add(e));return[...s]}
-const cost=e=>e.len*[.7,.75,.85,1,1.25,2.4][e.c];
+const cost=e=>e.len*[.7,.75,.85,1,1.25,2.4][e.c]+(e.f&2&&e.c>2?900:0);
+// the bends of a street between two places on it, in driving order
+const part=(e,s,t)=>{const l=[];for(let i=0;i<e.p.length;i++)if(e.cum[i]>Math.min(s,t)+.5&&e.cum[i]<Math.max(s,t)-.5)l.push(e.p[i]);return s<=t?l:l.reverse()};
 // A* over the street graph -> list of [x,z]; anyDir lets pursuers ignore one-ways
 export function route(ax,az,bx,bz,anyDir=false){
   const A=nearestRoad(ax,az,5),B=nearestRoad(bx,bz,5);if(!A||!B)return[[ax,az],[bx,bz]];
-  if(A.e===B.e)return[[A.x,A.z],[B.x,B.z]];
+  if(A.e===B.e)return[[A.x,A.z],...part(A.e,A.s,B.s),[B.x,B.z]];
   const N=W.nodes,g=new Map(),from=new Map(),heap=[],done=new Set(),h=i=>Math.hypot(N[i].x-B.x,N[i].z-B.z)*.68;
   const add=(i,c,f)=>{if(c<(g.get(i)??1e9)){g.set(i,c);from.set(i,f);heap.push([c+h(i),i]);let k=heap.length-1;while(k){const p=k-1>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}}};
   const pop=()=>{const r=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let k=0;for(;;){let c=2*k+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[k][0]<=heap[c][0])break;[heap[c],heap[k]]=[heap[k],heap[c]];k=c}}return r};
@@ -115,7 +120,8 @@ export function route(ax,az,bx,bz,anyDir=false){
   let end=-1;while(heap.length){const i=pop()[1];if(done.has(i))continue;done.add(i);if(i===B.e.a&&(true)||i===B.e.b&&(!B.e.o||anyDir)){end=i;break}
     for(const e of N[i].e){if(e.o&&e.a!==i&&!anyDir)continue;add(e.a===i?e.b:e.a,g.get(i)+cost(e)+3,{e,i})}}
   if(end<0)return anyDir?[[A.x,A.z],[B.x,B.z]]:route(ax,az,bx,bz,true);
-  const legs=[];for(let i=end,f;f=from.get(i);i=f.i)legs.push(f.e.b===i?f.e.p:[...f.e.p].reverse());
+  const legs=[];let st=end;for(let f;f=from.get(st);st=f.i)legs.push(f.e.b===st?f.e.p:[...f.e.p].reverse());
+  legs.push(part(A.e,A.s,st===A.e.b?A.e.len:0));legs.unshift(part(B.e,end===B.e.a?0:B.e.len,B.s));
   const o=[[A.x,A.z]];for(const l of legs.reverse())for(const p of l){const q=o.at(-1);if(Math.hypot(p[0]-q[0],p[1]-q[1])>.5)o.push(p)}
   o.push([B.x,B.z]);return o}
 export const routeLen=r=>{let s=0;for(let i=1;i<r.length;i++)s+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return s};

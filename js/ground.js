@@ -133,7 +133,7 @@ function bridges(scene){const p=[],ix=[],col=new T.MeshStandardMaterial({color:'
   const box=(x,y,z,w,h,d,dx,dz)=>{const c=(a,b,e)=>[x+dx*a*d-dz*b*w,y+e*h,z+dz*a*d+dx*b*w],P=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<4;i++){const s=P[i],t=P[(i+1)%4];q(c(...s,0),c(...t,0),c(...t,1),c(...s,1))}q(c(-1,-1,1),c(1,-1,1),c(1,1,1),c(-1,1,1))};
   for(const e of W.edges)if(e.f&1){const hw=e.w/2+1.7,N=Math.ceil(e.len/6),o={},o2={};for(let i=0;i<N;i++){const s=i/N*e.len,t=(i+1)/N*e.len;edgeAt(e,s,o);edgeAt(e,t,o2);const ya=e.y(s),yb=e.y(t);const L=(k,h,oo,y)=>[oo.x-oo.dz*k,y+h,oo.z+oo.dx*k];
       q(L(-hw,0,o,ya),L(-hw,0,o2,yb),L(hw,0,o2,yb),L(hw,0,o,ya));q(L(-hw,-1.6,o,ya),L(-hw,-1.6,o2,yb),L(hw,-1.6,o2,yb),L(hw,-1.6,o,ya));
-      for(const k of[-hw,hw]){q(L(k,-1.6,o,ya),L(k,-1.6,o2,yb),L(k,.25,o2,yb),L(k,.25,o,ya));q(L(k,.92,o,ya),L(k,.92,o2,yb),L(k,1.08,o2,yb),L(k,1.08,o,ya));box(o.x-o.dz*k,ya+.2,o.z+o.dx*k,.09,.8,.09,o.dx,o.dz)}
+      for(const k of[-hw,hw]){q(L(k,-1.6,o,ya),L(k,-1.6,o2,yb),L(k,.25,o2,yb),L(k,.25,o,ya));if(!e.rail[i*2+(k>0?1:0)])continue;q(L(k,.92,o,ya),L(k,.92,o2,yb),L(k,1.08,o2,yb),L(k,1.08,o,ya));box(o.x-o.dz*k,ya+.2,o.z+o.dx*k,.09,.8,.09,o.dx,o.dz)}
       const mx=(o.x+o2.x)/2,mz=(o.z+o2.z)/2,g=terrain(mx,mz);if(i%4===2&&ya-g>4&&!onRoad(mx,mz,1,3))box(mx,g-2,mz,hw*.72,ya-g+.6,.8,o.dx,o.dz)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,col);m.renderOrder=-10;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
 

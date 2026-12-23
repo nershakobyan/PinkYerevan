@@ -19,8 +19,8 @@ const WET={aragats:.55,syunik:.6,kayts:1.3};
 const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.02];
 export function stepCar(c,i,DT){
   // a rider who hits something hard goes down with the bike for a moment
-  if(c.fell){c.fallT-=DT;if(c.fallT<=0&&Math.abs(c.spd)<3)c.fell=0;i={th:0,br:.55,st:0,hb:0}}
-  const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:Math.abs(c.spd)>.6?Math.max(i.br||0,.75):i.br};const boost=c.boost||1,rg=c.rg,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*(1+.045*(rg?rg.t:0))*(1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  if(c.fell){c.fallT-=DT;if(c.fallT<=0&&Math.abs(c.spd)<3||c.fallT<-3)c.fell=0;i={th:0,br:c.spd>.6?.55:0,st:0,hb:0}}
+  const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:c.spd>.6?Math.max(i.br||0,.75):0};const boost=c.boost||1,rg=c.rg,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*(1+.045*(rg?rg.t:0))*(1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
   // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
   const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
   if(mine){c.thr=i.th>(c.thr||0)?Math.min(i.th,(c.thr||0)+DT*5.5):i.th;if(i.th>0&&i.th!==c.thr)i={...i,th:c.thr}}
@@ -97,6 +97,14 @@ function spawnTraffic(front){const p=S.player,a=Math.random()*TAU,r=front?30+Mat
 // ---- drivers that chase or race with the same physics as the player
 export function drive(c,tx,tz,top,dt){const dx=tx-c.x,dz=tz-c.z,df=wrap(Math.atan2(dx,dz)-c.yaw),sp=c.spd,i={th:0,br:0,st:clamp(df*2.1,-1,1),hb:0};
   if(c.rev>0){c.rev-=dt;i.br=1;i.st=-i.st}else{const want=top*(1-S.slick*.45)*(1-clamp(Math.abs(df)*.95,0,.72));if(sp<want)i.th=1;else if(sp>want+3)i.br=.75;if(Math.abs(df)>1.2&&sp>13)i.hb=1;if(Math.abs(sp)<1.2&&top>3){c.st=(c.st||0)+dt;if(c.st>1.1){c.st=0;const same=Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))<9;c.jam=same?(c.jam||0)+1:1;c.jx=c.x;c.jz=c.z;c.rev=Math.min(2.6,.8+c.jam*.5);if(c.jam>3&&Math.hypot(c.x-S.player.x,c.z-S.player.z)>45){const N=nearestRoad(tx,tz,3,60)&&nearestRoad(c.x+dx*.3,c.z+dz*.3,3,60);if(N&&!S.cars.some(o=>o!==c&&Math.hypot(o.x-N.x,o.z-N.z)<8)){Object.assign(c,{x:N.x,z:N.z,y:ground(N.x,N.z,terrain(N.x,N.z)+1),vx:0,vz:0,w:0,rev:0,jam:0,yaw:Math.atan2(tx-N.x,tz-N.z)})}}}}else c.st=0}stepCar(c,i,dt)}
+// a racing rider: looks ahead along the path and brakes only as late as each bend needs
+export function dash(c,dt,top){const r=c.path;let bd=1e9,b=c.pi;for(let i=Math.max(0,c.pi-1);i<Math.min(r.length-1,c.pi+4);i++){const[ax,az]=r[i],dx=r[i+1][0]-ax,dz=r[i+1][1]-az,t=clamp(((c.x-ax)*dx+(c.z-az)*dz)/(dx*dx+dz*dz||1)),d=Math.hypot(ax+dx*t-c.x,az+dz*t-c.z);if(d<bd-.01){bd=d;b=i+t}}
+  c.pi=Math.max(c.pi,Math.floor(b));const i0=Math.min(Math.floor(b),r.length-1),far=6+Math.abs(c.spd)*.42;let D=0,P=null,tp=top;for(let i=i0;i<r.length-1&&D<110;i++){const a=i===i0?[c.x,c.z]:r[i],e=r[i+1],L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(!P&&D+L>=far){const u=(far-D)/L;P=[a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u]}D+=L;
+    if(i<r.length-2){const n=Math.abs(wrap(Math.atan2(r[i+2][0]-e[0],r[i+2][1]-e[1])-Math.atan2(e[0]-r[i][0],e[1]-r[i][1])));if(n>.13){const v=Math.max(7.5,26*(1-n*.6));tp=Math.min(tp,Math.sqrt(v*v+11*Math.max(0,D-6)))}}}
+  P??=r.at(-1);drive(c,P[0],P[1],tp,dt);
+  // stuck: back on the road
+  c.jam=(c.jam||0)+dt;if(c.jam>3){if(Math.hypot(c.x-(c.jx??1e9),c.z-c.jz)<5){const q=r[c.pi],n=r[Math.min(c.pi+1,r.length-1)];c.x=q[0];c.z=q[1];c.yaw=Math.atan2(n[0]-q[0],n[1]-q[1]);c.vx=c.vz=c.w=0}c.jx=c.x;c.jz=c.z;c.jam=0}
+  return c.pi>=r.length-2&&Math.hypot(r.at(-1)[0]-c.x,r.at(-1)[1]-c.z)<12}
 export function follow(c,dt,top){const r=c.path;if(!r||!r.length)return true;while(c.pi<r.length-1&&Math.hypot(r[c.pi][0]-c.x,r[c.pi][1]-c.z)<7+Math.abs(c.spd)*.32)c.pi++;const q=r[c.pi],d=Math.hypot(q[0]-c.x,q[1]-c.z);let tp=top;const n=r[Math.min(r.length-1,c.pi+1)],m=r[Math.min(r.length-1,c.pi+3)];if(n!==m){const a=Math.abs(wrap(Math.atan2(m[0]-n[0],m[1]-n[1])-Math.atan2(q[0]-c.x,q[1]-c.z)));tp*=1-clamp(a*.55,0,.66)}drive(c,q[0],q[1],tp,dt);return c.pi>=r.length-1&&d<10}
 function patrol(c,dt){const p=S.player,d=Math.hypot(p.x-c.x,p.z-c.z);c.siren=S.heat>0;if(S.heat<=0){c.out=false;c.leave=(c.leave||0)+dt;c.lt=(c.lt||0)-dt;if(c.lt<0){c.lt=99;const a=Math.random()*TAU;c.path=route(c.x,c.z,c.x+Math.cos(a)*600,c.z+Math.sin(a)*600,true);c.pi=0}follow(c,dt,13);return}c.leave=0;c.lt=-1;
   if(c.out){stepCar(c,{th:0,br:1,st:0,hb:1},dt);if(Math.abs(c.spd)<.4)c.vx=c.vz=0;if(d>48){S.peds=S.peds.filter(q=>q.car!==c||q.down>0);c.out=false}return}

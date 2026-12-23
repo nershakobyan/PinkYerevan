@@ -1,12 +1,14 @@
 // Story jobs, endless taxi fares, pomegranate hunt, patrol consequences and the garage.
 import * as T from 'three';
 import {W,clamp,nearestRoad,route,routeLen,terrain,ground,rng,TAU} from './core.js';
-import {S,newCar,follow,drive,addHeat} from './sim.js';
+import {S,newCar,follow,dash,drive,addHeat} from './sim.js';
 import {TYPES} from './cars.js';
 import {person} from './people.js';
 import {map,toast,objective,say,banner,$} from './hud.js';
 import {fx} from './audio.js';
 import {districtJobs} from './districts.js';
+import {workJobs} from './workjobs.js';
+import * as CG from './cargo.js';
 import {tr,street} from './lang.js';
 const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
 export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{}};const KEY='pink-stone-yerevan-1';
@@ -29,7 +31,7 @@ const clearSpot=(x,z,r)=>S.cars=S.cars.filter(c=>c===S.car||Math.hypot(c.x-x,c.z
 const race=(pts,riv,v,won)=>({
   start(j){j.cp=pts.map(p=>onRoad(...p,2));j.i=0;j.cd=3.4;j.pp=0;j.full=[];const s=S.car;let a=s;for(const p of j.cp){j.full.push(...route(a.x,a.z,p.x,p.z,true));a=p}
     const r=j.full,q=r[Math.min(3,r.length-1)];s.yaw=Math.atan2(q[0]-s.x,q[1]-s.z);const sy=Math.sin(s.yaw),cy=Math.cos(s.yaw);clearSpot(s.x,s.z,28);
-    j.riv=riv.map(([t,color,boost],k)=>{const b=k*7+8,o=k%2?1.9:-1.9,c=script(t,s.x-sy*b+cy*o,s.z-cy*b-sy*o,s.yaw,{color,boost,blip:'#f0b429'});c.path=r;c.pi=1;c.update=(c,dt)=>{if(j.cd>0||c.fin)return;const d=c.pi-j.pp;if(follow(c,dt,v*(d>14?.72:d<-14?1.1:.93)))c.fin=true};return c});go(j.cp[0],15,'#f0b429')},
+    j.riv=riv.map(([t,color,boost],k)=>{const b=k*7+8,o=k%2?1.9:-1.9,c=script(t,s.x-sy*b+cy*o,s.z-cy*b-sy*o,s.yaw,{color,boost,blip:'#f0b429'});c.path=r;c.pi=1;c.update=(c,dt)=>{if(j.cd>0||c.fin)return;const d=c.pi-j.pp;let q=d>14?.72:d<-14?1.1:.93,f=follow;if(TYPES[c.type].bike){f=dash;const m=dist(c)*(Math.sign(d)||1);q=m>140?.5:m>60?.66:m>20?.82:m<-60?1.12:.95}if(f(c,dt,v*q*(f===dash?c.boost||1:1)))c.fin=true};return c});go(j.cp[0],15,'#f0b429')},
   tick(j,dt){if(j.cd>0){const o=Math.ceil(j.cd);j.cd-=dt;const n=Math.ceil(j.cd);if(S.car)S.car.vx=S.car.vz=0;if(n!==o){n>0?fx.tick():fx.check();toast(n>0?String(n):'Go!','',.8)}return objective('Get ready','Three rivals, first one home wins')}
     let b=60,k=-1;for(let i=Math.max(0,j.pp-6);i<Math.min(j.full.length,j.pp+60);i++){const d=Math.hypot(j.full[i][0]-S.player.x,j.full[i][1]-S.player.z);if(d<b){b=d;k=i}}if(k>=0)j.pp=k;const rank=1+j.riv.filter(c=>c.fin||c.pi>j.pp+1).length;objective(`Position ${rank} of 4`,`Checkpoint ${j.i+1} of ${j.cp.length}`,j.i/j.cp.length);
     if(at()){fx.check();if(++j.i>=j.cp.length){const w=j.riv.filter(c=>c.fin).length;return w?j.fail(`You finished in place ${w+1}. Only first counts.`):j.win(0,won)}go(j.cp[j.i],15,'#f0b429')}},end(j){j.riv.forEach(free)}});
@@ -55,7 +57,7 @@ export const JOBS=[
     if(!on)return objective('Get back in the Zvart V12','It is marked on your map');objective(S.heat>0?'Lose the patrols':'Bring the Zvart to the garage',S.heat>0?'Courtyards and side streets hide you':'Mind the paint',j.c.hp/100);if(S.heat<=0&&at(true))j.win(j.c.hp*30,'You know what? Keep it. My insurance would cry.')},end(j,won){free(j.c);if(S.car===j.c)j.c.keep=true;if(won&&!save.cars.includes('zvart'))save.cars.push('zvart')}},
  {id:'melons',n:'Melon season',who:'gor',at:[-300,190],pay:2000,foot:true,intro:'Twelve watermelons, one minute, one very steady hand. My uncle grew them. He is not to know.',
   start(j){api.arm();j.n=api.melons(12);j.t=60;j.h=0;go(null);map.route=null},tick(j,dt){j.t-=dt;objective(`Hit the melons: ${j.h} of ${j.n}`,'Aim, then shoot. They are all around you.',j.h/j.n,j.t);if(j.h>=j.n)return j.win(j.t*40,'Every single one! Now quick, before he counts them.');if(j.t<=0)j.fail(`${j.h} of ${j.n} melons. The melons won.`)},target(j){j.h++},end(){S.targets=[]}}];
-JOBS.push(...districtJobs({go,at,onRoad,dist,script,free,clearSpot,race,api:()=>api}));
+{const h={go,at,onRoad,dist,script,free,clearSpot,race,api:()=>api};JOBS.push(...districtJobs(h),...workJobs(h))}
 const dropOff=o=>{const c=S.car,q=person({idle:true,x:c.x+Math.cos(c.yaw)*2.4,z:c.z-Math.sin(c.yaw)*2.4,...o});q.hx=q.x;q.hz=q.z;q.y=terrain(q.x,q.z);S.peds.push(q)};
 // ---- taxi
 const FARE={n:'Taxi shift',tick(j,dt){if(!j.leg){objective('Pick up the passenger',`Fares this shift: ${j.k}`);if(S.car&&at(true)){S.peds=S.peds.filter(q=>q!==j.p);j.p=null;fx.door();const p=far(450,650);go(p,9,'#f0b429');const L=map.route?routeLen(map.route):600,nm=p.N.e.nm>=0?W.names[p.N.e.nm]:null;Object.assign(j,{leg:1,t:20+L/11,fare:Math.round(150+L*.75),tip:1,to:nm?street(nm):'the drop-off'})}}
@@ -76,8 +78,8 @@ export const SHOPS=[['gun','Iron Apricot',[-60,-520]],['gun','Kond Arms',[-760,-
 function showroom(s){const near=dist(s)<150,l=S.cars.filter(c=>c.shop===s);if(!near){if(l.length)S.cars=S.cars.filter(c=>c.shop!==s);return}if(l.length)return;['arpa','nairi','aragats'].forEach((t,i)=>{const N=s.N,o=(i-1)*8+(i?0:0),k=N.e.w/2+1.5,x=s.x+N.dx*o-N.dz*k,z=s.z+N.dz*o+N.dx*k;S.cars=S.cars.filter(c=>c===S.car||c.keep||Math.hypot(c.x-x,c.z-z)>5.5);if(S.car&&Math.hypot(S.car.x-x,S.car.z-z)<5)return;S.cars.push(newCar(t,x,z,s.yaw+.0,{ai:'free',still:true,keep:true,locked:true,lights:false,shop:s}))})}
 // ---- world markers
 const POM=[];
-export function initMissions(scene,a){api=a;for(const j of JOBS){const p=j.off?{x:j.at[0],z:j.at[1]}:onRoad(...j.at);j.x=p.x;j.z=p.z;j.r??=6.5}GAR=onRoad(-330,-300,4);for(const q of SHOPS)Object.assign(q,onRoad(...q.at,4));J.garage=GAR;GARS.push({...GAR,n:"Vardan's garage"},{...onRoad(-1594,4084,4),n:"Karo's garage"},{...onRoad(4093,-3252,4),n:"Karo's garage"},{...onRoad(-3431,-2971,4),n:"Karo's garage"});
-  const g=new T.CylinderGeometry(1,1,1,40,1,true);g.translate(0,.5,0);const m=()=>{const o=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color()},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform vec3 c;uniform float t;void main(){float s=smoothstep(.55,.6,.5+.5*sin((u.x*24.+u.y*3.-t*1.2)*6.283));float a=pow(1.-u.y,2.4)*(.6+.6*s*step(u.y,.55));gl_FragColor=vec4(c*a*1.7,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));o.frustumCulled=false;o.visible=false;scene.add(o);return o};mark=m();marks=Array.from({length:18},m);
+export function initMissions(scene,a){api=a;CG.init(scene);for(const j of JOBS){const p=j.off?{x:j.at[0],z:j.at[1]}:onRoad(...j.at);j.x=p.x;j.z=p.z;j.r??=6.5}GAR=onRoad(-330,-300,4);for(const q of SHOPS)Object.assign(q,onRoad(...q.at,4));J.garage=GAR;GARS.push({...GAR,n:"Vardan's garage"},{...onRoad(-1594,4084,4),n:"Karo's garage"},{...onRoad(4093,-3252,4),n:"Karo's garage"},{...onRoad(-3431,-2971,4),n:"Karo's garage"});
+  const g=new T.CylinderGeometry(1,1,1,40,1,true);g.translate(0,.5,0);const m=()=>{const o=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color()},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform vec3 c;uniform float t;void main(){float s=smoothstep(.55,.6,.5+.5*sin((u.x*24.+u.y*3.-t*1.2)*6.283));float a=pow(1.-u.y,2.4)*(.6+.6*s*step(u.y,.55));gl_FragColor=vec4(c*a*1.7,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));o.frustumCulled=false;o.visible=false;scene.add(o);return o};mark=m();marks=Array.from({length:30},m);
   const s=new T.ShapeGeometry(new T.Shape([[-.9,-.55],[0,.35],[.9,-.55],[.9,.05],[0,1],[-.9,.05]].map(p=>new T.Vector2(...p))));s.rotateX(Math.PI/2);chev=new T.InstancedMesh(s,new T.MeshBasicMaterial({color:'#3fd4ff',transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}),24);chev.frustumCulled=false;chev.count=0;scene.add(chev);
   const r=rng(1915),pts=[[256,-1605],[300,-860],[30,22],[1040,-1880],[365,560],[430,122],[790,-1590],[-575,20],[1100,-2010]];while(pts.length<25)pts.push([-1300+r()*2500,-2200+r()*3300]);const lg=new T.LatheGeometry([[0,-.42],[.26,-.36],[.42,-.1],[.4,.16],[.2,.36],[.1,.42],[.12,.52],[.2,.62]].map(p=>new T.Vector2(...p)),20),pm=new T.MeshStandardMaterial({color:'#c01834',roughness:.3,emissive:'#d3183c',emissiveIntensity:.8,side:T.DoubleSide});
   pts.forEach(([x,z],i)=>{if(i>8){const N=nearestRoad(x,z,5,200),k=N.e.w/2+2;x=N.x-N.dz*k;z=N.z+N.dx*k}const o=new T.Mesh(lg,pm);o.position.set(x,ground(x,z)+1.1,z);o.visible=!save.pom.includes(i);scene.add(o);POM.push({m:o,i,x,z})});blips()}
@@ -86,7 +88,7 @@ const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),I
 // the garage camera stands inside its own light, so put the lights out until the next tick
 export const lightsOut=()=>[mark,chev,...marks].forEach(m=>m.visible=false);
 const put=(m,x,z,r,h,c,t)=>{m.visible=true;m.position.set(x,ground(x,z,S.player.y+40)-.4,z);m.scale.set(r,h,r);m.material.uniforms.c.value.set(c);m.material.uniforms.t.value=t};
-export function tick(dt,t){cool-=dt;trouble=Math.max(0,trouble-dt*.02);J.prompt=null;const p=S.player;if(J.cur)J.cur.def.tick(J.cur,dt);const g=J.goal;mark.visible=false;if(g)put(mark,g.x,g.z,g.r*.8,g.r>12?12:8,g.c,t);
+export function tick(dt,t){cool-=dt;trouble=Math.max(0,trouble-dt*.02);J.prompt=null;const p=S.player;CG.step(dt);if(J.cur)J.cur.def.tick(J.cur,dt);const g=J.goal;mark.visible=false;if(g)put(mark,g.x,g.z,g.r*.8,g.r>12?12:8,g.c,t);
   let k=0;for(const m of marks)m.visible=false;const slow=!S.car||Math.abs(S.car.spd)<6;if(!J.cur)for(const j of JOBS){const d=dist(j);if(d>450)continue;put(marks[k++],j.x,j.z,3.2,d>70?26:5,save.done[j.id]?'#b9a79a':'#e8475d',t);if(d<j.r&&cool<0&&slow&&S.heat<=0)J.prompt={t:`Start: ${j.n}`,f:()=>S.car||j.foot?startJob(j):toast('Bring a car for this one')}}
   for(const G of GARS){const gd=dist(G);if(gd<450)put(marks[k++],G.x,G.z,3.2,gd>70?26:5,'#3fb3b8',t);if(gd<7&&slow&&S.heat<=0&&!J.prompt&&!(J.cur&&J.cur.def.id==='zvart'))J.prompt={t:'Open the garage',f:()=>api.garage(G.n)}}
   for(const q of SHOPS){const d=dist(q);if(d<450)put(marks[k++],q.x,q.z,3.2,d>70?26:5,q.k==='gun'?'#f0b429':'#5b8cff',t);if(d<7&&slow&&S.heat<=0&&!J.prompt)J.prompt={t:`Enter ${q.n}`,f:()=>api.shop(q)}}if((sT-=dt)<0){sT=.7;SHOPS.forEach(q=>q.k==='car'&&showroom(q))}

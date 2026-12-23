@@ -288,6 +288,67 @@ Kayts 600|Կայծ 600|Кайц 600
 Pickup|Պիկապ|Пикап
 Convertible|Կաբրիոլետ|Кабриолет
 Motorbike|Մոտոցիկլ|Мотоцикл
+The morning paper|Առավոտյան թերթը|Утренняя газета
+My story is on the front page, {n}, and the delivery boy is asleep! Take the motorbike. Ten doors. Do not stop, just throw. And do not read it before they do.|Իմ հոդվածն առաջին էջում է, {n}, իսկ թերթ բաժանող տղան քնած է։ Վերցրու մոտոցիկլը։ Տասը դուռ։ Մի՛ կանգնիր, ուղղակի նետիր։ Ու իրենցից շուտ չկարդաս։|Моя статья на первой полосе, {n}, а разносчик спит! Бери мотоцикл. Десять дверей. Не останавливайся, просто бросай. И не читай раньше них.
+Papers: {0} of {1}|Թերթեր՝ {0} / {1}|Газеты: {0} из {1}
+Too slow to throw! Stay over 25 km/h.|Դանդաղ ես, չես կարող նետել։ Պահիր 25 կմ/ժ-ից բարձր։|Слишком медленно для броска! Держи больше 25 км/ч.
+Ride past the light at speed, over 25 km/h|Անցիր լույսի կողքով արագ՝ 25 կմ/ժ-ից բարձր|Проезжай мимо света быстро, больше 25 км/ч
+Everybody already read it on the phone.|Բոլորն արդեն հեռախոսով կարդացել են։|Все уже прочитали в телефоне.
+Ten out of ten! One landed in a soup, but the soup is reading it now.|Տասից տասը։ Մեկն ընկավ ապուրի մեջ, բայց հիմա ապուրն է կարդում։|Десять из десяти! Одна упала в суп, но теперь её читает суп.
+Halfway! The phone is ringing already. Everybody is angry, that means it is good.|Կեսն արված է։ Հեռախոսն արդեն զնգում է։ Բոլորը բարկացած են, ուրեմն լավն է։|Половина! Телефон уже звонит. Все злятся, значит, статья хорошая.
+Between the lines|Գծերի արանքով|Между рядами
+Brother, people do not watch videos of careful riding. Pass six moving cars so close that I can hear them. Do not touch one. I need you alive for part two.|Ախպեր, զգույշ վարելու վիդեո ոչ ոք չի նայում։ Վեց շարժվող մեքենայի կողքով անցիր այնքան մոտ, որ լսեմ դրանք։ Ոչ մեկին չկպնես։ Երկրորդ մասի համար ինձ ողջ ես պետք։|Брат, никто не смотрит видео про осторожную езду. Пройди рядом с шестью машинами на ходу так близко, чтобы я их слышал. Ни одной не задень. Ты нужен мне живым для второй части.
+That was too close!|Շա՜տ մոտ էր|Ещё чуть-чуть, и всё!
+Close pass!|Մոտիկից անցար|Впритирку!
+I screamed six times. My mother came in to check. Beautiful, brother.|Վեց անգամ գոռացի։ Մայրս եկավ տեսնելու՝ ինչ է եղել։ Հրաշալի էր, ախպեր։|Я кричал шесть раз. Мама пришла проверить. Красота, брат.
+{0} of 6|{0} / 6|{0} из 6
+Passes: {0} of 6|Անցումներ՝ {0} / 6|Впритирку: {0} из 6
+Faster! Over 45 km/h.|Ավելի արագ՝ 45 կմ/ժ-ից բարձր|Быстрее! Больше 45 км/ч.
+Pass moving cars within an arm’s length|Անցիր շարժվող մեքենաների կողքով մեկ ձեռքի հեռավորությամբ|Проезжай мимо машин на расстоянии вытянутой руки
+Too careful. Nobody will watch this.|Շատ զգույշ էիր։ Սա ոչ ոք չի նայի։|Слишком осторожно. Это никто не посмотрит.
+You touched it!|Կպար|Задел!
+One pass less|Մեկ անցում պակաս|Минус один проезд
+Two wheels only|Միայն երկու անիվ|Только два колеса
+Four motorbikes, one race, no mirrors, because nobody looks back. Lean into the corners, {n}. The road is hard, I checked for you.|Չորս մոտոցիկլ, մեկ մրցավազք, առանց հայելիների, որովհետև ոչ ոք հետ չի նայում։ Շրջադարձերին թեքվիր, {n}։ Ասֆալտը կոշտ է, քո փոխարեն ստուգել եմ։|Четыре мотоцикла, одна гонка, без зеркал, потому что назад никто не смотрит. В поворотах наклоняйся, {n}. Асфальт твёрдый, я за тебя проверил.
+They are asking what I did to your engine. Nothing! I did nothing! That is all you.|Հարցնում են՝ ինչ եմ արել շարժիչիդ հետ։ Ոչինչ։ Ոչինչ չեմ արել։ Ամբողջը դու ես։|Спрашивают, что я сделал с твоим мотором. Ничего! Ничего я не делал! Это всё ты.
+Moving day|Տեղափոխության օրը|День переезда
+Forty years in one flat, {n}, and it all fits on one pickup. Almost. No ropes, I trust you. That fridge is older than you, so corner like it is your mother.|Քառասուն տարի նույն բնակարանում, {n}, ու ամբողջը տեղավորվում է մեկ պիկապում։ Համարյա։ Պարան չկա, քեզ վստահում եմ։ Այդ սառնարանը քեզնից մեծ է, շրջադարձերն այնպես արա, կարծես մորդ ես տանում։|Сорок лет в одной квартире, {n}, и всё влезло в один пикап. Почти. Верёвок нет, я тебе доверяю. Этот холодильник старше тебя, так что поворачивай, будто везёшь маму.
+Loaded again|Նորից բեռնված է|Снова погружено
+On board: {0} of 5|Թափքում՝ {0} / 5|В кузове: {0} из 5
+Stop here to load it again|Կանգնիր այստեղ՝ նորից բեռնելու համար|Остановись здесь, чтобы погрузить снова
+Go back for what fell off, or drive on|Վերադարձիր ընկածի հետևից կամ շարունակիր|Вернись за тем, что упало, или езжай дальше
+Take corners slowly, nothing is tied down|Շրջադարձերը դանդաղ արա, ոչինչ կապված չէ|В поворотах медленнее, ничего не привязано
+The new neighbours went to bed.|Նոր հարևանները գնացին քնելու։|Новые соседи легли спать.
+An empty pickup is not a move.|Դատարկ պիկապը տեղափոխություն չէ։|Пустой пикап — это не переезд.
+Everything, even the carpet! Now help me carry it to the ninth floor. The lift? What lift?|Ամեն ինչ տեղում է, նույնիսկ գորգը։ Հիմա օգնիր հանենք իններորդ հարկ։ Վերելա՞կ։ Ի՞նչ վերելակ։|Всё на месте, даже ковёр! Теперь помоги поднять на девятый этаж. Лифт? Какой лифт?
+Well, I never liked the rest of it anyway.|Դե, մնացածը մեկ է երբեք չեմ սիրել։|Ну, остальное мне всё равно никогда не нравилось.
+Something fell off!|Ինչ-որ բան ընկավ|Что-то упало!
+Stop next to it to load it again|Կանգնիր կողքին՝ նորից բեռնելու համար|Остановись рядом, чтобы погрузить снова
+Open the road|Բացիր ճանապարհը|Открой дорогу
+The Anvils put crates on seven streets and want money to let people pass. I have a better idea. It weighs two tonnes and I just filled the tank.|Սալերը յոթ փողոցում արկղեր են դրել ու անցնելու համար փող են ուզում։ Ես ավելի լավ միտք ունեմ։ Կշռում է երկու տոննա, բաքն էլ նոր լցրի։|Наковальни поставили ящики на семи улицах и берут деньги за проезд. У меня идея получше. Весит две тонны, и бак я только что залил.
+Road open|Ճանապարհը բաց է|Дорога открыта
+{0} of 7|{0} / 7|{0} из 7
+I heard it from my garage! They will build a new one tomorrow. Good, I enjoyed that.|Ավտոտնակիցս լսեցի։ Վաղը նորը կսարքեն։ Լավ է, հաճույք ստացա։|Я слышал из своего гаража! Завтра построят новую. Хорошо, мне понравилось.
+Smashed: {0} of 7|Ջարդված է՝ {0} / 7|Разбито: {0} из 7
+Drive through them. Speed helps.|Անցիր միջով։ Արագությունն օգնում է։|Езжай прямо сквозь них. Скорость помогает.
+The Anvils collected their money and went to lunch.|Սալերը հավաքեցին փողն ու գնացին ճաշի։|Наковальни собрали деньги и ушли обедать.
+The bell of Kanaker|Քանաքեռի զանգը|Канакерский колокол
+This bell rang over Kanaker for two hundred years. The Anvils want to melt it for taps. Bring it down to the city, and do not let them hit you. You will hear it when they do. Everybody will.|Այս զանգը երկու հարյուր տարի հնչել է Քանաքեռի վրա։ Սալերն ուզում են հալել ու ծորակ սարքել։ Իջեցրու քաղաք ու թույլ մի տուր, որ քեզ խփեն։ Եթե խփեն, կլսես։ Բոլորը կլսեն։|Этот колокол двести лет звонил над Канакером. Наковальни хотят переплавить его на краны. Привези его в город и не дай им тебя ударить. Если ударят, ты услышишь. Все услышат.
+One of them is out|Մեկը դուրս մնաց խաղից|Один выбыл
+Bring the bell to its new tower|Զանգը հասցրու իր նոր աշտարակին|Привези колокол к новой башне
+They will be here soon. Go!|Շուտով այստեղ կլինեն։ Գնա՛|Они скоро будут здесь. Гони!
+Do not let the black cars hit you|Թույլ մի տուր, որ սև մեքենաները խփեն քեզ|Не дай чёрным машинам тебя ударить
+The bell cracked. It was the saddest note in the city.|Զանգը ճաքեց։ Քաղաքի ամենատխուր ձայնն էր։|Колокол треснул. Это была самая грустная нота в городе.
+Listen... still in tune. A quarter tone lower, maybe. I will write something for it.|Լսիր... դեռ մաքուր է հնչում։ Գուցե քառորդ տոն ցածր։ Մի բան կգրեմ դրա համար։|Слушай... всё ещё в строю. Может, на четверть тона ниже. Я для него что-нибудь напишу.
+There, behind you! Black off-roaders. Drive!|Հետևո՛ւմդ են։ Սև ամենագնացներ։ Քշի՛ր|Там, за тобой! Чёрные внедорожники. Гони!
+Get on the motorbike|Նստիր մոտոցիկլը|Садись на мотоцикл
+Get back on the motorbike|Նորից նստիր մոտոցիկլը|Вернись на мотоцикл
+The motorbike is wrecked.|Մոտոցիկլը ջարդված է։|Мотоцикл разбит.
+Get in the pickup|Նստիր պիկապը|Садись в пикап
+Get back in the pickup|Նորից նստիր պիկապը|Вернись в пикап
+The pickup is wrecked.|Պիկապը ջարդված է։|Пикап разбит.
+It is yours for this job. It stands next to you.|Այս գործի համար քոնն է։ Կողքիդ կանգնած է։|На эту работу он твой. Стоит рядом с тобой.
+You left your ride behind.|Տրանսպորտդ թողեցիր ու գնացիր։|Ты бросил свой транспорт.
 {0}, {1} km/h|{0}, {1} կմ/ժ|{0}, {1} км/ч
 Tatik Shushan|Տատիկ Շուշան|Татик Шушан
 Lilit|Լիլիթ|Лилит
