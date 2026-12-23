@@ -8,6 +8,7 @@ export const S={cars:[],peds:[],parked:[],player:null,car:null,heat:0,heatT:0,bu
 const emit=(e,...a)=>S.on[e]&&S.on[e](...a);let cid=1;const hit={};
 export function newCar(type,x,z,yaw=0,o={}){const t=TYPES[type],y=ground(x,z,o.y??1e8>0?terrain(x,z)+3:0);return{id:cid++,type,color:pick(t.colors),x,z,y:ground(x,z,(o.y??terrain(x,z))+1),yaw,vx:0,vz:0,vy:0,w:0,steer:0,spin:0,spd:0,hp:100,bp:0,br:0,bpv:0,brv:0,ground:true,gy:0,lights:true,ai:'free',wreck:0,...o}}
 export function impact(c,nx,nz,px,pz,dv){ // damage + feel
+  if(c.chauffeur&&c===S.car)dv=Math.min(dv,1.2); // a ride that drives itself never wrecks the car
   const p=clamp(dv/18);if(c===S.car){S.shake=Math.max(S.shake,p*1.1);emit('crash',dv)}if(dv>2.5){const d=Math.hypot(c.x-S.player.x,c.z-S.player.z);if(d<80)fx.hit(p*(1-d/90));emit('spark',px,c.y+.55,pz,p)}
   if(dv>4){const k=toughness(c);c.hp=Math.max(0,c.hp-(dv*.85+Math.max(0,dv-9)*.7)*k);wound(c,px,pz,p*k);emit('dent',c,nx,nz,px,pz,p*k)}}
 // Tyres: side force grows with slip angle, peaks, then lets go gently.
