@@ -333,6 +333,93 @@ Bring the Zvart to the garage|Զվարթը բեր ավտոտնակ|Пригон�
 Courtyards and side streets hide you|Բակերն ու նրբանցքները քեզ կթաքցնեն|Дворы и переулки тебя укроют
 Mind the paint|Ներկը խնայիր|Береги краску
 You know what? Keep it. My insurance would cry.|Գիտե՞ս ինչ։ Քեզ լինի։ Ապահովագրությունս լաց կլինի։|Знаешь что? Оставь себе. Моя страховка бы заплакала.
+Uncle Sero|Սերո պապի|Дядя Серо
+Karo|Կարո|Каро
+Tatik Anahit|Տատիկ Անահիտ|Татик Анаит
+Nare|Նարե|Наре
+Karo's garage|Կարոյի ավտոտնակը|Гараж Каро
+Nork Arms|«Նորք» զենքի խանութ|Оружейная «Норк»
+Malatia Arms|«Մալաթիա» զենքի խանութ|Оружейная «Малатия»
+Anvil and Son|«Սալն ու որդի» զենքի խանութ|Оружейная «Наковальня и сын»
+Erebuni Motors|«Էրեբունի» ավտոսրահ|Автосалон «Эребуни»
+Davtashen Auto Salon|«Դավթաշեն» ավտոսրահ|Автосалон «Давташен»
+{0} headquarters|Շտաբ՝ {0}|Штаб: {0}
+Headquarters taken|Շտաբը գրավված է|Штаб взят
+{0} is yours|{0}՝ քոնն է|{0} теперь твой
+{0} of 8 headquarters taken|Գրավված շտաբներ՝ {0} / 8|Взято штабов: {0} из 8
+Three rivals, first one home wins|Երեք մրցակից, հաղթում է առաջինը|Три соперника, побеждает первый
+The wedding column|Հարսանեկան շարասյունը|Свадебный кортеж
+My grandson is getting married, {n}! Three cars, one road, and nobody knows the way. You lead. Do not lose my family.|Թոռս ամուսնանում է, {n}։ Երեք մեքենա, մեկ ճանապարհ, ու ոչ ոք տեղը չգիտի։ Դու առաջնորդիր։ Ընտանիքիս չկորցնես։|Мой внук женится, {n}! Три машины, одна дорога, и никто не знает пути. Ты впереди. Не потеряй мою семью.
+Lead the wedding to the hall|Հարսանիքը տար սրահ|Приведи свадьбу к залу
+Slow down, the last car is losing you!|Դանդաղեցրո՛ւ, վերջին մեքենան հետ է մնում|Помедленнее, последняя машина отстаёт!
+Keep all three cars close behind you|Երեք մեքենան էլ պահիր քո հետևից մոտ|Держи все три машины близко за собой
+The guests took a wrong turn. There is crying.|Հյուրերը սխալ թեքվեցին։ Լաց կա։|Гости свернули не туда. Там плачут.
+The priest went home.|Քահանան գնաց տուն։|Священник ушёл домой.
+You brought every single one! Even my brother in law. Sit, eat, dance.|Բոլորին բերեցիր։ Նույնիսկ աներձագիս։ Նստիր, կեր, պարիր։|Все до одного на месте! Даже мой шурин. Садись, ешь, танцуй.
+The Halabyan sprint|Հալաբյան սպրինտ|Спринт по Алабяна
+Wide road, no old ladies, three idiots who think they are fast. Halabyan and back, {n}. Make them cry.|Լայն ճանապարհ, ոչ մի տատիկ, երեք հիմար, որ իրենց արագ են կարծում։ Հալաբյան ու հետ, {n}։ Լացացրու նրանց։|Широкая дорога, ни одной бабушки, три дурака, которые считают себя быстрыми. По Алабяна и обратно, {n}. Пусть плачут.
+You left them at the first light. I almost felt sorry.|Առաջին լուսացույցի մոտ հետ թողեցիր։ Քիչ էր մնում խղճայի։|На первом же светофоре все остались позади. Мне их почти жалко.
+Six crates before nine|Վեց արկղ մինչև ինը|Шесть ящиков до девяти
+My stall opens at nine and my crates are all over Malatia. Any order you like, but be quick. Bring every one of them, my boy lost his keys again.|Կրպակս բացվում է իննին, իսկ արկղերս ցրված են ամբողջ Մալաթիայով։ Ինչ հերթով ուզում ես, բայց արագ։ Բոլորը բեր, տղաս էլի բանալիները կորցրել է։|Мой прилавок открывается в девять, а ящики раскиданы по всей Малатии. В любом порядке, только быстро. Привези все, мой сын опять потерял ключи.
+Crates collected: {0} of 6|Հավաքված արկղեր՝ {0} / 6|Собрано ящиков: {0} из 6
+Back to the stall|Հետ՝ կրպակ|Назад к прилавку
+The light shows the nearest one. Any order works.|Լույսը ցույց է տալիս ամենամոտը։ Հերթը կարևոր չէ։|Свет показывает ближайший. Порядок любой.
+Anahit is waiting|Անահիտը սպասում է|Анаит ждёт
+Nine o’clock. The stall is empty and Anahit is not smiling.|Ժամը ինն է։ Կրպակը դատարկ է, ու Անահիտը չի ժպտում։|Девять часов. Прилавок пуст, и Анаит не улыбается.
+Six! And not one tomato is crushed. Take a melon, take two.|Վեցն էլ։ Ու ոչ մի լոլիկ չի ճզմվել։ Վերցրու ձմերուկ, վերցրու երկուսը։|Все шесть! И ни один помидор не раздавлен. Возьми арбуз, возьми два.
+Never under sixty|Երբեք վաթսունից ցածր|Не ниже шестидесяти
+I fixed this engine myself, so listen. Over sixty it sings. Under sixty it sulks, and then it dies. Take it round the block. A big block.|Այս շարժիչը ես եմ սարքել, ուրեմն լսիր։ Վաթսունից բարձր երգում է։ Վաթսունից ցածր նեղանում է, հետո հանգչում։ Մի պտույտ տուր թաղով։ Մեծ թաղով։|Этот двигатель чинил я сам, так что слушай. Выше шестидесяти он поёт. Ниже обижается, а потом глохнет. Объедь квартал. Большой квартал.
+Get over 60 km/h|Անցիր 60 կմ/ժ-ը|Разгонись быстрее 60 км/ч
+Then do not let it drop|Հետո թույլ մի տուր, որ իջնի|И не давай скорости упасть
+The engine died before it sang.|Շարժիչը հանգավ՝ չհասցնելով երգել։|Двигатель заглох, так и не запев.
+Stay over 60 km/h|Մնա 60 կմ/ժ-ից բարձր|Держись выше 60 км/ч
+It is dying! Faster!|Հանգչում է։ Արա՛գ|Глохнет! Быстрее!
+Point {0} of {1}|Կետ {0} / {1}|Точка {0} из {1}
+The engine sulked, coughed and died.|Շարժիչը նեղացավ, հազաց ու հանգավ։|Двигатель обиделся, закашлял и заглох.
+You hear it? It sings! I have no idea why, but it sings.|Լսո՞ւմ ես։ Երգում է։ Չգիտեմ՝ ինչու, բայց երգում է։|Слышишь? Поёт! Понятия не имею почему, но поёт.
+Diggers at the fortress|Փորողներ ամրոցի մոտ|Копатели у крепости
+Six boys from The Anvils are digging by the old fortress. Three thousand years it stood there, and now they want gold for a new car. Send them home.|«Սալերի» վեց տղա փորում են հին ամրոցի մոտ։ Երեք հազար տարի կանգնած է, իսկ հիմա նրանք նոր մեքենայի համար ոսկի են ուզում։ Տուն ուղարկիր նրանց։|Шестеро парней из «Наковален» копают у старой крепости. Три тысячи лет она стояла, а им нужно золото на новую машину. Отправь их домой.
+They are close|Նրանք մոտ են|Они близко
+Keep a wall or your car between you and them|Պահիր պատը կամ մեքենադ քո ու նրանց միջև|Держи стену или машину между собой и ними
+Diggers left: {0} of {1}|Մնացած փորողներ՝ {0} / {1}|Осталось копателей: {0} из {1}
+They are marked on your map|Նշված են քարտեզիդ վրա|Они отмечены на карте
+The king who built it would thank you. I made you dolma instead.|Ամրոցը կառուցած արքան շնորհակալ կլիներ։ Փոխարենը ես քեզ համար տոլմա եմ պատրաստել։|Царь, который её построил, сказал бы спасибо. А я приготовила долму.
+They sent you home instead.|Փոխարենը նրանք քեզ ուղարկեցին տուն։|Вместо этого домой отправили тебя.
+You left, and they kept digging.|Դու գնացիր, իսկ նրանք շարունակեցին փորել։|Ты уходишь, а они копают дальше.
+Loud exhaust|Բարձրաձայն խլացուցիչ|Громкий выхлоп
+I made you an exhaust. It is a bit loud. By a bit I mean that every patrol in Avan already wrote down your number. Lose them all, then come back and tell me how it sounds.|Քեզ համար խլացուցիչ եմ սարքել։ Մի քիչ բարձր է։ Մի քիչ ասելով նկատի ունեմ, որ Ավանի բոլոր պարեկները համարդ արդեն գրել են։ Փախիր բոլորից, հետո արի ասա՝ ոնց է հնչում։|Я сделал тебе выхлоп. Он немного громкий. Немного значит, что каждый патруль в Аване уже записал твой номер. Оторвись от всех, потом вернись и расскажи, как звучит.
+Shake off three stars|Ազատվիր երեք աստղից|Сбрось три звезды
+Break their line of sight and stay hidden|Դուրս եկ նրանց տեսադաշտից ու թաքնված մնա|Уйди из их поля зрения и не показывайся
+Half the patrol cars in the city are behind you.|Քաղաքի պարեկային մեքենաների կեսը քո հետևից է։|За тобой половина патрульных машин города.
+Go back to Karo|Վերադարձիր Կարոյի մոտ|Возвращайся к Каро
+Slowly. It is still loud.|Դանդաղ։ Դեռ բարձր է։|Медленно. Он всё ещё громкий.
+They heard it in Gyumri! I will make it quieter. Maybe.|Գյումրիում էլ են լսել։ Մի քիչ կցածրացնեմ։ Երևի։|Его слышали в Гюмри! Сделаю потише. Может быть.
+Do not look back|Հետ մի նայիր|Не оглядывайся
+I write for a newspaper, and that grey car carries a very interesting suitcase. Follow it. Too close and he sees you, too far and we lose the front page.|Ես թերթի համար եմ գրում, իսկ այդ մոխրագույն մեքենայում շատ հետաքրքիր ճամպրուկ կա։ Հետևիր։ Շատ մոտիկ լինես՝ կտեսնի, շատ հեռու՝ առաջին էջը կկորցնենք։|Я пишу для газеты, а в той серой машине очень интересный чемодан. Следи за ней. Слишком близко, и он тебя увидит, слишком далеко, и прощай, первая полоса.
+Get behind the grey car|Կանգնիր մոխրագույն մեքենայի հետևը|Пристройся за серой машиной
+The suitcase left without you.|Ճամպրուկը գնաց առանց քեզ։|Чемодан уехал без тебя.
+Follow the grey car|Հետևիր մոխրագույն մեքենային|Следуй за серой машиной
+Too close! He is looking in the mirror.|Շա՛տ մոտ է։ Նայում է հայելու մեջ։|Слишком близко! Он смотрит в зеркало.
+Too far, you are losing him!|Շատ հեռու է, կորցնում ես նրան|Слишком далеко, ты его теряешь!
+{0} m. Stay between 20 and 120.|{0} մ։ Պահիր 20-ից 120 մ հեռավորություն։|{0} м. Держись от 20 до 120 м.
+He saw you and disappeared.|Նա քեզ տեսավ ու անհետացավ։|Он тебя увидел и исчез.
+He is gone, and so is the front page.|Նա չկա, առաջին էջն էլ չկա։|Его нет, и первой полосы тоже.
+Front page! He was carrying his mother’s jam. Eleven jars. It is still a story.|Առաջին էջ։ Մոր մուրաբան էր տանում։ Տասնմեկ բանկա։ Մեկ է, նյութ է։|Первая полоса! Он вёз мамино варенье. Одиннадцать банок. Всё равно сюжет.
+Gravity is free|Ձգողականությունը ձրի է|Гравитация бесплатна
+From Kanaker to the top of the Cascade it is all downhill. Gravity is free, brother. Brakes are for people without cameras.|Քանաքեռից մինչև Կասկադի գագաթ ամբողջը վայրէջք է։ Ձգողականությունը ձրի է, ախպեր։ Արգելակը նրանց համար է, ովքեր տեսախցիկ չունեն։|От Канакера до верха Каскада всё под горку. Гравитация бесплатна, брат. Тормоза для тех, у кого нет камеры.
+Every checkpoint gives you more time|Ամեն անցակետ ժամանակ է ավելացնում|Каждая точка добавляет время
+Too slow. The video is mostly you braking.|Շատ դանդաղ էր։ Տեսանյութում հիմնականում արգելակում ես։|Слишком медленно. На видео в основном тормоза.
+I screamed the whole way. We will put music over it.|Ամբողջ ճանապարհին գոռացի։ Վրան երաժշտություն կդնենք։|Я орал всю дорогу. Наложим сверху музыку.
+Do a job outside the centre|Գործ արա կենտրոնից դուրս|Выполни задание за пределами центра
+Every district has one, look at your map|Ամեն թաղամաս ունի իրենը, նայիր քարտեզին|В каждом районе есть своё, смотри на карту
+So you found the rest of the city! The crews have headquarters out there. Bring men, and bring many bullets.|Ուրեմն գտար քաղաքի մնացած մասը։ Խմբերն այնտեղ շտաբներ ունեն։ Մարդիկ տար, ու շատ փամփուշտ։|Значит, остальной город найден! У банд там штабы. Бери людей и побольше патронов.
+Take a crew headquarters|Գրավիր խմբի շտաբ|Захвати штаб банды
+You walked into their house and changed the lock. Seven more, {n}.|Մտար նրանց տուն ու փոխեցիր կողպեքը։ Եվս յոթը, {n}։|Ты в их доме, и замок уже новый. Ещё семь, {n}.
+Take all eight headquarters|Գրավիր բոլոր ութ շտաբները|Захвати все восемь штабов
+From Avan to Shengavit, every door knows your name. My mother says you are too thin. Come and eat.|Ավանից Շենգավիթ ամեն դուռ քո անունը գիտի։ Մայրս ասում է՝ շատ ես նիհարել։ Արի կեր։|От Авана до Шенгавита каждая дверь знает твоё имя. Мама говорит, что ты слишком худеешь. Приходи есть.
+I marked a job in another district. It is a long drive, so take a good car.|Ուրիշ թաղամասում գործ եմ նշել։ Ճանապարհը երկար է, լավ մեքենա վերցրու։|Я отметил задание в другом районе. Ехать далеко, возьми хорошую машину.
+I marked the closest headquarters. Six guards, strong walls. Bring four men and blasting charges.|Ամենամոտ շտաբը նշել եմ։ Վեց պահակ, ամուր պատեր։ Չորս մարդ տար ու պայթուցիկ։|Я отметил ближайший штаб. Шесть охранников, крепкие стены. Бери четверых и взрывчатку.
+The next headquarters is on your map. Do not go alone.|Հաջորդ շտաբը քարտեզիդ վրա է։ Մենակ մի գնա։|Следующий штаб на карте. Не ходи в одиночку.
 Melon season|Ձմերուկի սեզոն|Арбузный сезон
 Twelve watermelons, one minute, one very steady hand. My uncle grew them. He is not to know.|Տասներկու ձմերուկ, մեկ րոպե, մեկ շատ ամուր ձեռք։ Քեռիս է աճեցրել։ Նա չպիտի իմանա։|Двенадцать арбузов, одна минута, одна очень твёрдая рука. Их вырастил мой дядя. Ему знать не надо.
 Hit the melons: {0} of {1}|Խփիր ձմերուկներին՝ {0} / {1}|Стреляй по арбузам: {0} из {1}
@@ -420,7 +507,7 @@ Own five businesses|Ունեցիր հինգ բիզնես|Владей пятью
 Five doors! My mother asked if you are married.|Հինգ դո՛ւռ։ Մայրս հարցրեց՝ ամուսնացա՞ծ ես։|Пять дверей! Моя мама спросила, женат ли ты.
 Upgrade a business to level 3|Բիզնեսը հասցրու 3-րդ մակարդակի|Улучши бизнес до 3 уровня
 Better places earn more|Լավ վայրերն ավելի շատ են բերում|Лучшие места приносят больше
-Now it looks like money. Keep going, this city has seven thousand doors.|Հիմա փողի տեսք ունի։ Շարունակիր, այս քաղաքը յոթ հազար դուռ ունի։|Вот теперь пахнет деньгами. Продолжай, в этом городе семь тысяч дверей.
+Now it looks like money. Keep going, this city has eleven thousand doors.|Հիմա փողի տեսք ունի։ Շարունակիր, այս քաղաքը տասնմեկ հազար դուռ ունի։|Вот теперь пахнет деньгами. Продолжай, в этом городе одиннадцать тысяч дверей.
 Own fifteen businesses|Ունեցիր տասնհինգ բիզնես|Владей пятнадцатью бизнесами
 I picked you up with one bag, brother. One bag. Now look out of any window.|Քեզ մի պայուսակով դիմավորեցի, ախպեր։ Մի պայուսակով։ Հիմա որ պատուհանից ուզում ես նայիր։|Я встретил тебя с одной сумкой, брат. С одной. А теперь выгляни в любое окно.
 From Aram|Արամից|От Арама

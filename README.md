@@ -45,3 +45,5 @@ The surface of walls, pavements and asphalt is real photographed material from [
 `tools/clear.py` runs after `tools/prep.py`: it fits street widths between the real buildings and trims what still reaches into a carriageway. Lamps, trees and signs use `onRoad()` in `js/core.js` to stay off the asphalt.
 
 The whole city: `tools/world.py` prepares the districts around the centre from Overture Maps and OpenStreetMap data (© OpenStreetMap contributors, © Overture Maps Foundation, ODbL) as tiles of 960 m in `data/w/`. `js/outer.js` loads the tiles near the player, takes down those left behind, and draws the rest as a distant skyline. House styles there are chosen by district, height and street, not copied from photos. `python3 tools/streets.py` checks the city street by street: nothing on the carriageway, streets joined up, slopes, widths.
+
+Businesses outside the centre are in `data/biz.json`, made by `tools/biz.py`. Their numbers are stored in the shared online world, so rows must never be reordered or removed, only added at the end. The district jobs are in `js/districts.js`.

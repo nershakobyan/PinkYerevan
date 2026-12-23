@@ -8,7 +8,7 @@ export const W={buildings:[],nodes:[],edges:[],names:[],decks:[],landmarks:{}};
 const undelta=a=>{const o=[];let x=0,z=0;for(let i=0;i<a.length;i+=2){x+=a[i];z+=a[i+1];o.push([x/10,z/10])}return o};
 
 export async function load(progress){
-  const files={terrain:491,horizon:80,roads:2065,buildings:880,looks:79,land:75,trees:393,paths:138,ground:763,far:426},tot=Object.values(files).reduce((a,b)=>a+b)*1024;let got=0;
+  const files={terrain:491,horizon:80,roads:2065,buildings:880,looks:79,land:75,trees:393,paths:138,ground:763,far:426,biz:250},tot=Object.values(files).reduce((a,b)=>a+b)*1024;let got=0;
   const out={};
   await Promise.all(Object.keys(files).map(async k=>{
     const r=await fetch(`data/${k}.json`);if(!r.ok)throw Error(`Could not load data/${k}.json`);
@@ -19,7 +19,7 @@ export async function load(progress){
   // terrain
   const [t,...rows]=out.terrain,[g,...gr]=out.ground;
   // W is the whole city on a 24 m grid; W.C is the centre, which has its own 12 m grid and is always loaded
-  Object.assign(W,{x0:g.x0,z0:g.z0,step:g.step,nx:g.nx,nz:g.nz,base:t.base,tile:g.tile,far:out.far});W.x1=W.x0+(W.nx-1)*W.step;W.z1=W.z0+(W.nz-1)*W.step;
+  Object.assign(W,{x0:g.x0,z0:g.z0,step:g.step,nx:g.nx,nz:g.nz,base:t.base,tile:g.tile,far:out.far,biz:out.biz});W.x1=W.x0+(W.nx-1)*W.step;W.z1=W.z0+(W.nz-1)*W.step;
   W.H=new Float32Array(W.nx*W.nz);gr.forEach((r,j)=>{let v=0;r.forEach((d,i)=>W.H[j*W.nx+i]=(v+=d)/10)});
   const cn=(g.core[2]-g.core[0])/t.step+1,C=W.C={x0:t.x0,z0:t.z0,step:t.step,nx:cn,nz:t.nz,x1:g.core[2],z1:g.core[3],H:new Float32Array(cn*t.nz)};rows.forEach((r,j)=>{for(let i=0;i<cn;i++)C.H[j*cn+i]=r[i]/10});
   {const h=C.H,m=(a,b,c)=>h[b]=(h[a]+h[c])/2,e=(C.nz-1)*cn;for(let i=1;i<cn-1;i+=2){m(i-1,i,i+1);m(e+i-1,e+i,e+i+1)}for(let j=1;j<C.nz-1;j+=2)for(const k of[0,cn-1])m((j-1)*cn+k,j*cn+k,(j+1)*cn+k)} // no gap along the seam

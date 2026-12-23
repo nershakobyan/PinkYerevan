@@ -6,7 +6,7 @@ import {TYPES} from './cars.js';
 import {env} from './env.js';
 import {person,O} from './people.js';
 import {mergeG,tint,cv} from './ground.js';
-import {save,persist,pay,J} from './missions.js';
+import {JOBS,save,persist,pay,J} from './missions.js';
 import {say,objective,toast,$} from './hud.js';
 import * as BZ from './biz.js';
 import {raid} from './gang.js';
@@ -59,7 +59,10 @@ export const STEPS=[
  {t:'Place a guard at your business',s:'Use the panel at your door, or your phone',ok:()=>BZ.mine().some(q=>BZ.get(q).g>0),l:'Now you can sleep. But the good doors belong to the crews. Buy blasting charges and take one.',p:1500},
  {t:'Take over a crew business',s:'Beat the guards, wreck it, then claim it',ok:()=>save.taken>0,l:'The whole city heard that! They will come for you now. Keep guards at every door.',p:4000,f:()=>BZ.closest((q,g)=>g.o>0&&g.g<3)},
  {t:'Own five businesses',s:()=>`${own()} of 5`,ok:()=>own()>=5,l:'Five doors! My mother asked if you are married.',p:6000},
- {t:'Upgrade a business to level 3',s:'Better places earn more',ok:()=>BZ.mine().some(q=>BZ.get(q).l>=3),l:'Now it looks like money. Keep going, this city has seven thousand doors.',p:8000},
- {t:'Own fifteen businesses',s:()=>`${own()} of 15`,ok:()=>own()>=15,l:'I picked you up with one bag, brother. One bag. Now look out of any window.',p:40000}];
+ {t:'Upgrade a business to level 3',s:'Better places earn more',ok:()=>BZ.mine().some(q=>BZ.get(q).l>=3),l:'Now it looks like money. Keep going, this city has eleven thousand doors.',p:8000},
+ {t:'Own fifteen businesses',s:()=>`${own()} of 15`,ok:()=>own()>=15,l:'I picked you up with one bag, brother. One bag. Now look out of any window.',p:40000},
+ {t:'Do a job outside the centre',s:'Every district has one, look at your map',ok:()=>JOBS.some(j=>j.zone&&save.done[j.id]),l:'So you found the rest of the city! The crews have headquarters out there. Bring men, and bring many bullets.',p:3000},
+ {t:'Take a crew headquarters',s:()=>`${save.hq.length} of 8 headquarters taken`,ok:()=>save.hq.length>0,l:'You walked into their house and changed the lock. Seven more, {n}.',p:12000,f:()=>BZ.closest((q,g)=>q.hq&&g.o!==0)},
+ {t:'Take all eight headquarters',s:()=>`${save.hq.length} of 8 headquarters taken`,ok:()=>save.hq.length>=8,l:'From Avan to Shengavit, every door knows your name. My mother says you are too thin. Come and eat.',p:100000,f:()=>BZ.closest((q,g)=>q.hq&&!save.hq.includes(q.zn))}];
 let ct=0;export const current=()=>STEPS[save.step];
 export function guide(dt){if(C.on||(ct-=dt)>0)return;ct=.8;const s=current();if(!s){if(!J.cur&&!raid)objective(null);return}if(s.ok()){save.step++;pay(s.p,'From Aram');say('aram',s.l,8);persist();return}if(!J.cur&&!raid)objective(s.t,typeof s.s==='function'?s.s():s.s)}

@@ -4,7 +4,7 @@ import * as T from 'three';
 import {W,clamp,near,nearestRoad,terrain,blocked,buildingAt,rng} from './core.js';
 import {S} from './sim.js';
 import {save,persist,pay} from './missions.js';
-import {paintB,toast,banner} from './hud.js';
+import {paintB,unpaintB,toast,banner} from './hud.js';
 import {PLACES} from './landmarks.js';
 import {cv} from './ground.js';
 import {fx} from './audio.js';
@@ -12,17 +12,26 @@ import {tr,lang} from './lang.js';
 export const CREWS=[null,{n:'Copper Crew',c:'#b06a1f'},{n:'Night Shift',c:'#3d4f9e'},{n:'The Anvils',c:'#4c5a5e'},{n:'River Lot',c:'#1f7a63'},{n:'Another player',c:'#6b3fa0'}],MINE='#b3122f';
 const SMALL=['Bakery','Coffee bar','Pharmacy','Bookshop','Flower shop','Wine cellar','Fruit shop','Barber','Barbecue house','Sweet shop','Shoe repair','Souvenir shop'],MID=['Restaurant','Night club','Print house','Dance school','Billiard hall','Guest house','Car wash','Carpet house'],BIG=['Apartment block','Hotel','Office block','Market hall','Cinema','Textile works','Cognac cellars'],FIRST=['Masis','Arev','Garun','Sipan','Lusin','Tsiran','Shirak','Aragil','Karmir','Hin Tun','Nur','Vardavar'];
 export const LV=[0,1,1.7,2.6,3.7,5],MAXL=5,CAP=60; // income is kept for up to 60 minutes
-const B=new Map(),grid=new Map(),hash=n=>{let t=Math.imul(n^0x9e3779b9,0x85ebca6b);t^=t>>>13;t=Math.imul(t,0xc2b2ae35);return((t^t>>>16)>>>0)/4294967296};
+const B=new Map(),LT=new Map(),TB=new Map(),grid=new Map(),hash=n=>{let t=Math.imul(n^0x9e3779b9,0x85ebca6b);t^=t>>>13;t=Math.imul(t,0xc2b2ae35);return((t^t>>>16)>>>0)/4294967296};
 export const all=B,am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
 export function initBiz(scene,fxs,touch){const Q=[['memorial',230],['cathedral',100],['mosque',70]];for(const b of W.buildings){if(b.sp||b.name)continue;const r=b.rings[0];let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}a=Math.abs(a)/2;if(a<110||Q.some(([k,d])=>Math.hypot(PLACES[k][0]-b.x,PLACES[k][1]-b.z)<d))continue;
     const fa=a*Math.max(1,b.fl),k=fa<700?SMALL:fa<3200?MID:BIG,h=hash(b.id),price=Math.round((1200+Math.min(fa,60000)*1.6)/100)*100;
     const crew=h<.075?1+(b.x>-300?1:0)+(b.z>-500?2:0):-1;
     B.set(b.id,{b,id:b.id,x:b.x,z:b.z,fa,price,name:FIRST[hash(b.id*3+1)*FIRST.length|0]+' '+k[hash(b.id*7+5)*k.length|0].toLowerCase(),max:Math.round(60+Math.min(240,fa/12)),d:{o:crew,l:crew>0?1+(h*400|0)%3:1,g:crew>0?1+Math.min(4,(fa/900|0)+((h*900|0)%2)):0,hp:1,t:0}});
     const g=Math.floor(b.x/60)*9999+Math.floor(b.z/60);let l=grid.get(g);if(!l)grid.set(g,l=[]);l.push(B.get(b.id))}
+  outside();
   for(const id in save.biz)if(!B.has(+id))delete save.biz[id];
   const away=clamp((Date.now()-(save.seen||Date.now()))/6e4,0,CAP);let got=0;for(const q of mine()){const g=get(q),o=g.t;g.t=Math.min(rate(q)*CAP,g.t+rate(q)*away);got+=g.t-o}away>2&&got>1&&setTimeout(()=>toast('Your businesses earned '+am(got),'Collect it on your phone',5),4000);
   for(const q of B.values())if(get(q).o>=0)paint(q);
   visuals(scene,fxs,touch)}
+// the districts: their houses come and go with the tiles, so a place there keeps its own door, size and height
+const BASE=100000,CREWOF=[1,1,2,2,4,4,3,3];export const HQ=[];
+function outside(){const[H,...rows]=W.biz;rows.forEach((r,i)=>{const[t,k,x,z,fa,h10,dx,dz,nx,nz,L,zn]=r,id=BASE+i,h=hash(id),hq=H.hq.indexOf(i),kd=fa<700?SMALL:fa<3200?MID:BIG,y=terrain(x,z),crew=hq>=0||h<.1?CREWOF[zn]:-1,D={wx:dx/10,wz:dz/10,nx:nx/100,nz:nz/100,L};D.x=D.wx+D.nx*1.7;D.z=D.wz+D.nz*1.7;D.y=terrain(D.x,D.z);
+    const q={id,b:{x,z,h:h10/10,top:y+h10/10,lo:y,rings:[]},x,z,fa,door:D,zone:H.zones[zn],zn,k,price:Math.round((1200+Math.min(fa,60000)*1.6)/100)*100*(hq>=0?2:1),name:hq>=0?H.zones[zn]+' headquarters':FIRST[hash(id*3+1)*FIRST.length|0]+' '+kd[hash(id*7+5)*kd.length|0].toLowerCase(),max:Math.round(60+Math.min(240,fa/12)),d:{o:crew,l:hq>=0?4:crew>0?1+(h*400|0)%3:1,g:hq>=0?6:crew>0?1+Math.min(4,(fa/900|0)+((h*900|0)%2)):0,hp:1,t:0}};q.far=q.b;if(hq>=0){q.hq=true;HQ[zn]=q}
+    B.set(id,q);const g=Math.floor(x/60)*9999+Math.floor(z/60);let l=grid.get(g);if(!l)grid.set(g,l=[]);l.push(q);const tk=W.far.tiles[t].join('_');if(!(l=TB.get(tk)))TB.set(tk,l=[]);l.push(q)});for(const[k,h]of LT)link(k,h)}
+export function link(tk,houses){LT.set(tk,houses);for(const q of TB.get(tk)||[]){const b=houses.at_(q.k);if(!b)continue;b.biz=q.id;q.b=b;if(get(q).o>=0)paint(q)}sig=''}
+export function unlink(tk){LT.delete(tk);for(const q of TB.get(tk)||[]){unpaintB(q.b);q.b=q.far;const m=shells.get(q);if(m){m.removeFromParent();m.geometry.dispose();shells.delete(q)}}sig=''}
+export const of=b=>B.get(b.biz??b.id);
 // alone: the browser's save. online: a copy of the shared world, and every change is sent there
 let store=null,net=null;const st=()=>store||save.biz;
 export function useNet(n){net=n;store=n.pull;sig='';for(const q of B.values())paint(q)}
@@ -56,5 +65,5 @@ export let close=[];
 export function update(dt){const p=S.player;for(const q of mine()){const g=get(q);if(g.hp>0)g.t=Math.min(rate(q)*CAP,g.t+rate(q)*dt/60)}
   for(const[q]of shells)if(Math.random()<dt*7){const D=door(q);if(Math.hypot(D.x-p.x,D.z-p.z)<170)FX.fire(D.wx+(Math.random()-.5)*D.L*.6,q.b.top-Math.random()*q.b.h*.7,D.wz+(Math.random()-.5)*2)}
   if((vt-=dt)>0)return;vt=.45;close=around(p.x,p.z,75);const near=close.slice(0,signs.length);signs.forEach((s,i)=>{const e=near[i];if(!e){s.m.visible=false;return}const q=e[1],D=door(q);drawSign(s,q);s.m.visible=true;s.m.position.set(D.wx+D.nx*.32,D.y+Math.min(3.5,q.b.h*.8),D.wz+D.nz*.32);s.m.rotation.y=Math.atan2(D.nx,D.nz);const w=Math.min(1,D.L/5);s.m.scale.set(w,w,1)});
-  const k=Object.keys(st()).filter(i=>st()[i].hp<=0).join();if(k!==sig){sig=k;const ids=new Set(k?k.split(',').map(Number):[]);for(const[q,m]of shells)if(!ids.has(q.id)){m.removeFromParent();m.geometry.dispose();shells.delete(q)}for(const i of ids){const q=B.get(i);if(q&&!shells.has(q))shells.set(q,shell(q))}}
+  const k=Object.keys(st()).filter(i=>st()[i].hp<=0).join();if(k!==sig){sig=k;const ids=new Set(k?k.split(',').map(Number):[]);for(const[q,m]of shells)if(!ids.has(q.id)){m.removeFromParent();m.geometry.dispose();shells.delete(q)}for(const i of ids){const q=B.get(i);if(q&&q.b.rings.length&&!shells.has(q))shells.set(q,shell(q))}}
   save.seen=Date.now()}
