@@ -83,7 +83,9 @@ export function buildingAt(x,z){const l=bGrid.get(key(Math.floor(x/40),Math.floo
 // traffic lights: 0 go, 1 wait, 2 stop. The clock is shared, so all players see the same lights
 export const light=(n,e)=>{if(!n.sig)return 0;const t=Date.now()/1000%26,g=n.sig(e)?(t+13)%26:t;return g<10.5?0:g<12.5?1:2};light.now=()=>{const t=Date.now()/1000%26;return[10.5,12.5,13,23.5,25.5].filter(q=>t>q).length+'x'};
 // height of whatever is under a point at height y
-export function ground(x,z,y=1e9){
+// a room high above the city has its own floor
+export const ROOM={on:false,y:0};
+export function ground(x,z,y=1e9){if(ROOM.on&&y>ROOM.y-2&&y<ROOM.y+6.5)return ROOM.y;
   let g=terrain(x,z);const l=dGrid.get(key(Math.floor(x/24),Math.floor(z/24)));
   if(l)for(const d of l){const rx=x-d.ax,rz=z-d.az,t=rx*d.dx+rz*d.dz,o=-rx*d.dz+rz*d.dx;if(t>=-.6&&t<=d.L+.6&&Math.abs(o)<=d.hw){const h=lerp(d.ay,d.by,clamp(t/d.L));if(h>g&&h<=y+1.1)g=h}}
   if(y<1e8&&y>g+3){const b=buildingAt(x,z);if(b&&y>b.top-1.4&&b.top>g)g=b.top}
