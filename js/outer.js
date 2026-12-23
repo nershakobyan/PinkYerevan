@@ -5,9 +5,10 @@ import {W,terrain,tileHouses,undeltas,noting,forget} from './core.js';
 import {tileGround,crossingSigns,cv,tex} from './ground.js';
 import {U,noise,wxU} from './env.js';
 import {newLayer,dropLayer} from './trim.js';
-import {initParked,dropParked} from './sim.js';
+import {initParked,addParked,dropParked} from './sim.js';
 import {map} from './hud.js';
 import {link,unlink} from './biz.js';
+import {courts} from './courts.js';
 const pts=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 export function makeOuter(scene,q,A){
   const TS=W.tile,C=W.C,lite=q.lite,IN=lite?430:1050,OUT=lite?760:1500,VIEW=lite?2300:5600,has=W.far.tiles.map(([i,j])=>({k:i+'_'+j,i,j,x:C.x0+i*TS,z:C.z0+j*TS})),live=new Map(),E=new Map(),N=new Map(),ST=new Map();
@@ -31,14 +32,14 @@ export function makeOuter(scene,q,A){
     const ia=fg.index.array;let m=0;const R=lite?4200:1e9;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const cx=W.x0+(i+.5)*S,cz=W.z0+(j+.5)*S;if(cx>C.x0&&cx<C.x1&&cz>C.z0&&cz<C.z1||Math.abs(cx-x)>R||Math.abs(cz-z)>R||done(Math.floor((cx-C.x0)/TS)+'_'+Math.floor((cz-C.z0)/TS)))continue;const a=j*(nx+1)+i,c=a+nx+1;ia[m++]=a;ia[m++]=c;ia[m++]=a+1;ia[m++]=a+1;ia[m++]=c;ia[m++]=c+1}fg.setDrawRange(0,m);fg.index.needsUpdate=true};
   // ---- one tile
   function*raise(t,D){const k=t.k,e=E.get(k)||[],land=D.g.map(([y,...r])=>({t:y,rings:r.map(undeltas)})),paths=D.p.map(([y,p])=>({t:y,p:undeltas(p)}));
-    t.id0=1e6+(t.i+50)*400000+(t.j+50)*4000;const houses=yield*tileHouses(D,t.id0,t.note);yield;t.d={x:t.x,z:t.z,land,paths,edges:e,buildings:houses,town:1};
+    t.id0=1e6+(t.i+50)*400000+(t.j+50)*4000;const houses=yield*tileHouses(D,t.id0,t.note);yield;t.D=D;const Y=yield*courts(t,houses,paths);land.push(...Y.land);for(const v of Y.trees)D.t.push(v);noting(t.note,()=>{for(const s of Y.solids)W.solid(s)});yield;t.d={x:t.x,z:t.z,land,paths,edges:e,buildings:houses,town:1};
     const g=tileGround(t.d,q);if(g){g.visible=false;scene.add(g);t.ground=g}yield;
     const hit=e.length?[]:null;if(hit){for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of E.get((t.i+i)+'_'+(t.j+j))||[])hit.push(o);const touch=t.x<C.x1+40&&t.x+TS>C.x0-40&&t.z<C.z1+40&&t.z+TS>C.z0-40;if(touch)hit.push(...E.get('c'));const g=30,near=hit.filter(o=>o.p.some(p=>p[0]>t.x-g&&p[0]<t.x+TS+g&&p[1]>t.z-g&&p[1]<t.z+TS+g)),nn=new Set();for(const o of near){nn.add(W.nodes[o.a]);nn.add(W.nodes[o.b])}yield;
       t.roads=A.roads.add(e,N.get(k)||[],paths,near,[...nn],A.roads.kb);for(const _ of t.roads.make){for(const m of t.roads.all)m.visible=false;yield}t.signs=noting(t.note,()=>crossingSigns(scene,paths))||[];yield;t.lamps=noting(t.note,()=>A.lamps.add(e));yield}
-    t.trim=newLayer();for(const _ of A.bl.raise(houses,t.houses,t.trim,t.note,paths))yield;for(const m of t.houses)m.layers.enable(3);
+    t.trim=newLayer();for(const _ of A.bl.raise(houses,t.houses,t.trim,t.note,[...paths,...Y.keep]))yield;for(const m of t.houses)m.layers.enable(3);
     {const r=pts(D.t,3);t.trees=[];for(let i=0;i<r.length;i+=250){t.trees.push(noting(t.note,()=>A.trees.add(r.slice(i,i+250))));yield}}
-    const F={...D,stops:ST.get(k)||[]},st=fn=>A.street.step(k,()=>noting(t.note,fn));st(()=>A.street.stand(F));yield;const f=A.street.front(F,t.shops);while(!st(()=>f.next().done))yield;
-    noting(t.note,()=>A.props.add(t.lamps?t.lamps.list:[],F.benches,k));yield;if(A.grass){t.lawn=A.grass.lawn({x:t.x,z:t.z,w:TS,h:TS},t.d);yield}t.parked=initParked(e);
+    const F={...D,stops:ST.get(k)||[]},st=fn=>A.street.step(k,()=>noting(t.note,fn));st(()=>A.street.stand(F));yield;st(()=>A.street.yard(Y.items));F.benches.push(...Y.benches);t.court=Y.items.length;yield;const f=A.street.front(F,t.shops);while(!st(()=>f.next().done))yield;
+    noting(t.note,()=>A.props.add(t.lamps?t.lamps.list:[],F.benches,k));yield;if(A.grass){t.lawn=A.grass.lawn({x:t.x,z:t.z,w:TS,h:TS},t.d);yield}t.parked=[...initParked(e),...addParked(Y.cars,t.id0%99991)];t.D=null;
     if(t.ground)t.ground.visible=true;if(t.roads)for(const m of t.roads.all)m.visible=true;t.done=true;houses.at_=i=>{const id=t.id0+i;return houses.find(b=>b.id===id)};link(k,houses);map.tiles.set(k,t.d);map.dirty=true;A.bl.trim.again();A.street.again();skyline(sx,sz)}
   function down(t){live.delete(t.k);t.dead=true;if(t.done)unlink(t.k);forget(t.note);A.bl.drop(t.houses);if(t.trim)dropLayer(t.trim);if(t.ground){scene.remove(t.ground);t.ground.geometry.dispose();t.ground.material.userData.free()}if(t.roads)A.roads.drop(t.roads);for(const m of t.signs||[]){scene.remove(m);m.geometry.dispose();m.dispose()}if(t.lamps)A.lamps.drop(t.lamps);for(const o of t.trees||[])A.trees.drop(o);A.street.drop(t.k,t.shops);A.props.drop(t.k);if(t.lawn)A.grass.drop(t.lawn);if(t.parked)dropParked(t.parked);map.tiles.delete(t.k)}
   let job=null,look=0,fails=0;const worst={ms:0,at:''};

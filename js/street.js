@@ -6,6 +6,7 @@ import {U} from './env.js';
 import {cv,mergeG,tint} from './ground.js';
 import {S} from './sim.js';
 import {PLACES} from './landmarks.js';
+import {YARD} from './courts.js';
 const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),I=new T.Vector3(1,1,1),UP=new T.Vector3(0,1,0),TAU=Math.PI*2;
 const bx=(w,h,d,x,y,z,c,rx=0,ry=0,rz=0)=>{const g=new T.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);if(ry)g.rotateY(ry);g.translate(x,y,z);return tint(g,c)},cy=(a,b,h,x,y,z,c,s=10)=>tint(new T.CylinderGeometry(a,b,h,s).translate(x,y,z),c),ball=(r,x,y,z,c,sx=1,sy=1,sz=1)=>tint(new T.SphereGeometry(r,10,8).scale(sx,sy,sz).translate(x,y,z),c);
 const BR='#5f5a48',ST='#8d857e',TF='#b58a78',DK='#26282b';
@@ -23,6 +24,7 @@ const MODEL={
   cafe:()=>{const g=[];for(const s of[-1,1]){const x=s*1.15;g.push(cy(.42,.42,.04,x,.74,0,'#e9e2d5',14),cy(.03,.03,.72,x,.37,0,DK,6),cy(.24,.24,.03,x,.02,0,DK));for(const q of[-1,1])g.push(bx(.42,.05,.42,x,.45,q*.72,'#7a5236'),bx(.42,.45,.04,x,.7,q*.93,'#7a5236'),bx(.04,.45,.04,x-.18,.22,q*.72,DK),bx(.04,.45,.04,x+.18,.22,q*.72,DK))}g.push(cy(.035,.035,2.5,0,1.25,0,'#e9e2d5',6),tint(new T.ConeGeometry(2,.55,8).translate(0,2.65,0),'#8f2f38'),cy(.3,.34,.1,0,.05,0,ST));return g},
   signal:()=>[cy(.07,.09,3.5,0,1.75,0,DK),bx(.34,1,.24,0,3.35,.12,'#17181a'),...[0,1,2].map(i=>bx(.3,.04,.2,0,3.79-i*.3,.32,'#17181a'))],
 };
+Object.assign(MODEL,YARD(T,bx,cy,tint));
 const WORDS=[['ՀԱՑԱՏՈՒՆ','Bakery','Пекарня','#7a4a1c'],['ՍՐՃԱՐԱՆ','Coffee','Кофейня','#3b2a22'],['ԴԵՂԱՏՈՒՆ','Pharmacy','Аптека','#0f6a42'],['ԳՐԱԽԱՆՈՒԹ','Books','Книги','#1f3f57'],['ԾԱՂԻԿՆԵՐ','Flowers','Цветы','#8a2f55'],['ԳԻՆԻ','Wine bar','Вино','#5a1226'],['ՄԻՐԳ','Fruit','Фрукты','#3f6a24'],['ԳԵՂԵՑԿՈՒԹՅԱՆ ՍՐԱՀ','Beauty salon','Салон красоты','#6c3b5e'],['ՌԵՍՏՈՐԱՆ','Restaurant','Ресторан','#7c2718'],['ՔԱՂՑՐԱՎԵՆԻՔ','Sweets','Сладости','#a3455c'],['ԿՈՇԻԿ','Shoes','Обувь','#4a3a5c'],['ՀՈՒՇԱՆՎԵՐՆԵՐ','Souvenirs','Сувениры','#1f4a57'],['ԲԱՆԿ','Bank','Банк','#1b3560'],['ՄԹԵՐՔ','Food shop','Продукты','#a8361c'],['ՀԱԳՈՒՍՏ','Clothes','Одежда','#26282c'],['ԲՋՋԱՅԻՆ','Phones','Телефоны','#1a5a86'],['ՀՅՈՒՐԱՆՈՑ','Hotel','Гостиница','#6a5426'],['ՕՊՏԻԿԱ','Optics','Оптика','#2d5f74'],['ԱՏԱՄՆԱԲՈՒԺԱՐԱՆ','Dentist','Стоматология','#2e7a86'],['ՏՈՒՐԻԶՄ','Travel','Туризм','#2a6aa0']];
 function signTex(){const w=1024,h=1280,c=cv(w,h),x=c.getContext('2d'),cw=w/2;for(let i=0;i<40;i++){const q=WORDS[i%20],X=(i/20|0)*cw,Y=i%20*64;x.fillStyle=q[3];x.fillRect(X,Y,cw,64);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(X,Y,cw,4);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(X,Y+58,cw,6);x.fillStyle='#fff6e4';x.textBaseline='middle';x.textAlign='center';let f=40;const t=i<20?q[0]:q[1]+'  ·  '+q[2];do x.font=`700 ${f}px "Noto Sans Armenian",system-ui,sans-serif`;while(x.measureText(t).width>cw-40&&(f-=2)>14);x.fillText(t,X+cw/2,Y+32)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 export async function makeStreet(scene,bl,lite){
@@ -70,7 +72,7 @@ export async function makeStreet(scene,bl,lite){
   let ox=1e9,oz=1e9,sg=[],ph='';const T3=new T.Matrix4();
   // a tile brings its own things and takes them along when it goes
   const step=(key,fn)=>{ly=key;try{return fn()}finally{ly=null}},drop=(key,out)=>{for(const[k,l]of items){const n=l.filter(q=>q.ly!==key);n.length?items.set(k,n):items.delete(k)}for(const m of out){scene.remove(m);m.geometry.dispose();const n=far.indexOf(m);if(n>=0)far.splice(n,1)}ox=1e9};
-  return{benches:D.benches,get made(){return made},items,stand,front,step,drop,again(){ox=1e9},update(f){sm.emissiveIntensity=U.uNight.value*.75;
+  return{benches:D.benches,yard(l){for(const[k,x,z,a,r]of l)k?add(k,x,z,a,r):addPost(x,z,r)},get made(){return made},items,stand,front,step,drop,again(){ox=1e9},update(f){sm.emissiveIntensity=U.uNight.value*.75;
     if(Math.hypot(f.x-ox,f.z-oz)>14){ox=f.x;oz=f.z;for(const k in K)K[k].count=0;sg=[];const l=[];for(let i=Math.floor((ox-range)/C);i<=Math.floor((ox+range)/C);i++)for(let j=Math.floor((oz-range)/C);j<=Math.floor((oz+range)/C);j++)for(const q of items.get(i*9999+j)||[]){const d=(q.x-ox)**2+(q.z-oz)**2;if(d<range*range)l.push([d,q])}l.sort((a,b)=>a[0]-b[0]);for(const[,q]of l){const m=K[q.k];if(m.count<cap){m.setMatrixAt(m.count++,q.m);if(q.sg)sg.push(q)}}for(const k in K){K[k].instanceMatrix.needsUpdate=true;K[k].visible=K[k].count>0}
       sg.forEach((q,i)=>{for(let j=0;j<3;j++)lm.setMatrixAt(i*3+j,T3.copy(q.m).multiply(M.makeTranslation(0,3.67-(2-j)*.3+(j===2?0:0),.246)))});lm.count=sg.length*3;lm.instanceMatrix.needsUpdate=true;ph='';for(const m of far){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-ox,s.center.z-oz)<(lite?200:420)+s.radius}}
     const p=light.now();if(p!==ph){ph=p;sg.forEach((q,i)=>{const s=light(q.sg[0],q.sg[1]);for(let j=0;j<3;j++)lm.setColorAt(i*3+j,LC[j][j===s?0:1])});lm.instanceColor.needsUpdate=true}}}}
