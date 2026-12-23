@@ -9,6 +9,21 @@ const TUFF=C(['#dba48e','#d3947a','#cf8f68','#b98474','#8d817c','#a3948b','#dcb4
 const TIN=C(['#7c3b30','#8f4a3a','#9d9f9e','#878b8b','#4f6b58','#6d5145','#a4553f','#5d7383','#8b8780','#a19a90']),GATE=C(['#4c6b57','#3f5c78','#6d3b30','#5b5f63','#7f8f94','#2f4a3e','#8a6a48','#6a7d5b']),DOOR=C(['#6b4530','#54382a','#7c5a40','#4a4f54','#e8e4da','#5f3a2c']),PALE=C(['#f3ece0','#e9dfd0','#d9cabb','#f6f1e8']);
 const DARK=new T.Color('#6f6965'),PIPE=new T.Color('#d2a93c'),IRON=new T.Color('#34383a'),STEP=new T.Color('#a9a29a'),EAVE=new T.Color('#fff6e8'),BRICK=new T.Color('#a5654d'),ROOFG=new T.Color('#8e8b88');
 const HOUSE=10,SHED=11; // facade families; slots are described in facades.js
+// ---- apartment blocks: each district was built in its own years from its own panels, whole neighbourhoods at a time
+export const GLAZE=C(['#e9e4d8','#d6cdbd','#b9c6c4','#8fa3a8','#c79a7c','#a9785a','#d9c08a','#93a58c','#efece4','#c4bdb2']);
+const SC=(k,c,t,end)=>({k,c,t:'#'+new T.Color(t).lerp(new T.Color('#b9ada0'),.42).getHexString(),end}); // sun-faded: design, wall, accent, what is on the blind end wall (0: windows)
+const PLAN=[ // Nor Nork, Avan, Kanaker-Zeytun, Davtashen, Ajapnyak, Malatia-Sebastia, Shengavit, Erebuni are matched by name
+  ['Nor Nork',[SC(12,'#d9d2c6','#b5674a',3),SC(12,'#d6d3cd','#5f8a92',3),SC(14,'#e0d4c0','#c98f55',1),SC(12,'#dcc9b4','#8c5a48',1)]],
+  ['Avan',[SC(14,'#e2dacd','#c07a5c',1),SC(14,'#d8cfc4','#7f9a86',1),SC(13,'#e6dcc8','#b98a5e',0)]],
+  ['Kanaker-Zeytun',[SC(13,'#dcae98','#a86450',0),SC(12,'#dfc3ae','#94604e',3),SC(14,'#d8d0c6','#b7825f',1)]],
+  ['Davtashen',[SC(13,'#e8dcc6','#c08250',0),SC(13,'#dfd8cd','#a45f4c',0),SC(13,'#e4d2b8','#6f8f94',0),SC(14,'#ddd2c2','#d09a5a',1)]],
+  ['Ajapnyak',[SC(13,'#dfb8a2','#b5705a',0),SC(12,'#dad4ca','#c79452',3),SC(12,'#d8c4b2','#7a8f9a',3),SC(14,'#e0d6c8','#ad6a56',1)]],
+  ['Malatia-Sebastia',[SC(12,'#dcd5c8','#6d93a6',3),SC(12,'#e2d6bf','#cf9f4e',3),SC(14,'#d8cabb','#a8604c',1)]],
+  ['Shengavit',[SC(14,'#d6d0c8','#8a9c8a',1),SC(12,'#dccfc0','#b4694f',3),SC(13,'#dcb6a0','#9a5f50',0)]],
+  ['Erebuni',[SC(14,'#e0cfba','#c17f56',1),SC(12,'#d6cec4','#7d8f86',3)]]];
+let zones=null;const zoneAt=(x,z)=>{if(!zones){zones=[];const H=W.biz?.[0];if(!H?.zones)return null;const s=H.zones.map(()=>[]);for(let i=1;i<W.biz.length;i+=3)s[W.biz[i][11]].push(W.biz[i]);zones=new Map;s.forEach((l,k)=>{for(const q of l){const c=Math.floor(q[2]/400)*999+Math.floor(q[3]/400),m=zones.get(c)||{};m[k]=(m[k]||0)+1;zones.set(c,m)}});for(const[c,m]of zones)zones.set(c,+Object.keys(m).sort((a,b)=>m[b]-m[a])[0]);zones.names=H.zones}
+  if(!zones.names)return null;const i=Math.floor(x/400),j=Math.floor(z/400);for(let r=0;r<5;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const v=zones.get((i+a)*999+j+b);if(v!==undefined)return zones.names[v]}return null};
+export function scheme(b){if(b.kk!==undefined)return b.kk;b.kk=null;const s=b.lk?.s,C0=W.C;if(b.sp||s!==5&&s!==4||b.x>C0.x0&&b.x<C0.x1&&b.z>C0.z0&&b.z<C0.z1)return null;const r=rng(Math.floor(b.x/260)*7919+Math.floor(b.z/260)*104729);r();const n=zoneAt(b.x,b.z),P=PLAN.find(p=>p[0]===n)?.[1];if(!P||s===4&&(b.fl!==5||r()>.34))return null;if(s===4)r();return b.kk=P[r()*P.length|0]}
 // a box standing on the wall frame: a along the wall, o out from it
 function frame(p,tx,tz,nx,nz,sd){const P=(a,o)=>[p[0]+tx*a+nx*o,p[1]+tz*a+nz*o];
   const quad=(Q,A,y0,y1,E,y2,y3,n,c,S,us,vb=2)=>{const vt=vb+(y1-y0)/3;Q.q(Q.v(A[0],y0,A[1],n[0],n[1],n[2],0,vb,S,1,sd,0,c),Q.v(A[0],y1,A[1],n[0],n[1],n[2],0,vt,S,1,sd,0,c),Q.v(E[0],y3,E[1],n[0],n[1],n[2],us,vt,S,1,sd,0,c),Q.v(E[0],y2,E[1],n[0],n[1],n[2],us,vb,S,1,sd,0,c))};
@@ -18,7 +33,7 @@ function frame(p,tx,tz,nx,nz,sd){const P=(a,o)=>[p[0]+tx*a+nx*o,p[1]+tz*a+nz*o];
   const bit=(a0,a1,o0,o1,y0,y1,c)=>{const q=P((a0+a1)/2,(o0+o1)/2);trim(TK.cube,q[0],y0,q[1],nx,nz,a1-a0,y1-y0,o1-o0,c)},strip=(Q,a0,a1,o1,y0,y1,c,S=6.2,vb,o0=0)=>{const A=P(a0,o1),B=P(a1,o1),L=(a1-a0)/3;quad(Q,A,y0,y1,B,y0,y1,[nx,0,nz],c,S,L,vb);const v=[P(a1,o0),B,A,P(a0,o0)].map((q,k)=>Q.v(q[0],y1,q[1],0,1,0,k<2?L:0,2,S,1,sd,0,c));Q.q(v[3],v[2],v[1],v[0])};
   return{P,box,bit,strip}}
 // one picture of a facade family, stretched over a piece of wall
-const tile=(Q,A,B2,y0,y1,n,fam,slot,m,fl,FL,sd,kind,c,t)=>{const u=slot+8*m,k=Q.tr;Q.tr=t;const V=(P,y,U,v)=>Q.v(P[0],y,P[1],n[0],0,n[1],U,v,9+fam,FL,sd,kind,c);Q.q(V(A,y0,u+.003,fl+.003),V(A,y1,u+.003,fl+.997),V(B2,y1,u+.997,fl+.997),V(B2,y0,u+.997,fl+.003));Q.tr=k};
+export const tile=(Q,A,B2,y0,y1,n,fam,slot,m,fl,FL,sd,kind,c,t,up=1)=>{const u=slot+8*m,k=Q.tr;Q.tr=t;const V=(P,y,U,v)=>Q.v(P[0],y,P[1],n[0],0,n[1],U,v,9+fam,FL,sd,kind,c);Q.q(V(A,y0,u+.003,fl+.003),V(A,y1,u+.003,fl+up-.003),V(B2,y1,u+.997,fl+up-.003),V(B2,y0,u+.997,fl+.003));Q.tr=k};
 const lerp2=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
 // ---- roofs. A roof is one or two rectangles in the house's own axes, each hipped or gabled, with eaves
 function rectRoof(B,O,u0,u1,v0,v1,y,kind,rc,wc,sd,rise,ov){ // O: local -> world
@@ -106,8 +121,11 @@ function public_(b,B,D){const sd=b.seed,r=rng(sd*5+1),{all,front}=sides(b,4),FL=
     if(dj>=0&&nb>1){const m=(dj+.5)*w;for(let k=0;k<3;k++)F.bit(m-2,m+2,0,2.2-k*.34,b.lo-.6,y0-.22+k*.11,STEP);const t=y0+Math.min(3,fh-.1);F.box(D,m-2.1,m+2.1,0,2,t,t+.25,tr,6.2,true);for(const a of[m-1.9,m+1.7])F.bit(a,a+.2,1.65,1.85,y0-.1,t,tr)}}
   holes(b,B,0,FL,sd,wc);flat(b,B,ROOFG)}
 // the doors on the yard side of the apartment blocks, with a canopy, a bench and a coloured frame
-export function entrances(b,B,D){if(b.fl<4||!b.front)return;const sd=b.seed,r=rng(sd*3+11),[,,fx,fz]=b.front,c=pick(TIN,r),d=pick(GATE,r),wc=new T.Color('#cfc6b8');let s=null;for(const q of sides(b,12).all)if(!q.shut&&q.L>12&&(!s||q.L*(1.2-q.nx*fx-q.nz*fz)>s.L*(1.2-s.nx*fx-s.nz*fz)))s=q;if(!s)return;
-  const F=frame(s.p,s.tx,s.tz,s.nx,s.nz,sd),n=Math.max(1,Math.min(8,Math.round(s.L/19))),y0=b.y0;for(let i=0;i<n;i++){const m=(i+.5)*s.L/n,q=F.P(m,3);if(onRoad(q[0],q[1],.4,0)||buildingAt(q[0],q[1]))continue;
-    F.box(D,m-1.5,m-1.3,0,1.7,b.lo-.5,y0+2.75,wc);F.box(D,m+1.3,m+1.5,0,1.7,b.lo-.5,y0+2.75,wc);F.box(D,m-1.8,m+1.8,0,2.1,y0+2.75,y0+2.95,c,6.2,true);F.box(D,m-1.3,m+1.3,0,2.2,b.lo-.5,y0+.08,STEP);tile(D,F.P(m-1.3,.06),F.P(m+1.3,.06),y0+.05,y0+2.75,[s.nx,s.nz],HOUSE,2,i+1,0,1,sd,4,wc,d);
+export function entrances(b,B,D){if(b.fl<4||!b.front)return;const K=scheme(b),sd=b.seed,r=rng(sd*3+11),[,,fx,fz]=b.front,c=K?new T.Color(K.t):pick(TIN,r),d=pick(GATE,r),wc=new T.Color('#cfc6b8');let s=null;for(const q of sides(b,12).all)if(!q.shut&&q.L>12&&(!s||q.L*(1.2-q.nx*fx-q.nz*fz)>s.L*(1.2-s.nx*fx-s.nz*fz)))s=q;if(!s)return;
+  const F=frame(s.p,s.tx,s.tz,s.nx,s.nz,sd),n=Math.max(1,Math.min(8,Math.round(s.L/19))),y0=b.y0,FL=b.fl,S=b.lk?.s,nb=Math.max(1,Math.round(s.L/(S===4?3.2:3.4))),w=s.L/nb,per=(S===4?[3,4,3,5]:[2,3,3,4])[sd%4],off=nb>>1,fh=(b.h-(S===4?.5:1.1))/FL,isF=s.nx*fx+s.nz*fz>.99,used=new Set();
+  for(let i=0;i<n;i++){let j=Math.floor((i+.5)*nb/n);if((((j-off)%per)+per)%per===0)j=j+1<nb?j+1:j-1;if(j<0||used.has(j))continue;used.add(j);const m=(j+.5)*w,q=F.P(m,3);if(onRoad(q[0],q[1],.4,0)||buildingAt(q[0],q[1]))continue;
+    F.box(D,m-1.5,m-1.3,0,1.7,b.lo-.5,y0+2.6,wc);F.box(D,m+1.3,m+1.5,0,1.7,b.lo-.5,y0+2.6,wc);F.box(D,m-1.8,m+1.8,0,2.1,y0+2.6,y0+2.8,c,6.2,true);F.box(D,m-1.3,m+1.3,0,2.2,b.lo-.5,y0+.08,STEP);tile(D,F.P(m-1.3,.06),F.P(m+1.3,.06),y0+.05,y0+2.6,[s.nx,s.nz],HOUSE,2,i+1,0,1,sd,4,wc,d);
+    // stairs behind glass blocks all the way up, and the lift room above them
+    if(K&&FL>4){tile(B,F.P(m-w/2+.02,.05),F.P(m+w/2-.02,.05),y0+fh,y0+fh*FL,[s.nx,s.nz],15,2,j,1,FL,sd,3,wc,c,FL-1);if(FL>6){const o=F.P(m,-4);if(buildingAt(o[0],o[1])===b)F.box(B,m-2.4,m+2.4,-6,-1.6,b.top-.3,b.top+2.7,i%2?wc:c,6.2)}}
     F.bit(m+1.9,m+3.6,.9,1.35,y0+.4,y0+.48,BRICK);for(const a of[m+2,m+3.4])F.bit(a,a+.1,.95,1.3,b.lo-.4,y0+.4,IRON)}}
 export function low(b,B,D,E,lite,Y){if(b.sp||b.lk||b.fl>3)return false;const k=b.st;if(k===4)house(b,B,D,E,lite,Y);else if(k===5&&b.fl<3)shed(b,B,D,lite);else if(k===6&&b.fl<4)public_(b,B,D);else return false;return true}

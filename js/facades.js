@@ -6,14 +6,15 @@ import {W,rng,clamp,nearestRoad,edgesNear,buildingAt} from './core.js';
 import {cv} from './ground.js';
 import {trim,KIND as TK} from './trim.js';
 import {ICON,church} from './icons.js';
+import {tile,scheme,GLAZE} from './yards.js';
 const N=256;
 export const AT={n:256}; // pixels per drawn tile; everything is drawn in units of 256
 export const sheet=()=>{const c=cv(AT.n),x=c.getContext('2d',{willReadFrequently:true});x.scale(AT.n/N,AT.n/N);return x};
 // slots per family: ground, shop, middle, top, accent middle, accent top, gate, first floor
-export const SETS={1:[0,1,2,3,4,4,5,2],2:[0,1,2,3,4,5,7,6],3:[0,1,2,3,4,4,0,2],4:[0,1,2,2,3,3,4,2],5:[0,1,2,2,3,3,0,2],6:[0,1,2,4,3,3,0,5],7:[0,1,2,3,4,4,0,2],9:[0,1,2,3,4,3,5,2],10:[0,1,2,3,4,5,6,7],11:[0,1,2,3,4,5,6,7]};
-const COUNT={1:6,2:8,3:5,4:5,5:4,6:6,7:5,9:6,10:8,11:8},BASE={};let nT=0;for(const k in COUNT){BASE[k]=nT;nT+=COUNT[k]}
+export const SETS={1:[0,1,2,3,4,4,5,2],2:[0,1,2,3,4,5,7,6],3:[0,1,2,3,4,4,0,2],4:[0,1,2,2,3,3,4,2],5:[0,1,2,2,3,3,0,2],6:[0,1,2,4,3,3,0,5],7:[0,1,2,3,4,4,0,2],9:[0,1,2,3,4,3,5,2],10:[0,1,2,3,4,5,6,7],11:[0,1,2,3,4,5,6,7],12:[0,1,2,2,3,3,0,2],13:[0,1,2,2,3,3,0,2],14:[0,1,2,2,3,3,0,2],15:[0,1,2,3,4,5,6,7]};
+const COUNT={1:6,2:8,3:5,4:5,5:4,6:6,7:5,9:6,10:8,11:8,12:4,13:4,14:4,15:8},BASE={};let nT=0;for(const k in COUNT){BASE[k]=nT;nT+=COUNT[k]}
 export const EXTRA=nT;
-export const table=first=>{const a=new Float32Array(96);for(const k in SETS)SETS[k].forEach((v,i)=>a[k*8+i]=first+BASE[k]+v);return a};
+export const table=first=>{const a=new Float32Array(128);for(const k in SETS)SETS[k].forEach((v,i)=>a[k*8+i]=first+BASE[k]+v);return a};
 export function drawFacade(l){let st=1;for(const k in BASE)if(l>=BASE[k])st=+k;return draw(st,l-BASE[st])}
 function draw(st,va){
   const a=sheet(),h=sheet(),r=rng(st*31+va*7+5);
@@ -106,6 +107,22 @@ function draw(st,va){
     if(va===5){R(20,30,216,226,g(248),196,TRIM);R(32,44,192,212,'#4a4f53',100,OWN);for(let i=0;i<4;i++)R(38+i*47,90,40,160,'#2b3640',44,OWN,255);R(38,52,180,32,'#2b3640',44,OWN,255);for(const x of[122,132])R(x,150,4,36,'#d5d7d6',214,OWN)}
     if(va===6){R(82,58,92,198,g(196),150,TRIM);R(90,66,76,190,g(230),128,TRIM);R(150,160,8,14,'#2b2c2d',210,OWN);dark(90,66,76,20,.4)}
     if(va===7){R(10,40,236,196,g(246),180,TRIM);R(20,50,216,176,'#3c4044',100,OWN);for(let i=0;i<3;i++)R(26+i*70,56,64,164,'#2b3640',44,OWN,255);sill(8,226,240)}}
+  // apartment blocks by district: 12 panels with a coloured apron, 13 ribs and coloured strips, 14 pebble panels with a relief. Slots: ground, shop, middle, loggia
+  if(st>=12&&st<=14){const fr='#eceae4',seam=()=>{stone(st===13?64:128,st===13?128:256,26,10,3,150);for(let i=0;i<(st===14?900:260);i++){const q=r();a.fillStyle=`rgba(${q<.5?'60,50,46':'255,250,242'},${st===14?.16:.07})`;a.fillRect(r()*N,r()*N,st===14?2:3+r()*8,st===14?2:1+r()*4)}for(let i=0;i<4;i++){a.fillStyle='rgba(50,42,38,.06)';a.fillRect(r()*N,190,3+r()*8,66)}};seam();
+    if(va===0){pane(58,70,140,104,'#77726b',{mul:2,tr:0});for(let i=0;i<9;i++)R(64+i*15.5,74,3,96,'#3f4143',160,OWN);sill(50,174,156);R(0,0,N,14,g(248),208,TRIM);mud()}
+    if(va===1){shop('#54585c',6);mud()}
+    if(va===2){if(st===12){R(30,40,196,206,g(246),158,WALL);R(38,176,180,62,g(236),130,TRIM);for(let i=1;i<6;i++)R(38+i*30,176,2,62,g(196),110,TRIM);pane(44,50,168,116,fr,{mul:2,tr:0,cur:.85});R(34,166,188,9,g(252),204,WALL)}
+      if(st===13){R(34,0,188,N,g(228),104,TRIM);for(const x of[0,222])R(x,0,34,N,g(250),206,WALL);pane(48,54,160,122,fr,{mul:1,tr:.3,cur:.85});R(42,176,172,9,g(255),196,WALL);for(let i=0;i<5;i++)R(56+i*31,196,20,48,g(206),134,TRIM)}
+      if(st===14){R(36,34,184,152,g(250),186,WALL);pane(50,48,156,126,fr,{mul:2,tr:0,cur:.85});R(20,196,216,48,g(224),146,TRIM);for(let i=0;i<5;i++)both(c=>{const X=42+i*43;c.moveTo(X,200);c.lineTo(X+18,220);c.lineTo(X,240);c.lineTo(X-18,220)},g(250),190,0,TRIM)}}
+    if(va===3){R(0,8,N,248,g(118),46);dark(0,8,N,130,.55);pane(20,46,104,210,fr,{mul:1,tr:0});pane(136,46,98,132,fr,{mul:1,tr:0});dark(0,8,N,60,.35);R(0,0,N,9,g(252),220,TRIM);for(const x of[0,244])R(x,0,12,N,g(250),220,st===13?TRIM:WALL)}}
+  // parts of blocks: 0 blind panel, 1 relief rosette, 2 stair window of glass blocks, 3 coloured panel, 4 bathroom window, 5 white glazed balcony, 6 wooden glazed balcony, 7 pierced screen
+  if(st===15){stone(128,256,20,8,3,150);for(let i=0;i<300;i++){a.fillStyle=`rgba(${r()<.5?'60,50,46':'255,250,242'},.07)`;a.fillRect(r()*N,r()*N,3+r()*8,1+r()*4)}
+    if(va===1){R(16,16,224,224,g(232),146,TRIM);both(c=>c.arc(128,128,96,0,7),g(248),196,0,TRIM);both(c=>c.arc(128,128,84,0,7),g(206),134,0,TRIM);for(let k=0;k<8;k++){const t=k/8*6.283;both(c=>{c.moveTo(128,128);c.quadraticCurveTo(128+Math.cos(t+.5)*62,128+Math.sin(t+.5)*62,128+Math.cos(t+.1)*82,128+Math.sin(t+.1)*82);c.quadraticCurveTo(128+Math.cos(t)*44,128+Math.sin(t)*44,128,128)},g(252),204,0,TRIM)}}
+    if(va===2){R(20,0,216,N,g(236),180,TRIM);for(let y=0;y<8;y++)for(let x=0;x<6;x++){const v=120+r()*60|0;R(30+x*33,y*32+2,31,28,`rgb(${v*.72|0},${v*.82|0},${v*.83|0})`,96+r()*20,OWN,120)}R(20,116,216,14,g(252),206,TRIM)}
+    if(va===3){R(6,4,244,248,g(236),140,TRIM);for(let i=1;i<4;i++)R(6+i*61,4,3,248,g(196),116,TRIM)}
+    if(va===4){R(92,64,72,72,g(246),178,TRIM);pane(98,70,60,60,'#eceae4',{mul:0,tr:0,cur:1})}
+    if(va===5||va===6){const f=va===5?'#f1f0ec':'#8a6a4a';R(0,0,N,N,f,130,va===5?OWN:TRIM);R(0,150,N,98,g(226),118,TRIM);for(let i=1;i<9;i++)R(i*28.4,150,2,98,g(186),100,TRIM);const n=va===5?4:6,w=N/n;for(let i=0;i<n;i++){R(i*w+4,12,w-8,va===5?128:86,'#33414c',50,OWN,255);if(va===6)R(i*w+4,104,w-8,38,'#33414c',50,OWN,255);if(r()<.65){a.fillStyle=`rgba(${['232,224,208','206,190,170','190,204,206'][r()*3|0]},.72)`;const q=20+r()*70;a.fillRect(i*w+6,14,w-12,q)}}R(0,142,N,9,f,196,va===5?OWN:TRIM);R(0,246,N,10,g(250),190,TRIM)}
+    if(va===7){R(0,0,N,N,'#2f2c2b',30,OWN);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const X=x*64+32,Y=y*64+32;both(c=>{c.rect(X-32,Y-32,64,8);c.rect(X-32,Y-32,8,64)},g(244),190,0,TRIM);both(c=>{c.moveTo(X+4,Y-20);c.lineTo(X+28,Y+4);c.lineTo(X+4,Y+28);c.lineTo(X-20,Y+4)},g(236),176,0,TRIM)}}}
   return[a.getImageData(0,0,AT.n,AT.n).data,h.getImageData(0,0,AT.n,AT.n).data]}
 
 // how each family is built: bay width, storey height, extra height on top, cornice depth and height
@@ -127,16 +144,19 @@ export class Rails{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=
 export function stoneGeo(B,g,M,col,sd,kind=6){const q=g.parameters||{},box=g.type==='BoxGeometry',ex=g.type==='ExtrudeGeometry',su=box?Math.max(q.width,q.depth)/3:ex?.33:g.type==='CylinderGeometry'?Math.max(1,Math.round(q.radiusTop*2)):1.2,sv=box?q.height/3:ex?.33:q.height?q.height/3:1.2,v0=kind===3?3:1.2;g.applyMatrix4(M);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,o=B.k;for(let i=0;i<p.count;i++)B.v(p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i),(u?u.getX(i):0)*su,(u?u.getY(i):0)*sv+v0,kind,kind===3?60:1,sd,0,col);if(g.index)for(let i=0;i<g.index.count;i++)B.i.push(o+g.index.getX(i));else for(let i=0;i<p.count;i++)B.i.push(o+i);g.dispose()}
 const M=new T.Matrix4(),X=new T.Vector3(),Y=new T.Vector3(0,1,0),Z=new T.Vector3();
 export function dress(b,B,D,E,R,lite){
-  const{s,f:ft}=b.lk,f=F[s],sd=b.seed,col=pale(b.lk.c).offsetHSL((sd%13-6)*.0012,0,(sd%17-8)*.004),tr=b.lk.t?pale(b.lk.t):new T.Color().copy(col).lerp(wt,s===1?.12:s===4?.1:s===5?.62:s===7?.4:.2),FL=b.fl,fh=(b.h-f.ex)/FL,top=b.top,arched=ft.includes('a')||(!ft&&(s===1?sd%3===0:s===2?sd%4<2:s===9&&sd%2)),plain=ft.includes('N');
+  const K=scheme(b),{s,f:ft}=b.lk,f=F[s],sd=b.seed,col=pale(K?K.c:b.lk.c).offsetHSL((sd%13-6)*.0012,0,(sd%17-8)*.004),tr=K?new T.Color(K.t):b.lk.t?pale(b.lk.t):new T.Color().copy(col).lerp(wt,s===1?.12:s===4?.1:s===5?.62:s===7?.4:.2),FL=b.fl,fh=(b.h-f.ex)/FL,top=b.top,arched=ft.includes('a')||(!ft&&(s===1?sd%3===0:s===2?sd%4<2:s===9&&sd%2)),plain=ft.includes('N');
   let per=plain?0:f.per;if(s===2)per=[4,5,4,6][sd%4];if(s===4)per=[3,4,3,5][sd%4];if(s===5)per=[2,3,3,4][sd%4];if(s===7)per=[3,4,5,0][sd%4];if(s===1&&FL<2)per=0;
-  const st=s===8?3:9+s,sh=s===8?.6:Math.min(.96,f.sh)+(arched?1:0)+2*per,y0=b.y0;B.tr=tr;
+  const st=s===8?3:9+(K?K.k:s),sh=s===8?.6:Math.min(.96,f.sh)+(arched?1:0)+2*per,y0=b.y0;B.tr=tr;
   if(ft.includes('X')){church(b,(g,m,c,k)=>stoneGeo(B,g,m,c,sd,k),ft.includes('t')?1.25:1,pale);return true}
   // which side looks at the street
   const r0=b.rings[0];let fi=-1,fs=-1;const own=b.str?edgesNear(b.x,b.z,90).filter(e=>e.nm>=0&&W.names[e.nm][0]===b.str):[],toOwn=(x,z)=>{let m=1e9;for(const e of own)for(let i=1;i<e.p.length;i++){const a=e.p[i-1],q=e.p[i],dx=q[0]-a[0],dz=q[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));m=Math.min(m,Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z))}return m};for(let i=0;i<r0.length;i++){const p=r0[i],q=r0[(i+1)%r0.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<7)continue;const mx=(p[0]+q[0])/2,mz=(p[1]+q[1])/2,nx=(q[1]-p[1])/L,nz=-(q[0]-p[0])/L,g=buildingAt(mx+nx*5,mz+nz*5);let k=L/(g&&g!==b?90:g?60:1);const e=nearestRoad(mx+nx*8,mz+nz*8,5,60);if(e){const c=e.e?.c??4;k/=(6+(e.d??30))*(c<4?1:c<5?1.6:2.6)}else k/=80;if(own.length){const d1=toOwn(mx,mz),d2=toOwn(mx+nx*4,mz+nz*4);if(d2<d1-1.5&&d1<90)k=Math.max(k,L*3/(4+d1))}if(k>fs){fs=k;fi=i;b.front=[mx,mz,nx,nz,L]}}
+  const long=Math.max(...r0.map((p,i)=>{const q=r0[(i+1)%r0.length];return Math.hypot(q[0]-p[0],q[1]-p[1])}));
   for(const r of b.rings){const n=r.length,nr=r.map((p,i)=>{const z=r[(i+1)%n],L=Math.hypot(z[0]-p[0],z[1]-p[1])||1;return[(z[1]-p[1])/L,-(z[0]-p[0])/L,L]});
     const mit=(j,o)=>{const q=nr[(j-1+n)%n],w=nr[j%n],P=r[j%n],dd=1+q[0]*w[0]+q[1]*w[1],kk=dd>.35?1/dd:1;return[P[0]+(q[0]+w[0])*kk*o,P[1]+(q[1]+w[1])*kk*o]};
     for(let i=0;i<n;i++){const p=r[i],z=r[(i+1)%n],[nx,nz,L]=nr[i],win=L>2.2&&!ft.includes('B'),nb=win?Math.max(1,Math.round(L/f.bw)):L/3,S=win?st:6,c0=64-(nb>>1),u0=win&&s!==8?c0:0,v0=(b.lo-1-y0)/fh,v1=b.h/fh,tx=(z[0]-p[0])/L,tz=(z[1]-p[1])/L;
-      const V=(P,y,u,v)=>B.v(P[0],y,P[1],nx,0,nz,u,v,S,FL,sd,sh,col);B.q(V(p,b.lo-1,u0,v0),V(p,top,u0,v1),V(z,top,u0+nb,v1),V(z,b.lo-1,u0+nb,v0));
+      const V=(P,y,u,v)=>B.v(P[0],y,P[1],nx,0,nz,u,v,S,FL,sd,sh,col);const end=K&&K.end&&FL>6&&r===r0&&i!==fi&&L>6&&L<17&&L<long*.62; // the blind end of a panel block, with a painted or carved strip
+      if(end){const m=Math.max(3,Math.round(L/3.6)),pt=j=>[p[0]+tx*L*j/m,p[1]+tz*L*j/m];tile(B,p,z,b.lo-1,y0+.01,[nx,nz],15,0,0,0,FL,sd,3,col,tr);for(let j=0;j<m;j++)tile(B,pt(j),pt(j+1),y0,top,[nx,nz],15,j===m>>1||m%2===0&&j===(m>>1)-1?K.end:j===0||j===m-1?(sd%3?0:4):0,j+1,0,FL,sd,3,col,tr,FL)}
+      else B.q(V(p,b.lo-1,u0,v0),V(p,top,u0,v1),V(z,top,u0+nb,v1),V(z,b.lo-1,u0+nb,v0));
       if(L>.6){const ring=(y0,y1,o,c=tr,low)=>{const A=mit(i,o),e=mit(i+1,o),U=nb,k=.35*Math.min(1,(y1-y0));m1.copy(c);const w=(P,y,a,b2,c2,u,v)=>B.v(P[0],y,P[1],a,b2,c2,b2?u:u*f.bw/3,b2?v:(y-y0)/3-40,6,1,sd,0,m1);
           if(!low)B.q(w(p,y0,0,-1,0,0,0),w(A,y0+k,0,-1,0,0,.2),w(e,y0+k,0,-1,0,U,.2),w(z,y0,0,-1,0,U,0));B.q(w(A,y0+k,nx,0,nz,0,-1),w(A,y1,nx,0,nz,0,-.9),w(e,y1,nx,0,nz,U,-.9),w(e,y0+k,nx,0,nz,U,-1));B.q(w(A,y1,0,1,0,0,.1),w(p,y1,0,1,0,0,.3),w(z,y1,0,1,0,U,.3),w(e,y1,0,1,0,U,.1))};
         ring(top-f.ch,top+.06,f.co);
@@ -147,7 +167,7 @@ export function dress(b,B,D,E,R,lite){
         if(s===5&&FL>3){ring(y0+fh-.15,y0+fh+.35,1.1)}
         if(s===3)ring(y0+fh-.1,y0+fh+.14,.18)}
       if((s===1||s===2||s===4||s===9)&&L>9&&r===r0){m1.set(sd%3?'#8d8a86':'#6a4a3e');for(const a of L>30?[.35,L/2,L-.35]:[.35]){const X=p[0]+tx*a+nx*.1,Z2=p[1]+tz*a+nz*.1,c=(u,o2,y,n0,n1)=>D.v(X+tx*u+nx*o2,y,Z2+tz*u+nz*o2,n0,0,n1,0,0,6,1,sd,0,m1),bt=b.lo-.3,tp=top-f.ch;D.q(c(-.07,.09,bt,nx,nz),c(-.07,.09,tp,nx,nz),c(.07,.09,tp,nx,nz),c(.07,.09,bt,nx,nz));D.q(c(-.07,-.08,bt,-tx,-tz),c(-.07,-.08,tp,-tx,-tz),c(-.07,.09,tp,-tx,-tz),c(-.07,.09,bt,-tx,-tz));D.q(c(.07,.09,bt,tx,tz),c(.07,.09,tp,tx,tz),c(.07,-.08,tp,tx,tz),c(.07,-.08,bt,tx,tz))}}
-      if(r!==r0||L<7)continue;
+      if(r!==r0||L<7||end)continue;
       // cornice blocks and the clutter of lived-in walls; kept apart and drawn only close by
       const rt=rng(sd*31+i),PT=(a,o)=>[p[0]+tx*a+nx*o,p[1]+tz*a+nz*o],bw0=L/nb;stoneC.copy(tr).lerp(col,.45).multiplyScalar(.86);
       if(s===1||s===2||s===9||(s===6&&sd%2)){const big=s!==1,gap=big?bw0/Math.max(2,Math.round(bw0/1.15)):bw0/Math.max(3,Math.round(bw0/.62)),yb=top-f.ch-(s===2?.3:0)+.02,k=Math.max(1,Math.round(L/gap));for(let j=0;j<=k;j++){const[x,zz]=PT(Math.min(L-.12,Math.max(.12,j*L/k)),0);trim(TK.block,x,yb,zz,nx,nz,big?.24:.2,big?.62:.34,f.co*.86,stoneC)}}
@@ -161,7 +181,7 @@ export function dress(b,B,D,E,R,lite){
         if(s===1&&FL>1){for(let y=1;y<Math.min(FL,3);y++){const Y0=y0+y*fh+.05;slab(a0-.15,a1+.15,1.05,Y0,tr);for(const a of[a0+.2,a1-.2]){const[x,zz]=P(a,0);trim(TK.block,x,Y0-.18,zz,nx,nz,.24,.75,.85,stoneC)}if(rt()<.35){const[x,zz]=P((a0+a1)/2,1.02);trim(TK.box,x,Y0+.95,zz,nx,nz,bwid*.7,1,1,'#ffffff')}rail(a0-.1,a1+.1,1,Y0,0,m1.set('#2b2826'))}}
         else if(s===2){for(let y=1;y<FL;y++)if((y+sd+(j/per|0))%2||FL<5){const Y0=y0+y*fh+.04;slab(a0+.1,a1-.1,1.05,Y0,tr);for(const a of[a0+.45,a1-.45]){const[x,zz]=P(a,0);trim(TK.block,x,Y0-.18,zz,nx,nz,.26,.8,.85,stoneC)}if(rt()<.3){const[x,zz]=P((a0+a1)/2,1);trim(TK.box,x,Y0+.95,zz,nx,nz,bwid*.62,1,1,'#ffffff')}rail(a0+.15,a1-.15,.98,Y0,1,tr)}}
         else if(s===4||s===5){for(let y=1;y<FL;y++){const rr=R();if(rr<.06)continue;const Y0=y0+y*fh,d=s===5?1.35:1.15,w=s===5?0:.12;m1.copy(s===5?tr:col);if(s===4)m1.multiplyScalar(.96);if(rr>.86)m1.set(['#b7c4c2','#c98e74','#e2d9c8','#8fa6a4','#d3b48c'][R()*5|0]);const c=m1.clone();flat(D,a0+w,a1-w,0,d,Y0-.2,-1,c);flat(D,a0+w,a1-w,0,d,Y0,1,c);
-            if(rr>.7){pan(a0+w,a1-w,d,Y0,1,c);face(D,P(a0+w,d),P(a1-w,d),Y0+1,Y0+fh-.2,[nx,nz],3,wt,1,.15,.8)}else if(s===4&&rr<.3){slab(a0+w,a1-w,d,Y0,c);rail(a0+w,a1-w,d-.05,Y0,0,m1.set('#4a4b4d'))}else pan(a0+w,a1-w,d,Y0,1.02,c);
+            if(rr>.7){pan(a0+w,a1-w,d,Y0,1,c);const g=GLAZE[R()*GLAZE.length|0],sl=R()<.62?5:6,Y1=Y0+fh-.22;tile(D,P(a0+w,d+.02),P(a1-w,d+.02),Y0,Y1,[nx,nz],15,sl,j+1,y,FL,sd,4,c,g);tile(D,P(a0+w,0),P(a0+w,d+.02),Y0,Y1,[-tx,-tz],15,sl,j+2,y,FL,sd,4,c,g);tile(D,P(a1-w,d+.02),P(a1-w,0),Y0,Y1,[tx,tz],15,sl,j+3,y,FL,sd,4,c,g)}else if(s===4&&rr<.3){slab(a0+w,a1-w,d,Y0,c);rail(a0+w,a1-w,d-.05,Y0,0,m1.set('#4a4b4d'))}else pan(a0+w,a1-w,d,Y0,1.02,c);
             if(rr>.4&&rr<.5){let o=a0+.3;for(let l=0;l<4;l++){m1.set(['#fff','#c14f55','#5d86b0','#e8c35a','#8aa36c'][R()*5|0]);face(D,P(o,d+.2),P(o+.42,d+.2),Y0+.2+R()*.3,Y0+1,[nx,nz],6,m1);o+=.6}}}}
         else if((s===6||s===7)&&FL>4&&L>12){const Y0=y0+2*fh+.1,Y1=y0+(FL-1)*fh-.1,d=s===6?.75:1,q=(A,e,U,n0)=>{const u=c0+j,w=(P2,y,uu,v)=>B.v(P2[0],y,P2[1],n0[0],0,n0[1],uu,v,st,FL,sd,sh,col);B.q(w(A,Y0,u,2),w(A,Y1,u,FL-1),w(e,Y1,u+U,FL-1),w(e,Y0,u+U,2))};q(P(a0,d),P(a1,d),1,[nx,nz]);q(P(a0,0),P(a0,d),.3,[-tx,-tz]);q(P(a1,d),P(a1,0),.3,[tx,tz]);flat(B,a0,a1,0,d,Y0,-1,tr);flat(B,a0,a1,0,d,Y1,1,tr)}}
       if(!isF)continue;
