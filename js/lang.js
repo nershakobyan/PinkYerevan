@@ -548,6 +548,8 @@ It is wrecked. Only the owner can repair it.|Ավերված է։ Միայն տե
 You|Դու|Ты
 Join|Միանալ|Вступить
 Colour|Գույն|Цвет
+Snow on the road|Ճանապարհին ձյուն է|На дороге снег
+Brake early and turn gently|Շուտ արգելակիր և մեղմ թեքվիր|Тормози заранее и поворачивай плавно
 Camera: driver|Տեսախցիկ՝ ղեկից|Камера: из салона
 Camera: film|Տեսախցիկ՝ կինո|Камера: кино
 Let go and the car drives itself|Բաց թող ղեկը, մեքենան ինքը կվարի|Отпусти руль, машина поедет сама

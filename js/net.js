@@ -17,7 +17,7 @@ import {cv} from './ground.js';
 import {fx} from './audio.js';
 export const ticks=[],hooks=[]; // called once with database access when the player is online
 export const N={on:false,uid:null,names:new Map(),players:new Map(),state:CONFIG?'off':'none',attack:null,ready:false,google:false,paused:false};
-const V='https://www.gstatic.com/firebasejs/13.5.1/',CELL=500,SHIELD=600000,cell=(x,z)=>Math.floor(x/CELL)+50+'_'+(Math.floor(z/CELL)+50);
+const V=window.DESK?'/vendor/':'https://www.gstatic.com/firebasejs/13.5.1/',CELL=500,SHIELD=600000,cell=(x,z)=>Math.floor(x/CELL)+50+'_'+(Math.floor(z/CELL)+50);
 let F,db,off=0,scene,FX,cellNow=null,subs=new Map(),sendT=0,last='',idle=0,shots=0,boom=null,tries=0,alertT=-99,beat=0,hitT=new Map();
 const now=()=>Date.now()+off,ref=p=>F.ref(db,p),me=()=>N.uid;
 export function initNet(s,fxs){scene=s;FX=fxs}
@@ -25,7 +25,7 @@ let AU,au,loading=null;
 // Firebase loads early, so the Google button works on the name screen. Nobody is signed in by this.
 export function prepare(){return loading??=(async()=>{const[app,auth,d]=await Promise.all(['app','auth','database'].map(k=>import(V+`firebase-${k}.js`)));F=d;AU=auth;const a=app.initializeApp(CONFIG);au=auth.getAuth(a);db=d.getDatabase(a);if(CONFIG.test){auth.connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true});d.connectDatabaseEmulator(db,'127.0.0.1',9000)}await au.authStateReady();N.google=!!au.currentUser&&!au.currentUser.isAnonymous;N.ready=true})().catch(e=>{loading=null;throw e})}
 const why=e=>{const c=e.code||'';if(/popup-closed|cancelled-popup/.test(c))return;toast('Could not sign in',/operation-not-allowed|unauthorized-domain/.test(c)?'Google sign-in is not set up yet':/popup-blocked/.test(c)?'Allow pop-ups and try again':'Try again later',5);console.warn('sign in',c||e.message)};
-const popup=link=>{const p=new AU.GoogleAuthProvider();if(CONFIG.test){const c=AU.GoogleAuthProvider.credential(window.TESTID);return link?AU.linkWithCredential(au.currentUser,c):AU.signInWithCredential(au,c)}p.setCustomParameters({prompt:'select_account'});return link?AU.linkWithPopup(au.currentUser,p):AU.signInWithPopup(au,p)};
+const popup=link=>{const p=new AU.GoogleAuthProvider();if(CONFIG.test){const c=AU.GoogleAuthProvider.credential(window.TESTID);return link?AU.linkWithCredential(au.currentUser,c):AU.signInWithCredential(au,c)}if(window.DESK)return DESK.signIn(document.documentElement.lang).then(t=>{if(!t)throw Object.assign(Error('closed'),{code:'auth/popup-closed'});const c=AU.GoogleAuthProvider.credential(t.idToken,t.accessToken);return link?AU.linkWithCredential(au.currentUser,c):AU.signInWithCredential(au,c)});p.setCustomParameters({prompt:'select_account'});return link?AU.linkWithPopup(au.currentUser,p):AU.signInWithPopup(au,p)};
 const fetchSave=async uid=>{const s=await F.get(ref('save/'+uid));return s.val()};
 // open an online save here. A new time stamp makes any other open device pause
 async function take(uid,r){N.paused=true;const t=Math.round(now());await F.set(ref('save/'+uid),{v:r.v,t});adopt(r.v,uid,t);location.reload()}

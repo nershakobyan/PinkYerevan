@@ -41,6 +41,6 @@ export function makeWeather(scene,few){
       n.wet=first?g.wet:damp(n.wet,g.wet,g.wet>n.wet?.12:.03,dt);n.white=first?g.white:damp(n.white,g.white,g.white>n.white?.05:.06,dt);if(first)wx.set=true;
       wait-=dt;if(n.storm>.5&&wait<0){wait=7+Math.random()*16;bolt=1;boom=.5+Math.random()*2.6}bolt=Math.max(0,bolt-dt*3.2);if(boom>0&&(boom-=dt)<=0)fx.thunder(.5+Math.random()*.5);
       env.cloud=n.cloud;env.fog=n.fog;env.bolt=bolt*(.55+.45*Math.sin(bolt*24));U.uWet.value=n.wet;U.uSnow.value=n.white;U.uRain.value=n.rain;env.gloom=clamp(sstep(.75,1,n.cloud)*.45+n.fog*.8+n.rain*.25);
-      S.slick=clamp(n.wet*.2+n.white*.24-n.wet*n.white*.12,0,.4);rainSound(n.rain,n.wind);
+      S.snow=S.indoor?0:sstep(.12,.7,n.white);S.slick=clamp(n.wet*.2+n.white*.24-n.wet*n.white*.12,0,.4);rainSound(n.rain,n.wind);
       if(S.indoor){env.cloud=.12;env.fog=env.bolt=env.gloom=0;U.uWet.value=U.uSnow.value=U.uRain.value=0}tm=(tm+dt)%600;u.cam.value.copy(cam.position);u.t.value=su.t.value=tm;const L=lerp(.75,.16,U.uNight.value)*(1-env.gloom*.25)+env.bolt;u.lit.value.setRGB(L*.92,L*.97,L*1.05);u.h.value=innerHeight;
       rain.visible=n.rain>.02&&!S.indoor;u.k.value=.25+n.rain*.75;u.dir.value.set(Math.round(n.wind)*.45,-17,Math.round(n.wind)*.2);flakes.visible=n.snow>.02&&!S.indoor;su.k.value=.25+n.snow*.75;su.dir.value.set(Math.round(n.wind)*.35,-1.5,Math.round(n.wind)*.16)}}}

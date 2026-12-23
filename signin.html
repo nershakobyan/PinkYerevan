@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Yerevan: The Return</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04090e;color:#f4fbff;font:18px/1.5 system-ui,sans-serif}main{max-width:440px;padding:24px}button{font:inherit;font-weight:650;min-height:48px;padding:8px 20px;border:0;border-radius:4px;background:#3fd4ff;color:#04090e;cursor:pointer}</style></head>
+<body><main><h1 id="h">Yerevan: The Return</h1><p id="t"></p><button id="b" type="button"></button></main>
+<script type="module">
+// Opened by the Windows program only. Google does not allow sign-in inside programs, so it happens here,
+// and the answer goes to the program on this same computer (127.0.0.1), nowhere else.
+import {CONFIG} from './js/online.js';
+const V='https://www.gstatic.com/firebasejs/13.5.1/',q=new URLSearchParams(location.hash.slice(1)),port=+q.get('port'),state=q.get('state')||'',$=i=>document.getElementById(i);
+const T={en:['Yerevan: The Return','The game on this computer asks you to sign in with Google. Continue only if you pressed the sign-in button in the game just now.','Continue with Google','Could not sign in. Try again.','Open this page from the game.'],hy:['Երևան. Վերադարձ','Այս համակարգչի խաղը խնդրում է մուտք գործել Google-ով։ Շարունակիր միայն եթե հենց նոր սեղմել ես մուտքի կոճակը խաղում։','Շարունակել Google-ով','Չհաջողվեց մուտք գործել։ Փորձիր նորից։','Բացիր այս էջը խաղից։'],ru:['Ереван. Возвращение','Игра на этом компьютере просит войти через Google. Продолжай, только если ты сейчас нажал кнопку входа в игре.','Продолжить с Google','Не удалось войти. Попробуй ещё раз.','Открой эту страницу из игры.']}[q.get('lang')]||null,E=T||['Yerevan: The Return','The game on this computer asks you to sign in with Google. Continue only if you pressed the sign-in button in the game just now.','Continue with Google','Could not sign in. Try again.','Open this page from the game.'];
+document.documentElement.lang=q.get('lang')||'en';$('h').textContent=E[0];$('t').textContent=E[1];$('b').textContent=E[2];
+if(!(port>1023&&port<65536)||!/^[0-9a-f]{48}$/.test(state)){$('t').textContent=E[4];$('b').hidden=true}else{const[A,U]=await Promise.all(['app','auth'].map(k=>import(V+`firebase-${k}.js`)));
+  // its own memory-only session, so the game in this browser keeps its player
+  const au=U.initializeAuth(A.initializeApp(CONFIG,'desktop'),{persistence:U.inMemoryPersistence,popupRedirectResolver:U.browserPopupRedirectResolver});
+  $('b').onclick=async()=>{try{const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const r=await U.signInWithPopup(au,p),c=U.GoogleAuthProvider.credentialFromResult(r);
+      // a player who is new here is made by the program itself, so take back the empty one made by this page
+      if(U.getAdditionalUserInfo(r)?.isNewUser)await U.deleteUser(r.user);else await U.signOut(au);
+      const f=document.createElement('form');f.method='post';f.action=`http://127.0.0.1:${port}/done`;for(const[k,v]of[['state',state],['id_token',c.idToken||''],['access_token',c.accessToken||'']]){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.append(i)}document.body.append(f);f.submit()}
+    catch(e){console.warn(e.code||e.message);$('t').textContent=E[3]}}}
+</script></body></html>

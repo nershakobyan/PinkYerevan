@@ -1,5 +1,6 @@
 """Give every script a new address when its content changes, so browsers never mix old and new files.
-Run before each commit that touches js/:  python3 tools/stamp.py"""
+It also writes files.json, the list the Windows program (desktop/) uses to download only what changed.
+Run before each commit that touches the game:  python3 tools/stamp.py"""
 import hashlib,json,pathlib,re
 root=pathlib.Path(__file__).resolve().parent.parent
 page=root/'index.html';s=page.read_text()
@@ -11,3 +12,8 @@ im['imports'].update({f'./js/{f.name}':f'./js/{f.name}?v={v(f)}' for f in js})
 s=s[:m.start(1)]+json.dumps(im,separators=(',',':'))+s[m.end(1):]
 s,n=re.subn(r'src="js/main\.js[^"]*"',f'src="js/main.js?v={v(root/"js/main.js")}"',s);assert n==1
 page.write_text(s);print(len(js),'scripts stamped')
+lst=root/'files.json';old=json.loads(lst.read_text()) if lst.exists() else {'n':0,'files':{}}
+f=[page]+js+[x for d in('data','img') for x in sorted((root/d).rglob('*')) if x.is_file()]
+new={x.relative_to(root).as_posix():[hashlib.sha256(x.read_bytes()).hexdigest(),x.stat().st_size] for x in f}
+if new!=old['files']:lst.write_text(json.dumps({'n':old['n']+1,'shell':1,'files':new},separators=(',',':'))+'\n')
+print(len(new),'files listed')
