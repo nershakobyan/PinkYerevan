@@ -10,10 +10,10 @@ const N=256;
 export const AT={n:256}; // pixels per drawn tile; everything is drawn in units of 256
 export const sheet=()=>{const c=cv(AT.n),x=c.getContext('2d',{willReadFrequently:true});x.scale(AT.n/N,AT.n/N);return x};
 // slots per family: ground, shop, middle, top, accent middle, accent top, gate, first floor
-export const SETS={1:[0,1,2,3,4,4,5,2],2:[0,1,2,3,4,5,7,6],3:[0,1,2,3,4,4,0,2],4:[0,1,2,2,3,3,4,2],5:[0,1,2,2,3,3,0,2],6:[0,1,2,4,3,3,0,5],7:[0,1,2,3,4,4,0,2],9:[0,1,2,3,4,3,5,2]};
-const COUNT={1:6,2:8,3:5,4:5,5:4,6:6,7:5,9:6},BASE={};let nT=0;for(const k in COUNT){BASE[k]=nT;nT+=COUNT[k]}
+export const SETS={1:[0,1,2,3,4,4,5,2],2:[0,1,2,3,4,5,7,6],3:[0,1,2,3,4,4,0,2],4:[0,1,2,2,3,3,4,2],5:[0,1,2,2,3,3,0,2],6:[0,1,2,4,3,3,0,5],7:[0,1,2,3,4,4,0,2],9:[0,1,2,3,4,3,5,2],10:[0,1,2,3,4,5,6,7],11:[0,1,2,3,4,5,6,7]};
+const COUNT={1:6,2:8,3:5,4:5,5:4,6:6,7:5,9:6,10:8,11:8},BASE={};let nT=0;for(const k in COUNT){BASE[k]=nT;nT+=COUNT[k]}
 export const EXTRA=nT;
-export const table=first=>{const a=new Float32Array(80);for(const k in SETS)SETS[k].forEach((v,i)=>a[k*8+i]=first+BASE[k]+v);return a};
+export const table=first=>{const a=new Float32Array(96);for(const k in SETS)SETS[k].forEach((v,i)=>a[k*8+i]=first+BASE[k]+v);return a};
 export function drawFacade(l){let st=1;for(const k in BASE)if(l>=BASE[k])st=+k;return draw(st,l-BASE[st])}
 function draw(st,va){
   const a=sheet(),h=sheet(),r=rng(st*31+va*7+5);
@@ -85,6 +85,27 @@ function draw(st,va){
     if(va===1||va===5){stone(43,100,56,10,40);arch(38,18,180,238,g(248),212,TRIM);arch(58,38,140,218,'#33251c',50,OWN);arch(66,46,124,100,'#28323c',40,OWN,255);R(62,118,64,138,'#5a3c2a',86,OWN);R(130,118,64,138,'#5a3c2a',86,OWN);mud()}
     if(va===2||va===3){stone(30,70,46,16,8);for(const x of[0,228]){R(x,0,28,N,g(246),214,TRIM);R(x+(x?8:4),10,14,N-20,g(222),188,TRIM)}R(62,34,132,184,g(238),190,TRIM);if(va===3)pane(76,30,104,184,wh,{ar:1});else{pane(76,46,104,168,wh,{});R(52,24,152,14,g(255),236,TRIM)}sill(56,214,144);if(va===3)R(0,0,N,12,g(255),226,TRIM)}
     if(va===4){stone(30,70,46,16,8);arch(24,12,208,244,g(250),214,TRIM);arch(44,32,168,224,wh,96,OWN);arch(52,40,152,216,'#28323c',40,OWN,255);for(const x of[98,150])R(x,48,6,208,wh,96,OWN);R(52,120,152,7,wh,96,OWN)}}
+  // private houses: 0 white window in a stone frame, 1 wooden window behind a grille, 2 front door, 3 metal gate, 4 glazed veranda, 5 arched window, 6 small window, 7 bare wall
+  const coat=()=>{R(0,0,N,N,g(232),128);for(let i=0;i<420;i++){a.fillStyle=`rgba(${r()<.55?'70,56,46':'255,250,240'},.05)`;a.fillRect(r()*N,r()*N,6+r()*44,2+r()*10)}for(let i=0;i<5;i++){const x=r()*N;a.fillStyle='rgba(60,48,40,.07)';a.fillRect(x,r()*90,2+r()*7,60+r()*110)}for(let i=0;i<3;i++){let x=r()*N,y=r()*N;a.strokeStyle='rgba(50,38,32,.28)';a.lineWidth=1;a.beginPath();a.moveTo(x,y);for(let k=0;k<6;k++)a.lineTo(x+=(r()-.5)*26,y+=8+r()*10);a.stroke()}};
+  if(st===10){coat();const wh='#ece9e1';
+    if(va===0){R(40,56,176,146,g(246),188,TRIM);pane(54,68,148,118,wh,{mul:2,tr:0,cur:.95});sill(36,190,184);dark(54,68,148,20,.35)}
+    if(va===1){R(62,52,132,156,g(238),182,TRIM);pane(74,64,108,132,'#6a4a34',{mul:1,tr:.3,cur:.9});for(let i=0;i<9;i++)R(78+i*12.4,66,2.5,128,'#2c2f31',170,OWN);for(const y of[98,130,162])R(76,y,104,2.5,'#2c2f31',176,OWN);sill(56,198,144)}
+    if(va===2){R(56,38,144,218,g(250),196,TRIM);R(66,48,124,208,g(150),90,TRIM);R(74,92,108,164,g(236),140,TRIM);R(74,54,108,32,'#28323c',40,OWN,255);for(const y of[104,176])for(const x of[84,134]){R(x,y,40,60,g(190),112,TRIM);R(x+5,y+5,30,50,g(240),150,TRIM)}R(126,92,4,164,g(110),90,TRIM);R(118,170,6,18,'#c9b27a',210,OWN);dark(66,48,124,26,.5)}
+    if(va===3){R(10,30,236,226,g(120),70,TRIM);R(16,36,224,220,g(226),136,TRIM);for(let i=0;i<14;i++){R(16+i*16,36,3,220,g(168),108,TRIM);R(19+i*16,36,3,220,g(250),156,TRIM)}for(const y of[40,140,240])R(16,y,224,8,g(205),176,TRIM);R(126,36,5,220,g(70),60,TRIM);for(const x of[72,184]){R(x-20,70,40,50,g(200),170,TRIM);both(c=>{c.moveTo(x,74);c.lineTo(x+15,95);c.lineTo(x,116);c.lineTo(x-15,95)},g(246),200,0,TRIM)}R(112,150,8,22,'#2c2d2e',214,OWN);a.fillStyle='rgba(90,50,26,.16)';for(let i=0;i<26;i++)a.fillRect(16+r()*220,200+r()*50,3+r()*12,3+r()*20)}
+    if(va===4){R(0,24,N,232,g(236),170,TRIM);R(4,150,248,102,g(168),130,TRIM);for(let i=0;i<8;i++)R(8+i*31,156,26,90,g(200+r()*16),152,TRIM);for(let i=0;i<6;i++){R(6+i*41.5,34,36,54,'#2b3640',44,OWN,255);R(6+i*41.5,94,36,50,'#2b3640',44,OWN,255);if(r()<.6){a.fillStyle='rgba(226,214,196,.75)';a.fillRect(8+i*41.5,60+r()*30,32,80-r()*30)}}R(0,144,N,8,g(252),206,TRIM);dark(0,24,N,20,.4)}
+    if(va===5){arch(58,40,140,168,g(246),190,TRIM);R(116,30,24,24,g(255),220,TRIM);pane(72,54,112,144,wh,{ar:1,mul:1,cur:.9});sill(50,198,156)}
+    if(va===6){R(94,78,68,72,g(240),180,TRIM);pane(101,85,54,58,wh,{mul:0,tr:0,cur:1});sill(90,146,76)}
+    if(va===7){R(60,30,14,10,'#4a4644',60,OWN)}}
+  // garages, workshops and public buildings: 0 bare wall, 1 garage gate, 2 strip of high windows, 3 roller shutter, 4 office window, 5 double glass door, 6 steel door, 7 shop window
+  if(st===11){coat();const wh='#e6e4de';
+    if(va===0){for(let i=0;i<4;i++){a.fillStyle='rgba(60,46,36,.08)';a.fillRect(r()*N,0,8+r()*26,80+r()*150)}}
+    if(va===1){R(18,34,220,222,g(206),180,WALL);R(26,42,204,214,g(228),110,TRIM);R(26,42,102,214,g(236),122,TRIM);for(const x of[26,130]){R(x+4,46,92,5,g(180),160,TRIM);R(x+4,148,92,6,g(180),160,TRIM);R(x+4,246,92,6,g(180),160,TRIM);for(let i=0;i<2;i++){a.strokeStyle='rgba(20,20,20,.18)';a.lineWidth=3;a.beginPath();a.moveTo(x+6,i?154:52);a.lineTo(x+94,i?244:146);a.stroke()}}R(126,42,4,214,g(60),50,TRIM);R(110,140,12,20,'#2b2c2d',210,OWN);for(let i=0;i<40;i++){a.fillStyle='rgba(120,62,28,.2)';a.fillRect(28+r()*200,200+r()*54,2+r()*10,3+r()*22)}dark(26,42,204,22,.45)}
+    if(va===2){R(8,52,240,82,g(214),160,TRIM);for(let i=0;i<6;i++)for(let j=0;j<2;j++)R(14+i*39,58+j*37,34,33,r()<.15?'#8d9087':'#2f3a42',46,OWN,r()<.85?255:0);sill(4,134,248);for(let i=0;i<5;i++){a.fillStyle='rgba(70,52,40,.12)';a.fillRect(20+r()*210,144,4+r()*10,40+r()*60)}}
+    if(va===3){R(14,30,228,226,g(206),176,WALL);for(let y=40;y<256;y+=9){R(24,y,208,5,g(232),140,TRIM);R(24,y+5,208,4,g(150),104,TRIM)}R(20,28,216,16,g(196),206,TRIM);R(122,236,12,8,'#26282a',210,OWN);dark(24,44,208,20,.5)}
+    if(va===4){R(30,54,196,150,g(246),186,TRIM);pane(42,66,172,126,wh,{mul:2,tr:.3,cur:.7});sill(28,194,200)}
+    if(va===5){R(20,30,216,226,g(248),196,TRIM);R(32,44,192,212,'#4a4f53',100,OWN);for(let i=0;i<4;i++)R(38+i*47,90,40,160,'#2b3640',44,OWN,255);R(38,52,180,32,'#2b3640',44,OWN,255);for(const x of[122,132])R(x,150,4,36,'#d5d7d6',214,OWN)}
+    if(va===6){R(82,58,92,198,g(196),150,TRIM);R(90,66,76,190,g(230),128,TRIM);R(150,160,8,14,'#2b2c2d',210,OWN);dark(90,66,76,20,.4)}
+    if(va===7){R(10,40,236,196,g(246),180,TRIM);R(20,50,216,176,'#3c4044',100,OWN);for(let i=0;i<3;i++)R(26+i*70,56,64,164,'#2b3640',44,OWN,255);sill(8,226,240)}}
   return[a.getImageData(0,0,AT.n,AT.n).data,h.getImageData(0,0,AT.n,AT.n).data]}
 
 // how each family is built: bay width, storey height, extra height on top, cornice depth and height

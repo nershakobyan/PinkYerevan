@@ -27,6 +27,7 @@ function splats(N,B0,D){
   a.strokeStyle='#0f0';a.lineCap='round';for(const p of D.paths)if(p.t!==1)line(a,p.p,p.t===3?5:2.4);
   a.fillStyle='#0f0';for(const[x,z,r]of[[SQ.x,SQ.z,92],[92,-52,46]]){a.beginPath();a.arc(x,z,r,0,7);a.fill()}
   for(const e of D.edges)if(e.c===5){line(a,e.p,e.w+1)}
+  if(D.town){a.lineJoin='round';a.lineWidth=7;for(const k of D.buildings)if(k.fl>3||k.st===6){path(a,k.rings);a.stroke()}}
   b.strokeStyle='rgba(60,0,0,1)';b.lineJoin='round';for(const w of[7,4.2,2])for(const k of D.buildings){path(b,k.rings);b.lineWidth=w;b.stroke()}
   b.globalCompositeOperation='source-over';
   return[tex(A,{srgb:false,rep:false}),tex(B,{srgb:false,rep:false})]}
@@ -34,13 +35,14 @@ export const lampGlow=`vec3 lampC=vec3(1.,.62,.3);`;
 // nudge depth toward the eye so painted layers never fight with the terrain
 const bias=(sh,d)=>sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-${d}/max(length(mvPosition.xyz),1.)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}`);
 function groundMat(N,B,D){const[s1,s2]=splats(N,B,D),mat=new T.MeshStandardMaterial({roughness:.96,metalness:0,envMapIntensity:.5});
-  mat.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{s1:{value:s1},s2:{value:s2},tp:{value:TX.pave},tg:{value:TX.grass},td:{value:TX.dirt},uTime:U.uTime,uNight:U.uNight,bb:{value:new T.Vector4(B.x,B.z,B.w,B.h)}});
+  mat.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{s1:{value:s1},s2:{value:s2},tp:{value:TX.pave},tg:{value:TX.grass},td:{value:TX.dirt},uTime:U.uTime,uNight:U.uNight,bb:{value:new T.Vector4(B.x,B.z,B.w,B.h)},yd:{value:D.town?1:0}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wp,wN;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=position;wN=normal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 wp,wN;uniform sampler2D s1,s2,tp,tg,td;uniform vec4 bb;uniform float uTime,uNight;float wet,sno,pud;${noise}${snowFn}`).replace('#include <map_fragment>',`
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 wp,wN;uniform sampler2D s1,s2,tp,tg,td;uniform vec4 bb;uniform float uTime,uNight,yd;float wet,sno,pud;${noise}${snowFn}`).replace('#include <map_fragment>',`
       vec2 uvs=(wp.xz-bb.xy)/bb.zw;uvs.y=1.-uvs.y;vec4 A=texture2D(s1,uvs),B=texture2D(s2,uvs);float n=vn(wp.xz*1.7)*.5+vn(wp.xz*.13)*.5;
       vec3 di=mix(texture2D(td,wp.xz*.11).rgb,texture2D(tp,wp.xz*.13).rgb*.94,.35+.3*vn(wp.xz*.03));
-      vec3 gr=texture2D(tg,wp.xz*.19).rgb*(.62+.42*vn(wp.xz*.045)+.34*vn(wp.xz*.31));gr*=mix(vec3(1.),vec3(1.2,1.02,.72),smoothstep(.45,.75,vn(wp.xz*.017+9.)));gr=mix(gr,gr*vec3(.8,.85,.7),B.b);vec3 pv=texture2D(tp,wp.xz*.4).rgb;
-      float vg=smoothstep(.46,.66,vn(wp.xz*.021)*.55+vn(wp.xz*.083)*.3+vn(wp.xz*.6)*.15+(1.-normalize(wN).y)*1.6)*(1.-B.r);vec3 c=mix(di,mix(gr,gr*vec3(1.35,1.12,.72),.35+.5*vn(wp.xz*.03)),vg*.85);c=mix(c,gr,smoothstep(.35,.6,A.r+(n-.5)*.35));c=mix(c,pv,smoothstep(.4,.55,A.g));c=mix(c,pv*.97,smoothstep(.03,.14,B.r)*(1.-smoothstep(.35,.6,A.r)));c=mix(c,vec3(.24,.42,.3)*(.85+.3*vn(wp.xz*.6)),smoothstep(.4,.55,B.g)*.85);
+      if(yd>.5){float q=vn(wp.xz*.09)*.6+vn(wp.xz*.8)*.4;di=mix(di*vec3(.86,.84,.82),texture2D(td,wp.xz*.31).rgb*vec3(.74,.70,.66),.75);di*=.8+.36*q;di=mix(di,di*vec3(.78,.78,.8),smoothstep(.55,.8,vn(wp.xz*.045+4.)));}
+      vec3 gr=texture2D(tg,wp.xz*.19).rgb*(.62+.42*vn(wp.xz*.045)+.34*vn(wp.xz*.31));gr*=mix(vec3(1.),vec3(1.2,1.02,.72),smoothstep(.45,.75,vn(wp.xz*.017+9.)));gr=mix(gr,gr*vec3(.8,.85,.7),B.b);if(yd>.5)gr*=vec3(.84,.8,.8);vec3 pv=texture2D(tp,wp.xz*.4).rgb;
+      float vg=smoothstep(.46,.66,vn(wp.xz*.021)*.55+vn(wp.xz*.083)*.3+vn(wp.xz*.6)*.15+(1.-normalize(wN).y)*1.6+yd*.05)*(1.-B.r*(1.-yd*.7));vec3 c=mix(di,mix(gr,gr*vec3(1.35,1.12,.72),.35+.5*vn(wp.xz*.03)),vg*.85);c=mix(c,gr,smoothstep(.35,.6,A.r+(n-.5)*.35));c=mix(c,pv,smoothstep(.4,.55,A.g));c=mix(c,pv*.97,smoothstep(.03,.14,B.r)*(1.-yd)*(1.-smoothstep(.35,.6,A.r)));c=mix(c,vec3(.24,.42,.3)*(.85+.3*vn(wp.xz*.6)),smoothstep(.4,.55,B.g)*.85);
       wet=smoothstep(.42,.52,A.b);c=mix(c,vec3(.045,.12,.13),wet);
       float slope=1.-normalize(vNormal).y;c*=.86+.28*vn(wp.xz*.011);c*=1.-.62*B.r*(1.-wet);sno=cover(wp.xz)*(1.-wet)*smoothstep(.55,.85,normalize(wN).y);pud=smoothstep(.58,.7,vn(wp.xz*.16)*.6+vn(wp.xz*.7)*.4)*uWet*smoothstep(.4,.55,A.g+B.r)*(1.-sno);c*=1.-.34*uWet*(1.-wet);c=mix(c,vec3(.8,.84,.9)*(.9+.12*vn(wp.xz*.8)),sno*.94);diffuseColor.rgb=c;`)
       .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*uNight*.5*(1.-smoothstep(70.,125.,length(wp.xz-vec2(${(SQ.x+20).toFixed(1)},${(SQ.z-12).toFixed(1)}))));`)

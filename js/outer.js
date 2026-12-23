@@ -31,11 +31,11 @@ export function makeOuter(scene,q,A){
     const ia=fg.index.array;let m=0;const R=lite?4200:1e9;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const cx=W.x0+(i+.5)*S,cz=W.z0+(j+.5)*S;if(cx>C.x0&&cx<C.x1&&cz>C.z0&&cz<C.z1||Math.abs(cx-x)>R||Math.abs(cz-z)>R||done(Math.floor((cx-C.x0)/TS)+'_'+Math.floor((cz-C.z0)/TS)))continue;const a=j*(nx+1)+i,c=a+nx+1;ia[m++]=a;ia[m++]=c;ia[m++]=a+1;ia[m++]=a+1;ia[m++]=c;ia[m++]=c+1}fg.setDrawRange(0,m);fg.index.needsUpdate=true};
   // ---- one tile
   function*raise(t,D){const k=t.k,e=E.get(k)||[],land=D.g.map(([y,...r])=>({t:y,rings:r.map(undeltas)})),paths=D.p.map(([y,p])=>({t:y,p:undeltas(p)}));
-    t.id0=1e6+(t.i+50)*400000+(t.j+50)*4000;const houses=yield*tileHouses(D,t.id0,t.note);yield;t.d={x:t.x,z:t.z,land,paths,edges:e,buildings:houses};
+    t.id0=1e6+(t.i+50)*400000+(t.j+50)*4000;const houses=yield*tileHouses(D,t.id0,t.note);yield;t.d={x:t.x,z:t.z,land,paths,edges:e,buildings:houses,town:1};
     const g=tileGround(t.d,q);if(g){g.visible=false;scene.add(g);t.ground=g}yield;
     const hit=e.length?[]:null;if(hit){for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of E.get((t.i+i)+'_'+(t.j+j))||[])hit.push(o);const touch=t.x<C.x1+40&&t.x+TS>C.x0-40&&t.z<C.z1+40&&t.z+TS>C.z0-40;if(touch)hit.push(...E.get('c'));const g=30,near=hit.filter(o=>o.p.some(p=>p[0]>t.x-g&&p[0]<t.x+TS+g&&p[1]>t.z-g&&p[1]<t.z+TS+g)),nn=new Set();for(const o of near){nn.add(W.nodes[o.a]);nn.add(W.nodes[o.b])}yield;
       t.roads=A.roads.add(e,N.get(k)||[],paths,near,[...nn],A.roads.kb);for(const _ of t.roads.make){for(const m of t.roads.all)m.visible=false;yield}t.signs=noting(t.note,()=>crossingSigns(scene,paths))||[];yield;t.lamps=noting(t.note,()=>A.lamps.add(e));yield}
-    t.trim=newLayer();for(const _ of A.bl.raise(houses,t.houses,t.trim))yield;for(const m of t.houses)m.layers.enable(3);
+    t.trim=newLayer();for(const _ of A.bl.raise(houses,t.houses,t.trim,t.note,paths))yield;for(const m of t.houses)m.layers.enable(3);
     {const r=pts(D.t,3);t.trees=[];for(let i=0;i<r.length;i+=250){t.trees.push(noting(t.note,()=>A.trees.add(r.slice(i,i+250))));yield}}
     const F={...D,stops:ST.get(k)||[]},st=fn=>A.street.step(k,()=>noting(t.note,fn));st(()=>A.street.stand(F));yield;const f=A.street.front(F,t.shops);while(!st(()=>f.next().done))yield;
     noting(t.note,()=>A.props.add(t.lamps?t.lamps.list:[],F.benches,k));yield;if(A.grass){t.lawn=A.grass.lawn({x:t.x,z:t.z,w:TS,h:TS},t.d);yield}t.parked=initParked(e);

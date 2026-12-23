@@ -6,6 +6,7 @@ import {U,noise,snowFn,wxU} from './env.js';
 import {cv} from './ground.js';
 import {AT,sheet,EXTRA,drawFacade,table,dress,Rails,railTex} from './facades.js';
 import {trim,KIND,makeTrim,trimLayer} from './trim.js';
+import {low,entrances,newYard} from './yards.js';
 import {grandFloors,isGrand,BAY} from './square.js';
 // ---- facade atlas. Each tile is one window bay x one floor. Two canvases: colour (alpha = takes stone tint) and relief/glass.
 const N=256;
@@ -53,11 +54,12 @@ function atlas(an){const n=AT.n;
 const PAL={8:['#dcbfa4','#cfa890','#e6d5bf','#c2b2a4','#d9ab94','#e2c6a6','#b8aaa0'],9:['#dba089','#c98e7c','#e2b397','#b98474','#d8a888','#8f8683','#e6bd9d'],0:['#e0a28c','#d9937c','#e6b093','#d8a07a','#cf8d7c','#e3b7a0','#c98a78','#dcae8c'],1:['#dba48e','#c9a28e','#d7b79c','#c48f7d','#b9a79a','#dcb493','#a89a94','#cf9b80'],2:['#cfc4b6','#bfb8b0','#d6c6ae','#c9b4a2','#b4b2ae','#d9cfc0'],3:['#ffffff','#e8eef0','#f0e4d6'],4:['#d8c6ae','#c9a48c','#e4d8c4','#b79c88','#d4b092','#bdb3a6','#e0bca0'],5:['#9a8d84','#a86f55','#8e8a86','#b59a80','#6f7f86'],6:['#c9a896','#b7a79c','#d8b69c','#8f8682','#d0a48c']};
 const ROOF=['#7d3f34','#8c4a3a','#6e5a52','#9a5a44','#5f5a5a','#7b6f68','#a0684e'];
 const grow=(a,n)=>{if(n<=a.length)return a;const b=new a.constructor(Math.max(n,a.length*2));b.set(a);return b};
+const freed=function(){this.array=new this.array.constructor(0)}; // the graphics card has it now
 class Buf{constructor(){this.P=new Float32Array(3072);this.N=new Int8Array(3072);this.U=new Float32Array(2048);this.S=new Float32Array(4096);this.C=new Uint8Array(3072);this.T=new Uint8Array(3072);this.i=[];this.k=0;this.tr=null}
   v(x,y,z,nx,ny,nz,u,v,a,b,c,d,col){const k=this.k++,j=k*3;if(j+3>this.P.length)for(const[n,m]of[['P',3],['N',3],['U',2],['S',4],['C',3],['T',3]])this[n]=grow(this[n],(k+1)*m);const{P,N,U,S,C,T}=this,t=this.tr||col,f=v=>v<0?0:v>1?255:v*255;
     P[j]=x;P[j+1]=y;P[j+2]=z;N[j]=nx*127;N[j+1]=ny*127;N[j+2]=nz*127;U[k*2]=u;U[k*2+1]=v;S[k*4]=a;S[k*4+1]=b;S[k*4+2]=c;S[k*4+3]=d;C[j]=f(col.r);C[j+1]=f(col.g);C[j+2]=f(col.b);T[j]=f(t.r);T[j+1]=f(t.g);T[j+2]=f(t.b);return k}
   q(a,b,c,d){this.i.push(a,b,c,a,c,d)}
-  geo(){const g=new T.BufferGeometry(),n=this.k,f=(nm,a,m,no)=>g.setAttribute(nm,new T.BufferAttribute(a.slice(0,n*m),m,no));f('position',this.P,3);f('normal',this.N,3,true);f('uv',this.U,2);f('bs',this.S,4);f('tn',this.C,3,true);f('tt',this.T,3,true);g.setIndex(new T.BufferAttribute(new Uint32Array(this.i),1));g.computeBoundingSphere();this.P=this.N=this.U=this.S=this.C=this.T=null;this.i={length:this.i.length};return g}}
+  geo(){const g=new T.BufferGeometry(),n=this.k,f=(nm,a,m,no)=>g.setAttribute(nm,new T.BufferAttribute(a.slice(0,n*m),m,no));f('position',this.P,3);f('normal',this.N,3,true);f('uv',this.U,2);f('bs',this.S,4);f('tn',this.C,3,true);f('tt',this.T,3,true);g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.i):new Uint32Array(this.i),1));g.computeBoundingSphere();for(const k in g.attributes)g.attributes[k].onUpload(freed);g.index.onUpload(freed);this.P=this.N=this.U=this.S=this.C=this.T=null;this.i={length:this.i.length};return g}}
 // shop signs: even bays in Armenian, odd bays in English
 const SHOPS=[['ՀԱՑ','Fresh bread','#7a4a1c'],['ՍՈՒՐՃ','Coffee','#3b2a22'],['ԴԵՂԱՏՈՒՆ','Pharmacy','#0f5a3c'],['ԳՐՔԵՐ','Books','#1f3f57'],['ԾԱՂԻԿՆԵՐ','Flowers','#8a2f55'],['ԳԻՆԻ','Wine house','#5a1226'],['ՄՐԳԵՐ','Fruit','#8a5a10'],['ՎԱՐՍԱՎԻՐԱՆՈՑ','Barber','#23262b'],['ԽՈՐՈՎԱԾ','Barbecue','#8f2a16'],['ՔԱՂՑՐԱՎԵՆԻՔ','Sweets','#a3455c'],['ԿՈՇԻԿ','Shoes','#4a3a5c'],['ՀՈՒՇԱՆՎԵՐՆԵՐ','Souvenirs','#1f4a57']];
 function signs(an){const c=cv(1024,960),x=c.getContext('2d');SHOPS.forEach(([a,b,col],i)=>[a,b].forEach((t,j)=>{const X=j*512,Y=i*80;x.fillStyle=col;x.fillRect(X,Y,512,80);x.fillStyle='rgba(255,255,255,.1)';x.fillRect(X,Y,512,6);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X,Y+72,512,8);x.fillStyle='#fff3dc';x.textAlign='center';x.textBaseline='middle';let f=50;do x.font=`700 ${f}px "Noto Sans Armenian",system-ui,sans-serif`;while(x.measureText(t).width>450&&(f-=3)>20);x.fillText(t,X+256,Y+41)}));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;return t}
@@ -66,12 +68,12 @@ export function facadeMaterial(q){
   m.onBeforeCompile=sh=>{wxU(sh);Object.assign(sh.uniforms,{pc:{value:PH.wall},pn:{value:PH.norm},ts:{value:signs(q.an)},tc:{value:tc},td:{value:td},uNight:U.uNight,uTime:U.uTime,sunW:U.uSun,lt:{value:table(35)}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 bs;attribute vec3 tn,tt;varying vec4 B;varying vec3 tnt,trm,wp,wn;varying vec2 fu;').replace('#include <begin_vertex>','#include <begin_vertex>\nB=bs;tnt=tn;trm=tt;fu=uv;wp=position;wn=normal;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      precision highp sampler2DArray;uniform sampler2DArray tc,td,pc,pn;float pw=0.,pl=0.;vec2 pu,pgx,pgy;uniform sampler2D ts;float itr=0.,sgn=0.;uniform float uNight,uTime;uniform vec3 sunW;float psh=1.,pao=1.;varying vec4 B;varying vec3 tnt,trm,wp,wn;varying vec2 fu;uniform float lt[80];vec4 BR;float gls,lit;vec4 rel;${noise}${snowFn}`).replace('#include <color_fragment>',`#include <color_fragment>
+      precision highp sampler2DArray;uniform sampler2DArray tc,td,pc,pn;float pw=0.,pl=0.;vec2 pu,pgx,pgy;uniform sampler2D ts;float itr=0.,sgn=0.;uniform float uNight,uTime;uniform vec3 sunW;float psh=1.,pao=1.;varying vec4 B;varying vec3 tnt,trm,wp,wn;varying vec2 fu;uniform float lt[96];vec4 BR;float gls,lit;vec4 rel;${noise}${snowFn}`).replace('#include <color_fragment>',`#include <color_fragment>
 {float up=smoothstep(.45,.75,normalize(wn).y);diffuseColor.rgb*=1.-uWet*mix(.12,.35,up);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.9),up*cover(wp.xz)*.94);}`).replace('#include <map_fragment>',`
       BR=vec4(floor(B.xyz+.5),B.w);bool flat6=B.x>6.1&&B.x<6.3;float xs=0.,ns=0.,ar=0.,per=0.;if(flat6)BR.x=6.;if(BR.x>9.5){ns=BR.x-9.;float w=floor(B.w+.001);per=floor(w*.5);ar=w-per*2.;BR.w=B.w-w;BR.x=ns<2.5||ns>8.5?0.:1.;}else if(BR.x>7.5){xs=BR.x<8.5?6.:30.;BR.x=BR.x<8.5?5.:0.;}
 #define B BR
       vec2 cell=floor(fu),f=fract(fu);float fi=cell.y,fl=B.y,rs=h21(cell+B.z*.137),va=fi<.5?(h21(vec2(floor(fu.x*.5),B.z))<B.w?1.:0.):fi>fl-1.5?3.:2.;
-      float ly=B.x*4.+va+xs;if(B.x>5.5||fi<-.5||fi>fl-.5)ly=flat6?34.:B.x>6.5?25.:24.;if(ns>.5&&fi>-.5&&fi<fl-.5){float ac=per>.5&&mod(cell.x-64.+per*40.,per)<.5?1.:0.,k=fi<.5?(ac>.5&&(ns<2.5||ns==4.||ns==9.)&&h21(vec2(cell.x,B.z))<.45?6.:va):fi>fl-1.5&&fl>1.5?(ac>.5?5.:ar>.5||ns>2.5?3.:2.):ac>.5&&!(ns==6.&&fi<1.5)?4.:fi<1.5&&fl>3.5?7.:2.;if(ns<1.5&&fi<.5&&k<.5&&fl<1.5&&ar>.5)k=3.;ly=lt[int(ns*8.+k+.5)];va=k==1.?1.:0.;if(fi>.5)va=2.;}
+      float ly=B.x*4.+va+xs;if(B.x>5.5||fi<-.5||fi>fl-.5)ly=flat6?34.:B.x>6.5?25.:24.;if(ns>.5&&fi>-.5&&fi<fl-.5){float ac=per>.5&&mod(cell.x-64.+per*40.,per)<.5?1.:0.,k=fi<.5?(ac>.5&&(ns<2.5||ns==4.||ns==9.)&&h21(vec2(cell.x,B.z))<.45?6.:va):fi>fl-1.5&&fl>1.5?(ac>.5?5.:ar>.5||ns>2.5?3.:2.):ac>.5&&!(ns==6.&&fi<1.5)?4.:fi<1.5&&fl>3.5?7.:2.;if(ns<1.5&&fi<.5&&k<.5&&fl<1.5&&ar>.5)k=3.;if(ns>9.5)k=mod(cell.x,8.);ly=lt[int(ns*8.+k+.5)];va=k==1.&&ns<9.5?1.:0.;if(fi>.5)va=2.;}
       vec2 gx=dFdx(fu),gy=dFdy(fu);
       // the drawn relief (stone, sills, glass set back) is walked through step by step, so windows sit in the wall and cast shadows
       float pf=1.-smoothstep(${(q.lite?12:42).toFixed(1)},${(q.lite?20:62).toFixed(1)},vViewPosition.z);
@@ -86,11 +88,11 @@ export function facadeMaterial(q){
       vec4 a=textureGrad(tc,vec3(f,ly),gx,gy);rel=textureGrad(td,vec3(f,ly),gx,gy);gls=rel.b;
       // the wall itself is photographed stone in true metres; the drawing keeps windows, frames, ornaments and shadows
       if(${PH.on}.>.5&&abs(wn.y)<.5&&gls<.1){bool base=fu.y<-20.;float wl=smoothstep(.62,.95,a.a),h0=h21(vec2(B.z,3.7));
-        if(base){pl=2.;pw=1.;}else if(ns>.5){pl=ns<1.5?0.:ns<2.5?4.:ns<3.5||ns==5.?3.:ns==7.||ns==8.?1.:ns==9.?4.:1.;pw=wl;}else if(flat6||B.x<2.5){pl=B.x>1.5&&!flat6?3.:h0<.6?4.:1.;pw=wl;}else if(B.x>5.5&&B.x<6.5){pl=1.;pw=wl*.7;}
+        if(base){pl=2.;pw=1.;}else if(ns>.5){pl=ns>9.5?per*2.+ar:ns<1.5?0.:ns<2.5?4.:ns<3.5||ns==5.?3.:ns==7.||ns==8.?1.:ns==9.?4.:1.;pw=wl;}else if(flat6||B.x<2.5){pl=B.x>1.5&&!flat6?3.:h0<.6?4.:1.;pw=wl;}else if(B.x>5.5&&B.x<6.5){pl=1.;pw=wl*.7;}
         float pz=pl<.5?2.:pl<1.5?2.6:pl<2.5?2.6:2.7;pu=vec2(dot(wp.xz,vec2(-wn.z,wn.x)),wp.y)/pz+vec2(h0*7.,h0*3.);pgx=dFdx(pu);pgy=dFdy(pu);
-        if(pw>.02){vec3 p=textureGrad(pc,vec3(pu,pl),pgx,pgy).rgb*3.28;float big=dot(textureGrad(pc,vec3(pu*.137+.31,0.),pgx*.137,pgy*.137).rgb,vec3(1.09));p*=.72+.28*big;float d=dot(a.rgb,vec3(.333));a.rgb=mix(a.rgb,pl>3.5?p*a.rgb*1.06:p*.74*min(1.,d/.4),pw);}}
+        if(pw>.02){vec3 p=textureGrad(pc,vec3(pu,pl),pgx,pgy).rgb*3.28;if(ns>9.5&&pl>3.5)p=mix(vec3(dot(p,vec3(.333))),p,.3)*.3+.68;float big=dot(textureGrad(pc,vec3(pu*.137+.31,0.),pgx*.137,pgy*.137).rgb,vec3(1.09));p*=.72+.28*big;float d=dot(a.rgb,vec3(.333));a.rgb=mix(a.rgb,pl>3.5?p*a.rgb*1.06:p*.74*min(1.,d/.4),pw);}}
       vec3 c=a.rgb*mix(vec3(1.),a.a<.5?mix(vec3(1.),trm*1.12,a.a*2.):mix(trm*1.12,tnt*1.12,a.a*2.-1.),1.);float grime=vn(vec2(fu.x*2.,fu.y*.35)+B.z);c*=.84+.26*grime;c*=.93+.14*vn(wp.xz*.35+wp.y*.4);if(B.x<5.5&&B.x!=3.&&gls<.1){float dr=smoothstep(.55,.95,vn(vec2(fu.x*7.,fu.y*.45)+B.z*.7))*smoothstep(1.,.35,abs(f.x-.5)*1.4);c*=1.-.2*dr;}
-      if(B.x<6.5){float vv=max(fu.y,0.);c*=mix(.6,1.,smoothstep(-.1,1.,vv));c*=mix(1.,.72,smoothstep(fl-.28,fl,fu.y)*step(B.x,2.5));}
+      if(B.x<6.5){float vv=fu.y<-60.?1.:max(fu.y,0.);c*=mix(.6,1.,smoothstep(-.1,1.,vv));c*=mix(1.,.72,smoothstep(fl-.28,fl,fu.y)*step(B.x,2.5));}
       lit=0.;float on=step(1.-(fi<.5?.72:.36),rs);if(gls>.1){float k=h21(cell*3.1+B.z);c=mix(c,c*(.5+.9*k),.5);lit=on*(.45+.75*k)*(fi<.5&&va>.5?1.5:1.)*(.65+.5*f.y);}
       bool sh=fi<.5&&fi>-.5&&va>.5&&va<1.5;float sid=floor(h21(vec2(floor(fu.x*.5)+floor(wn.x*5.+.5)*3.+floor(wn.z*5.+.5)*17.,B.z*1.7))*11.99);
       if(sh&&(B.x==1.||B.x==2.||B.x==5.)&&f.y>.773&&f.y<.93&&f.x>.015&&f.x<.985){float od=mod(cell.x,2.);vec2 su=vec2((1.-(f.x-.015)/.97)*.5+od*.5,1.-(sid+1.-(f.y-.773)/.157)/12.);c=textureGrad(ts,su,gx*vec2(-.5155,.531),gy*vec2(-.5155,.531)).rgb;sgn=1.;gls=0.;lit=1.;}
@@ -116,14 +118,14 @@ export function makeBuildings(scene,q,progress){
   for(const b of W.buildings)if(b.sp!=='memorial')W.solid(b);
   const near=[],main=[],rm=new T.MeshStandardMaterial({map:railTex(),alphaTest:.45,vertexColors:true,side:T.DoubleSide,roughness:.8});let tris=0;
   // raises a list of houses in small steps; `out` gets the meshes
-  function*raise(list,out,layer){const ch=new Map(),R=rng(21);let cnt=0;
+  function*raise(list,out,layer,note,paths){const YD=note&&newYard(note,paths),ch=new Map(),R=rng(21);let cnt=0;
   for(const b of list){
-    if(skip.has(b.sp))continue;if(++cnt%12===0)yield;trimLayer(layer);
+    if(skip.has(b.sp))continue;if(++cnt%5===0)yield;trimLayer(layer);
     const k=(Math.floor(b.x/CH))+','+Math.floor(b.z/CH);let c=ch.get(k);if(!c)ch.set(k,c=[new Buf,new Buf,new Rails]);const B=c[0],D=c[1];B.tr=D.tr=null;
     const st=b.st,sd=b.seed,wst=b.sp?(st===5?6:st===6?5:st):st===5?6:st===6?5:st===3&&(sd%7||b.h<16)?8:st===0&&sd%5<2?9:st,FL=grandFloors(b),grand=isGrand(b);const pal=PAL[wst>7?wst:st]||PAL[4];col.set(b.sp?({gov:'#e6b48c',gov2:'#e6b48c',museum:'#eedcc4',marriott:'#e2a78a',mfa:'#e6b08c',hayp:'#e3ae8e'}[b.sp]||'#8d8480'):pal[sd%pal.length]).offsetHSL((sd%13-6)*.0015,0,(sd%17-8)*.006);
     const top=b.top,fh=(b.h-(st===5||grand?0:st<2?1:.5))/FL,sh=b.sp==='gov'||b.sp==='gov2'||b.sp==='museum'||b.sp==='marriott'?.95:st<2&&b.fl>2?.55:st===3?.6:st===2?.22:.12,bw=grand?BAY:wst===8?3.8:st===0?3.3:st===3?3:st===2?3.5:3.4;
     const cen=st<=1||st===6||wst===8;
-    let done=false;if(b.lk){done=dress(b,B,D,c[2],R,q.lite);B.tr=null}else for(const r of b.rings){const n=r.length;
+    let done=false;if(b.lk){done=dress(b,B,D,c[2],R,q.lite);B.tr=null;if(YD)entrances(b,B,D)}else if(low(b,B,D,c[2],q.lite,YD))continue;else for(const r of b.rings){const n=r.length;
       const nr=[];for(let i=0;i<n;i++){const p=r[i],z=r[(i+1)%n],L=Math.hypot(z[0]-p[0],z[1]-p[1])||1;nr.push([(z[1]-p[1])/L,-(z[0]-p[0])/L,L])}
       // footprints are counter-clockwise in x/z with z south, so outward normal is (dz,-dx)
       for(let i=0;i<n;i++){const p=r[i],z=r[(i+1)%n],[nx,nz,L]=nr[i],win=L>2&&wst!==6,nb=win?Math.max(1,Math.round(L/bw)):L/3,s=win?wst:6,v0=(b.lo-1-b.y0)/fh,v1=b.h/fh;
