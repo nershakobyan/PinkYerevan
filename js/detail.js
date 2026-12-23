@@ -1,6 +1,6 @@
 // Close-up detail: grass, benches and planters, tyre smoke, sparks and skid marks.
 import * as T from 'three';
-import {W,terrain,rng,TAU,addPost,clamp,edgesNear,buildingAt} from './core.js';
+import {W,terrain,rng,TAU,addPost,clamp,onRoad,buildingAt} from './core.js';
 import {U} from './env.js';
 import {TYPES} from './cars.js';
 import {S} from './sim.js';
@@ -18,7 +18,6 @@ export function makeGrass(scene,cap,R){
   return f=>{if(Math.hypot(f.x-ox,f.z-oz)<4)return;ox=f.x;oz=f.z;let k=0;const a=Math.floor((ox-R)/st),b=Math.ceil((ox+R)/st),c0=Math.floor((oz-R)/st),d0=Math.ceil((oz+R)/st);
     for(let i=a;i<=b&&k<cap;i++)for(let j=c0;j<=d0&&k<cap;j++){let q=Math.imul(i,374761393)+Math.imul(j,668265263)|0;q=Math.imul(q^q>>>13,1274126177);q=(q^q>>>16)>>>0;const u=(q&1023)/1023,v=(q>>>10&1023)/1023,t=(q>>>20&1023)/1023,x=(i+u)*st,z=(j+v)*st,mx=x-W.x0|0,mz=z-W.z0|0;if(mx<0||mz<0||mx>=w||mz>=h||!mask[mz*w+mx]||(x-ox)**2+(z-oz)**2>R*R)continue;Q.setFromAxisAngle(UP,t*TAU);const s=.8+u*.75;im.setMatrixAt(k,M.compose(V.set(x,terrain(x,z)-.01,z),Q,I.set(s,s*(.75+v*.6),s)));im.setColorAt(k++,col.set(t<.2?'#a3a062':t<.6?'#7f9150':'#6d8445'))}
     im.count=k;im.instanceMatrix.needsUpdate=im.instanceColor.needsUpdate=true}}
-const onRoad=(x,z)=>{for(const e of edgesNear(x,z,26))if(e.c<5&&!(e.f&2))for(let i=1;i<e.p.length;i++){const a=e.p[i-1],b=e.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<e.w/2+.3)return true}return false};
 export function makeProps(scene,lamps,real,cap,range){
   const bx=(w,h,d,x,y,z,c,rx=0)=>{const g=new T.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);g.translate(x,y,z);return tint(g,c)},wood='#8a5a3a',iron='#2b2d2f';
   const bench=[];for(let i=0;i<4;i++)bench.push(bx(1.7,.045,.095,0,.46,-.17+i*.115,wood));for(let i=0;i<3;i++)bench.push(bx(1.7,.1,.035,0,.62+i*.135,-.27-i*.03,wood,-.18));for(const s of[-.7,.7])bench.push(bx(.06,.46,.06,s,.23,.16,iron),bx(.06,.95,.06,s,.46,-.25,iron,-.1),bx(.07,.05,.5,s,.66,-.02,iron));

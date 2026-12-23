@@ -34,13 +34,15 @@ export async function load(progress){
   W.nodes.forEach((n,i)=>n.main=seen.get(i)===bi);
   W.edges.forEach(e=>{e.main=W.nodes[e.a].main;hashLine(eGrid,40,e,e.p)});
   for(const e of W.edges)if(e.f&1)addBridge(e);
+  W.trees=W.trees.filter(([x,z])=>!onRoad(x/10,z/10,.4));
   // buildings
   const look=applyLooks(out.looks);W.buildings=out.buildings.map(([st,h,fl,seed,sp,name,...r],id)=>{
     const rings=r.map(undelta);let lo=1e9,hi=-1e9,x=0,z=0;for(const p of rings[0]){const g=terrain(p[0],p[1]);lo=Math.min(lo,g);hi=Math.max(hi,g);x+=p[0];z+=p[1]}
-    const k=rings[0].length,b={id,st,h:h/10,fl,seed,sp,name,rings,x:x/k,z:z/k,lo,y0:lerp(lo,hi,.6)};look(id,b);b.top=b.y0+b.h;if(sp)W.landmarks[sp]=b;return b}).filter(b=>b.sp||Math.hypot(b.x+4,b.z-6)>30); // the middle of Republic Square is open
-  W.solid=b=>{for(const r of b.rings)for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];addWall(p[0],p[1],q[0],q[1],b.lo-8,b.top)}
+    const k=rings[0].length,b={id,st,h:h/10,fl,seed,sp,name,rings,x:x/k,z:z/k,lo,y0:lerp(lo,hi,.6)};look(id,b);b.top=b.y0+b.h;if(sp)W.landmarks[sp]=b;return b}).filter(b=>b.st>=0&&(b.sp||Math.hypot(b.x+4,b.z-6)>30)); // the middle of Republic Square is open
+  W.solid=b=>{for(const r of b.rings)for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];addWall(p[0],p[1],q[0],q[1],b.lo-8,b.top)}};
+  for(const b of W.buildings)if(b.sp!=='memorial'){
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of b.rings[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
-    for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++)push(bGrid,i,j,b)};
+    for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++)push(bGrid,i,j,b)}
 }
 
 // ---- spatial hashes
@@ -87,6 +89,8 @@ export function rayWall(ax,ay,az,dx,dy,dz,max){let best=null,bt=max;const seen=n
 export function edgeAt(e,s,o={}){s=clamp(s,0,e.len);let i=1;while(i<e.cum.length-1&&e.cum[i]<s)i++;const a=e.p[i-1],b=e.p[i],L=e.cum[i]-e.cum[i-1]||1,t=(s-e.cum[i-1])/L;o.x=lerp(a[0],b[0],t);o.z=lerp(a[1],b[1],t);o.dx=(b[0]-a[0])/L;o.dz=(b[1]-a[1])/L;return o}
 export function nearestRoad(x,z,maxC=4,rad=90,main=true){let best=null,bd=1e9;for(const R of[20,rad,rad*4]){near(eGrid,40,x,z,R,e=>{if(e.c>maxC||main&&!e.main)return;for(let i=1;i<e.p.length;i++){const a=e.p[i-1],b=e.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<bd){bd=d;best={e,d,s:e.cum[i-1]+t*(e.cum[i]-e.cum[i-1]),x:a[0]+dx*t,z:a[1]+dz*t,dx,dz}}}});if(best&&bd<R)break}
   if(best){const L=Math.hypot(best.dx,best.dz)||1;best.dx/=L;best.dz/=L}return best}
+// is this spot on asphalt? g = extra room, skip = kinds of road that do not count (1 bridge, 2 tunnel)
+export function onRoad(x,z,g=.3,skip=2){for(const e of edgesNear(x,z,26))if(!(e.f&skip))for(let i=1;i<e.p.length;i++){const a=e.p[i-1],b=e.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<e.w/2+(e.c===5?Math.min(g,.3):g))return true}return false}
 export function edgesNear(x,z,r){const s=new Set();near(eGrid,40,x,z,r,e=>s.add(e));return[...s]}
 const cost=e=>e.len*[.7,.75,.85,1,1.25,2.4][e.c];
 // A* over the street graph -> list of [x,z]; anyDir lets pursuers ignore one-ways

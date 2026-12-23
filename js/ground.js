@@ -1,7 +1,7 @@
 // Terrain, painted land cover, streets, pavements, crossings, lamps and bridges.
 import {PH,ground as photo} from './photo.js';
 import * as T from 'three';
-import {W,terrain,clamp,lerp,edgeAt,addPost,rng} from './core.js';
+import {W,terrain,clamp,lerp,edgeAt,addPost,rng,onRoad,buildingAt} from './core.js';
 import {U,noise,snowFn,wxU} from './env.js';
 import {SQ} from './square.js';
 export const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -108,6 +108,7 @@ function makeKerbs(scene,vis,mat,lamp){mat.depthWrite=true;const G=new Map(),C=1
   mat.side=T.DoubleSide;const r=[];for(const s of ch.values())if(s.i.length){const m=new T.Mesh(s.geo(),mat);m.geometry.computeBoundingSphere();m.receiveShadow=true;m.renderOrder=-7;m.matrixAutoUpdate=false;scene.add(m);r.push(m)}return r}
 function crossingSigns(scene){const c=cv(128),x=c.getContext('2d');x.fillStyle='#1d5fa8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.beginPath();x.moveTo(64,14);x.lineTo(116,112);x.lineTo(12,112);x.fill();x.fillStyle='#16181c';x.beginPath();x.arc(66,46,7,0,7);x.fill();x.lineWidth=7;x.strokeStyle='#16181c';x.lineCap='round';x.beginPath();x.moveTo(65,56);x.lineTo(62,78);x.lineTo(74,100);x.moveTo(62,78);x.lineTo(48,100);x.moveTo(64,60);x.lineTo(80,74);x.moveTo(64,60);x.lineTo(50,72);x.stroke();
   const L=[];for(const p of W.paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<6||l>40)continue;const dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;L.push([a[0]-dx*.7-dz*2.5,a[1]-dz*.7+dx*2.5,dx,dz],[b[0]+dx*.7+dz*2.5,b[1]+dz*.7-dx*2.5,-dx,-dz])}
+  for(let i=L.length;i--;)if(onRoad(L[i][0],L[i][1],.2)||buildingAt(L[i][0],L[i][1]))L.splice(i,1);
   const pg=new T.CylinderGeometry(.035,.035,2.9,6);pg.translate(0,1.45,0);const sg=new T.BoxGeometry(.62,.62,.03);sg.translate(0,2.6,.04);const P=new T.InstancedMesh(pg,new T.MeshStandardMaterial({color:'#8d9296',roughness:.5,metalness:.6}),L.length),S=new T.InstancedMesh(sg,new T.MeshStandardMaterial({map:tex(c),roughness:.45}),L.length),M=new T.Matrix4();
   L.forEach(([x,z,dx,dz],i)=>{M.makeRotationY(Math.atan2(-dz,dx)).setPosition(x,terrain(x,z),z);P.setMatrixAt(i,M);S.setMatrixAt(i,M)});P.castShadow=true;P.frustumCulled=S.frustumCulled=false;scene.add(P,S)}
 function bridges(scene){const p=[],ix=[],col=new T.MeshStandardMaterial({color:'#b9a89a',roughness:.9,side:T.DoubleSide});const q=(a,b,c,d)=>{const k=p.length/3;p.push(...a,...b,...c,...d);ix.push(k,k+1,k+2,k,k+2,k+3)};
@@ -115,12 +116,12 @@ function bridges(scene){const p=[],ix=[],col=new T.MeshStandardMaterial({color:'
   for(const e of W.edges)if(e.f&1){const hw=e.w/2+1.7,N=Math.ceil(e.len/6),o={},o2={};for(let i=0;i<N;i++){const s=i/N*e.len,t=(i+1)/N*e.len;edgeAt(e,s,o);edgeAt(e,t,o2);const ya=e.y(s),yb=e.y(t);const L=(k,h,oo,y)=>[oo.x-oo.dz*k,y+h,oo.z+oo.dx*k];
       q(L(-hw,0,o,ya),L(-hw,0,o2,yb),L(hw,0,o2,yb),L(hw,0,o,ya));q(L(-hw,-1.6,o,ya),L(-hw,-1.6,o2,yb),L(hw,-1.6,o2,yb),L(hw,-1.6,o,ya));
       for(const k of[-hw,hw]){q(L(k,-1.6,o,ya),L(k,-1.6,o2,yb),L(k,.25,o2,yb),L(k,.25,o,ya));q(L(k,.92,o,ya),L(k,.92,o2,yb),L(k,1.08,o2,yb),L(k,1.08,o,ya));box(o.x-o.dz*k,ya+.2,o.z+o.dx*k,.09,.8,.09,o.dx,o.dz)}
-      const mx=(o.x+o2.x)/2,mz=(o.z+o2.z)/2,g=terrain(mx,mz);if(i%4===2&&ya-g>4)box(mx,g-2,mz,hw*.72,ya-g+.6,.8,o.dx,o.dz)}}
+      const mx=(o.x+o2.x)/2,mz=(o.z+o2.z)/2,g=terrain(mx,mz);if(i%4===2&&ya-g>4&&!onRoad(mx,mz,1,3))box(mx,g-2,mz,hw*.72,ya-g+.6,.8,o.dx,o.dz)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,col);m.renderOrder=-10;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
 
 // Street lamps: knockable instanced posts with additive halos at night
 export function makeLamps(scene,cap,range){
-  const L=[],o={};for(const e of W.edges)if(e.c<=3&&!(e.f&2)&&e.len>16){for(let s=0;s<=e.len;s+=14){if(s<7||s>e.len-7)continue;edgeAt(e,s,o);const sd=Math.round(s/14)%2?-1:1,k=sd*(e.w/2+1.1),x=o.x-o.dz*k,z=o.z+o.dx*k;L.push({x,z,y:e.f&1?e.y(s):terrain(x,z),a:Math.atan2(o.dz*sd,-o.dx*sd)})}}
+  const L=[],o={};for(const e of W.edges)if(e.c<=3&&!(e.f&2)&&e.len>16){for(let s=0;s<=e.len;s+=14){if(s<7||s>e.len-7)continue;edgeAt(e,s,o);const sd=Math.round(s/14)%2?-1:1,k=sd*(e.w/2+1.1),x=o.x-o.dz*k,z=o.z+o.dx*k;if(onRoad(x,z,.5,e.f&1?2:3)||buildingAt(x,z))continue;L.push({x,z,y:e.f&1?e.y(s):terrain(x,z),a:Math.atan2(o.dz*sd,-o.dx*sd)})}}
   const parts=[];const cyl=(r1,r2,h,y,x=0,rz=0,z=0)=>{const g=new T.CylinderGeometry(r1,r2,h,7,1);g.rotateZ(rz);g.translate(x,y,z);parts.push(g)};
   cyl(.055,.1,7,3.5);cyl(.17,.2,.7,.35);cyl(.05,.05,1.7,7.05,0,0);const arm=new T.TorusGeometry(.8,.045,5,10,Math.PI/2);arm.rotateZ(Math.PI/2);arm.rotateY(-Math.PI/2);arm.translate(0,7.1,.8);parts.push(arm);
   const merged=mergeG(parts),head=new T.SphereGeometry(.24,10,6);head.scale(1,.5,1.7);head.translate(0,7.86,1.05);

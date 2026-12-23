@@ -40,4 +40,6 @@ Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevat
 
 Traffic lights, stops, drinking fountains, benches, bins, statues, trolleybus wires, kerb parking and the kind of each shop come from OpenStreetMap (© OpenStreetMap contributors) through `tools/street.py`. Signs name the trade, never a real business.
 
-The surface of walls, pavements and asphalt is real photographed material from [Poly Haven](https://polyhaven.com) (CC0, free for any use), prepared by `tools/photos.py`: medieval_blocks_03, sandstone_blocks_08, sandstone_blocks_05, concrete_wall_008, sandstone_cracks, rectangular_paving, asphalt_04.
+The surface of walls, pavements and asphalt is real photographed material from [Poly Haven](https://polyhaven.com) (CC0, free for any use), prepared by `tools/photos.py`: medieval_blocks_03, sandstone_blocks_08, sandstone_blocks_05, concrete_wall_008, sandstone_cracks, rectangular_paving, asphalt_04. Leaves and bark are Poly Haven scans too (CC0), arranged into sprays by `tools/leaves.py`: searsia_lucida, island_tree_01, jacaranda_tree, fir_tree_01, bark_platanus, bark_brown_02, pine_bark.
+
+`tools/clear.py` runs after `tools/prep.py`: it fits street widths between the real buildings and trims what still reaches into a carriageway. Lamps, trees and signs use `onRoad()` in `js/core.js` to stay off the asphalt.

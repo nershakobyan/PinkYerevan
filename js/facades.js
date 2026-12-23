@@ -4,8 +4,11 @@
 import * as T from 'three';
 import {W,rng,clamp,nearestRoad,edgesNear,buildingAt} from './core.js';
 import {cv} from './ground.js';
+import {trim,KIND as TK} from './trim.js';
 import {ICON,church} from './icons.js';
 const N=256;
+export const AT={n:256}; // pixels per drawn tile; everything is drawn in units of 256
+export const sheet=()=>{const c=cv(AT.n),x=c.getContext('2d',{willReadFrequently:true});x.scale(AT.n/N,AT.n/N);return x};
 // slots per family: ground, shop, middle, top, accent middle, accent top, gate, first floor
 export const SETS={1:[0,1,2,3,4,4,5,2],2:[0,1,2,3,4,5,7,6],3:[0,1,2,3,4,4,0,2],4:[0,1,2,2,3,3,4,2],5:[0,1,2,2,3,3,0,2],6:[0,1,2,4,3,3,0,5],7:[0,1,2,3,4,4,0,2],9:[0,1,2,3,4,3,5,2]};
 const COUNT={1:6,2:8,3:5,4:5,5:4,6:6,7:5,9:6},BASE={};let nT=0;for(const k in COUNT){BASE[k]=nT;nT+=COUNT[k]}
@@ -13,7 +16,7 @@ export const EXTRA=nT;
 export const table=first=>{const a=new Float32Array(80);for(const k in SETS)SETS[k].forEach((v,i)=>a[k*8+i]=first+BASE[k]+v);return a};
 export function drawFacade(l){let st=1;for(const k in BASE)if(l>=BASE[k])st=+k;return draw(st,l-BASE[st])}
 function draw(st,va){
-  const A=cv(N),H=cv(N),a=A.getContext('2d',{willReadFrequently:true}),h=H.getContext('2d',{willReadFrequently:true}),r=rng(st*31+va*7+5);
+  const a=sheet(),h=sheet(),r=rng(st*31+va*7+5);
   const WALL=255,TRIM=128,OWN=0,g=v=>`rgb(${v},${v},${v})`;
   const both=(f,col,hh,gl,ti)=>{for(const[c,s]of[[a,col],[h,`rgb(${hh},${gl},${ti})`]]){c.fillStyle=s;c.beginPath();f(c);c.fill()}};
   const R=(x,y,w,ht,col,hh,ti=WALL,gl=0)=>both(c=>c.rect(x,y,w,ht),col,hh,gl,ti);
@@ -82,7 +85,7 @@ function draw(st,va){
     if(va===1||va===5){stone(43,100,56,10,40);arch(38,18,180,238,g(248),212,TRIM);arch(58,38,140,218,'#33251c',50,OWN);arch(66,46,124,100,'#28323c',40,OWN,255);R(62,118,64,138,'#5a3c2a',86,OWN);R(130,118,64,138,'#5a3c2a',86,OWN);mud()}
     if(va===2||va===3){stone(30,70,46,16,8);for(const x of[0,228]){R(x,0,28,N,g(246),214,TRIM);R(x+(x?8:4),10,14,N-20,g(222),188,TRIM)}R(62,34,132,184,g(238),190,TRIM);if(va===3)pane(76,30,104,184,wh,{ar:1});else{pane(76,46,104,168,wh,{});R(52,24,152,14,g(255),236,TRIM)}sill(56,214,144);if(va===3)R(0,0,N,12,g(255),226,TRIM)}
     if(va===4){stone(30,70,46,16,8);arch(24,12,208,244,g(250),214,TRIM);arch(44,32,168,224,wh,96,OWN);arch(52,40,152,216,'#28323c',40,OWN,255);for(const x of[98,150])R(x,48,6,208,wh,96,OWN);R(52,120,152,7,wh,96,OWN)}}
-  return[a.getImageData(0,0,N,N).data,h.getImageData(0,0,N,N).data]}
+  return[a.getImageData(0,0,AT.n,AT.n).data,h.getImageData(0,0,AT.n,AT.n).data]}
 
 // how each family is built: bay width, storey height, extra height on top, cornice depth and height
 const F={1:{bw:2.9,fh:4.3,ex:.9,co:.7,ch:.6,sh:.3,per:4},2:{bw:3.3,fh:3.75,ex:.9,co:.85,ch:.75,sh:.8,per:4},3:{bw:3.8,fh:3.6,ex:.8,co:.25,ch:.4,sh:.35,per:0},4:{bw:3.2,fh:3.15,ex:.5,co:.45,ch:.3,sh:.5,per:4},5:{bw:3.4,fh:3,ex:1.1,co:.2,ch:.7,sh:.4,per:3},6:{bw:3.5,fh:3.75,ex:1,co:.8,ch:.5,sh:1,per:5},7:{bw:3.6,fh:3.35,ex:1.2,co:.35,ch:.5,sh:.6,per:4},8:{bw:3,fh:3.6,ex:.6,co:.2,ch:.4,sh:.5,per:0},9:{bw:3.7,fh:4.3,ex:1.1,co:.9,ch:.8,sh:0,per:0}};
@@ -90,7 +93,7 @@ export function applyLooks(rows){ // called while loading, before walls are made
   const{names,colours}=rows[0],m=new Map;for(let i=1;i<rows.length;i++)m.set(rows[i][0],rows[i]);
   return(id,b)=>{const q=m.get(id);if(!q||b.sp)return;b.str=names[q[6]];if(q[4])b.fl=q[4];if(!q[1]){b.h=b.fl*3.1+.3;return}const f=F[q[1]];b.lk={s:q[1],c:colours[q[2]],t:colours[q[3]],f:q[5]};b.h=b.fl*f.fh+f.ex}}
 const HS={},SR=T.SRGBColorSpace,pale=c=>{new T.Color(c).getHSL(HS,SR);const l=HS.l;return new T.Color().setHSL(HS.h,Math.min(1,HS.s*(l<.42?1:l>.7?1.05:1)),l+(1-l)*(l<.42?.09:l<.62?.13:.05),SR)};
-const m1=new T.Color(),dk=new T.Color('#8f8883'),wt=new T.Color('#f3efe6');
+const stoneC=new T.Color(),m1=new T.Color(),dk=new T.Color('#8f8883'),wt=new T.Color('#f3efe6');
 export const railTex=()=>{const c=cv(256,128),x=c.getContext('2d');x.clearRect(0,0,256,128);x.strokeStyle='#fff';x.fillStyle='#fff'; // left: wrought iron, right: stone balusters
   x.fillRect(0,4,128,9);x.fillRect(0,112,128,9);x.lineWidth=7;for(let i=0;i<8;i++)x.fillRect(4+i*16,8,5,110);x.lineWidth=5;for(let i=0;i<4;i++){x.beginPath();x.arc(16+i*32,62,13,0,7);x.stroke()}
   x.fillRect(128,0,128,18);x.fillRect(128,108,128,20);for(let i=0;i<4;i++){const X=144+i*32;x.fillRect(X-4,10,8,104);x.beginPath();x.ellipse(X,74,11,24,0,0,7);x.fill()}
@@ -123,14 +126,18 @@ export function dress(b,B,D,E,R,lite){
         if(s===3)ring(y0+fh-.1,y0+fh+.14,.18)}
       if((s===1||s===2||s===4||s===9)&&L>9&&r===r0){m1.set(sd%3?'#8d8a86':'#6a4a3e');for(const a of L>30?[.35,L/2,L-.35]:[.35]){const X=p[0]+tx*a+nx*.1,Z2=p[1]+tz*a+nz*.1,c=(u,o2,y,n0,n1)=>D.v(X+tx*u+nx*o2,y,Z2+tz*u+nz*o2,n0,0,n1,0,0,6,1,sd,0,m1),bt=b.lo-.3,tp=top-f.ch;D.q(c(-.07,.09,bt,nx,nz),c(-.07,.09,tp,nx,nz),c(.07,.09,tp,nx,nz),c(.07,.09,bt,nx,nz));D.q(c(-.07,-.08,bt,-tx,-tz),c(-.07,-.08,tp,-tx,-tz),c(-.07,.09,tp,-tx,-tz),c(-.07,.09,bt,-tx,-tz));D.q(c(.07,.09,bt,tx,tz),c(.07,.09,tp,tx,tz),c(.07,-.08,tp,tx,tz),c(.07,-.08,bt,tx,tz))}}
       if(r!==r0||L<7)continue;
+      // cornice blocks and the clutter of lived-in walls; kept apart and drawn only close by
+      const rt=rng(sd*31+i),PT=(a,o)=>[p[0]+tx*a+nx*o,p[1]+tz*a+nz*o],bw0=L/nb;stoneC.copy(tr).lerp(col,.45).multiplyScalar(.86);
+      if(s===1||s===2||s===9||(s===6&&sd%2)){const big=s!==1,gap=big?bw0/Math.max(2,Math.round(bw0/1.15)):bw0/Math.max(3,Math.round(bw0/.62)),yb=top-f.ch-(s===2?.3:0)+.02,k=Math.max(1,Math.round(L/gap));for(let j=0;j<=k;j++){const[x,zz]=PT(Math.min(L-.12,Math.max(.12,j*L/k)),0);trim(TK.block,x,yb,zz,nx,nz,big?.24:.2,big?.62:.34,f.co*.86,stoneC)}}
+      if(s===2||s===4||s===5||s===7||s===8)for(let j=0;j<nb;j++)for(let y=1;y<FL;y++){const ac=per>0&&(((j-(nb>>1))%per)+per)%per===0;if(ac)continue;const q=rt(),fr=i===fi&&s===2?.4:1;const[x,zz]=PT(j*bw0+(j<nb-1?bw0:0),.02),Y0=y0+y*fh;if(q<.085*fr)trim(TK.ac,x,Y0+.75,zz,nx,nz,1,1,1,rt()<.3?'#d9cfbd':'#ffffff');else if(q<.105&&(s===4||s===5))trim(TK.dish,x,Y0+1.5,zz,nx,nz,1,1,1,'#ffffff')}
       // balconies and projecting bays, in the same bays the drawing makes special
       const bwid=L/nb,isF=i===fi,P=(a,o)=>[p[0]+tx*a+nx*o,p[1]+tz*a+nz*o],face=(Q,A,e,ya,yb,n0,S2,c,U=1,v0=0,v1=.4)=>{const w=(P2,y,u,v)=>Q.v(P2[0],y,P2[1],n0[0],0,n0[1],u,v,S2,S2===6?1:FL,sd,S2===6?0:sh,c);Q.q(w(A,ya,0,v0),w(A,yb,0,v1),w(e,yb,U,v1),w(e,ya,U,v0))},flat=(Q,a0,a1,o0,o1,y,up,c)=>{const v=[P(a0,o0),P(a1,o0),P(a1,o1),P(a0,o1)].map((q,k)=>Q.v(q[0],y,q[1],0,up,0,k%3?1:0,k>1?.4:0,6,1,sd,0,c));up<0?Q.q(v[0],v[1],v[2],v[3]):Q.q(v[0],v[3],v[2],v[1])};
       const slab=(a0,a1,d,y,c)=>{flat(D,a0,a1,0,d,y-.2,-1,c);flat(D,a0,a1,0,d,y,1,c);face(D,P(a0,d),P(a1,d),y-.2,y,[nx,nz],6,c,2,0,.1);face(D,P(a0,0),P(a0,d),y-.2,y,[-tx,-tz],6,c,.4,0,.1);face(D,P(a1,d),P(a1,0),y-.2,y,[tx,tz],6,c,.4,0,.1)};
       const rail=(a0,a1,d,y,k,c)=>{E.add(P(a0,d),P(a1,d),y,1.05,k,c,[nx,nz]);E.add(P(a0,0),P(a0,d),y,1.05,k,c,[-tx,-tz]);E.add(P(a1,d),P(a1,0),y,1.05,k,c,[tx,tz])};
       const pan=(a0,a1,d,y,h,c)=>{face(D,P(a0,d),P(a1,d),y-.2,y+h,[nx,nz],6,c,1.4,0,.45);face(D,P(a0,0),P(a0,d),y-.2,y+h,[-tx,-tz],6,c,.4,0,.45);face(D,P(a1,d),P(a1,0),y-.2,y+h,[tx,tz],6,c,.4,0,.45)};
       for(let j=0;j<nb;j++){const cx=c0+j,ac=per>0&&(((cx-64)%per)+per)%per===0;if(!ac)continue;const a0=j*bwid,a1=a0+bwid;
-        if(s===1&&FL>1){for(let y=1;y<Math.min(FL,3);y++){const Y0=y0+y*fh+.05;slab(a0-.15,a1+.15,1.05,Y0,tr);rail(a0-.1,a1+.1,1,Y0,0,m1.set('#2b2826'))}}
-        else if(s===2){for(let y=1;y<FL;y++)if((y+sd+(j/per|0))%2||FL<5){const Y0=y0+y*fh+.04;slab(a0+.1,a1-.1,1.05,Y0,tr);rail(a0+.15,a1-.15,.98,Y0,1,tr)}}
+        if(s===1&&FL>1){for(let y=1;y<Math.min(FL,3);y++){const Y0=y0+y*fh+.05;slab(a0-.15,a1+.15,1.05,Y0,tr);for(const a of[a0+.2,a1-.2]){const[x,zz]=P(a,0);trim(TK.block,x,Y0-.18,zz,nx,nz,.24,.75,.85,stoneC)}if(rt()<.35){const[x,zz]=P((a0+a1)/2,1.02);trim(TK.box,x,Y0+.95,zz,nx,nz,bwid*.7,1,1,'#ffffff')}rail(a0-.1,a1+.1,1,Y0,0,m1.set('#2b2826'))}}
+        else if(s===2){for(let y=1;y<FL;y++)if((y+sd+(j/per|0))%2||FL<5){const Y0=y0+y*fh+.04;slab(a0+.1,a1-.1,1.05,Y0,tr);for(const a of[a0+.45,a1-.45]){const[x,zz]=P(a,0);trim(TK.block,x,Y0-.18,zz,nx,nz,.26,.8,.85,stoneC)}if(rt()<.3){const[x,zz]=P((a0+a1)/2,1);trim(TK.box,x,Y0+.95,zz,nx,nz,bwid*.62,1,1,'#ffffff')}rail(a0+.15,a1-.15,.98,Y0,1,tr)}}
         else if(s===4||s===5){for(let y=1;y<FL;y++){const rr=R();if(rr<.06)continue;const Y0=y0+y*fh,d=s===5?1.35:1.15,w=s===5?0:.12;m1.copy(s===5?tr:col);if(s===4)m1.multiplyScalar(.96);if(rr>.86)m1.set(['#b7c4c2','#c98e74','#e2d9c8','#8fa6a4','#d3b48c'][R()*5|0]);const c=m1.clone();flat(D,a0+w,a1-w,0,d,Y0-.2,-1,c);flat(D,a0+w,a1-w,0,d,Y0,1,c);
             if(rr>.7){pan(a0+w,a1-w,d,Y0,1,c);face(D,P(a0+w,d),P(a1-w,d),Y0+1,Y0+fh-.2,[nx,nz],3,wt,1,.15,.8)}else if(s===4&&rr<.3){slab(a0+w,a1-w,d,Y0,c);rail(a0+w,a1-w,d-.05,Y0,0,m1.set('#4a4b4d'))}else pan(a0+w,a1-w,d,Y0,1.02,c);
             if(rr>.4&&rr<.5){let o=a0+.3;for(let l=0;l<4;l++){m1.set(['#fff','#c14f55','#5d86b0','#e8c35a','#8aa36c'][R()*5|0]);face(D,P(o,d+.2),P(o+.42,d+.2),Y0+.2+R()*.3,Y0+1,[nx,nz],6,m1);o+=.6}}}}

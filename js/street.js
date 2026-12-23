@@ -1,7 +1,7 @@
 // Life along the pavements, at the real places from OpenStreetMap: traffic lights, drinking fountains (pulpulak), stops, benches,
 // statues, trolleybus wires, and shopfronts by what is really sold there. Signs say the trade, never a real brand.
 import * as T from 'three';
-import {W,terrain,rng,clamp,addPost,near,nearestRoad,edgesNear,edgeAt,buildingAt,light} from './core.js';
+import {W,terrain,rng,clamp,addPost,near,nearestRoad,edgesNear,onRoad,edgeAt,buildingAt,light} from './core.js';
 import {U} from './env.js';
 import {cv,mergeG,tint} from './ground.js';
 import {S} from './sim.js';
@@ -30,7 +30,7 @@ export async function makeStreet(scene,bl,lite){
   // ---- things that stand on the ground
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),K={},items=new Map(),C=60,add=(k,x,z,a,r=.3)=>{const y=terrain(x,z),i=Math.floor(x/C)*9999+Math.floor(z/C);let l=items.get(i);if(!l)items.set(i,l=[]);l.push({k,x,z,m:new T.Matrix4().compose(V.set(x,y-.02,z),Q.setFromAxisAngle(UP,a),I)});if(r)addPost(x,z,r)};
   for(const k in MODEL){const m=K[k]=new T.InstancedMesh(mergeG(MODEL[k]()),mat,cap);m.castShadow=!lite||k==="cafe"||k==="stop";m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)}
-  const road=(x,z)=>nearestRoad(x,z,4,60,false),offRoad=(x,z,g=.5)=>{for(const e of edgesNear(x,z,26))if(e.c<5&&!(e.f&2))for(let i=1;i<e.p.length;i++){const a=e.p[i-1],b=e.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<e.w/2+g)return false}return true},busy=(x,z)=>buildingAt(x,z)||Object.values(PLACES).some(p=>(p===PLACES.mother||p===PLACES.square)&&Math.hypot(p[0]-x,p[1]-z)<28);
+  const road=(x,z)=>nearestRoad(x,z,4,60,false),offRoad=(x,z,g=.5)=>!onRoad(x,z,g),busy=(x,z)=>buildingAt(x,z)||Object.values(PLACES).some(p=>(p===PLACES.mother||p===PLACES.square)&&Math.hypot(p[0]-x,p[1]-z)<28);
   // moves a point out of the carriageway to the pavement and says which way the street is
   const kerb=(x,z,g)=>{const N=road(x,z);if(!N)return{x,z,a:0};let dx=x-N.x,dz=z-N.z;const d=Math.hypot(dx,dz)||1,w=N.e.w/2+g;if(N.d<w){if(N.d<.3){dx=-N.dz;dz=N.dx}else{dx/=d;dz/=d}x=N.x+dx*w;z=N.z+dz*w}return{x,z,a:Math.atan2(N.x-x,N.z-z)}};
   const put=(k,p,g,r,face)=>{const q=kerb(p[0]/10,p[1]/10,g);if(busy(q.x,q.z)||!offRoad(q.x,q.z,.35))return null;const a=face??q.a;add(k,q.x,q.z,a,r);return{...q,a}};
