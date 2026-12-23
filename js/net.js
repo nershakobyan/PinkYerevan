@@ -15,7 +15,7 @@ import * as BZ from './biz.js';
 import * as WP from './weapons.js';
 import {cv} from './ground.js';
 import {fx} from './audio.js';
-export const hooks=[]; // called once with database access when the player is online
+export const ticks=[],hooks=[]; // called once with database access when the player is online
 export const N={on:false,uid:null,names:new Map(),players:new Map(),state:CONFIG?'off':'none',attack:null,ready:false,google:false,paused:false};
 const V='https://www.gstatic.com/firebasejs/13.5.1/',CELL=500,SHIELD=600000,cell=(x,z)=>Math.floor(x/CELL)+50+'_'+(Math.floor(z/CELL)+50);
 let F,db,off=0,scene,FX,cellNow=null,subs=new Map(),sendT=0,last='',idle=0,shots=0,boom=null,tries=0,alertT=-99,beat=0,hitT=new Map();
@@ -53,7 +53,7 @@ const conv=(id,r)=>{const q=BZ.all.get(+id);if(!q)return null;const crew=/^crew(
 const local=v=>{const o={};for(const id in v){const g=conv(id,v[id]);if(g)o[id]=g}return o};let raw={};
 function merge(v){for(const id in v){const r=v[id],k=JSON.stringify(r);if(raw[id]===k)continue;raw[id]=k;const q=BZ.all.get(+id);if(!q)continue;const was=BZ.get(q),g=conv(id,r);if(was.o===0&&g.o===0&&was.c===g.c)g.t=g.hp>0?was.t:0;BZ.take(q,g);if(was.o===0)news(q,was,g)}
   for(const id in raw)if(!v[id]){delete raw[id];const q=BZ.all.get(+id);q&&BZ.take(q,null)}}
-function news(q,was,g){if(g.o===5){toast(`${g.n} took your business`,q.name,5);fx.fail();return}if(g.o!==0||!g.by||g.by===S.name&&g.hp>=was.hp)return;if(g.hp<=0&&was.hp>0){toast(`${g.by} wrecked your business`,q.name,5);fx.fail();N.attack=null}else if(g.hp<was.hp-.001||g.g<was.g){N.attack={q,t:S.time};for(const p of N.players.values())if(p.n===g.by)p.hostile=S.time;if(S.time-alertT>60){alertT=S.time;fx.phone();say('aram',`{n}, ${g.by} is attacking your ${q.name}! Go!`,8)}}}
+function news(q,was,g){if(g.o===5){toast(`${g.n} took your business`,q.name,5);fx.fail();return}if(g.o!==0||!g.by||g.by===S.name&&g.hp>=was.hp)return;if(g.hp<=0&&was.hp>0){toast(`${g.by} wrecked your business`,q.name,5);fx.fail();N.attack=null}else if(g.hp<was.hp-.001||g.g<was.g){N.attack={q,t:S.time};for(const p of N.players.values())if(p.n===g.by)p.hostile=S.time;if(S.time-alertT>60){alertT=S.time;fx.phone();say('aram',`{n}, ${g.by} is attacking your ${q.name}! Go!`,8);S.on.attacked&&S.on.attacked(q)}}}
 function write(q,was,g,o){const p='biz/'+q.id,rate=BZ.rateOf(q,g),c=Math.round(now()-(rate>0?Math.min(BZ.CAP,(g.t||0)/rate):0)*6e4),h=Math.round(g.hp*1000)/10,fresh=was.o!==0&&g.o===0||was.o===0&&was.hp<=0&&g.hp>0;
   if(g.o===0){const s=fresh?Math.round(now()+SHIELD):was.s||0;Object.assign(g,{c,s,n:S.name||'Player'});return F.set(ref(p),{o:me(),n:g.n,l:g.l,g:g.g,h,c,s})}
   if(raw[q.id])return F.update(ref(p),{h,g:g.g,by:S.name||'Player'}).catch(()=>{});
@@ -61,9 +61,9 @@ function write(q,was,g,o){const p='biz/'+q.id,rate=BZ.rateOf(q,g),c=Math.round(n
 export const safe=g=>g.o===5&&g.s>now()?Math.ceil((g.s-now())/6e4):0;
 // ---- hits
 const cap=()=>(S.name||'Player').slice(0,16);
-export function hit(q,d){const p=q.net;if(!N.on||!p||d<=0)return;p.owe=(p.owe||0)+d;p.hostile=S.time}
+export function hit(q,d){const p=q.net;if(!N.on||!p||d<=0||S.mate&&S.mate(p.uid))return;p.owe=(p.owe||0)+d;p.hostile=S.time}
 function flush(p){const d=Math.min(200,Math.round(p.owe));p.owe=0;F.push(ref('hits/'+p.uid),{f:me(),n:cap(),d}).catch(()=>{})}
-function gotHit(h){if(h.d===0){pay(300,`You knocked out ${h.n}`);return}const p=N.players.get(h.f);if(p)p.hostile=S.time;if(WP.zone()||S.immune>0||S.hp<=0)return;const c=S.car,n=h.d*(c?.22:.42);if(c)c.hp=Math.max(8,c.hp-h.d*.2);S.lastHit={f:h.f,n:h.n,t:S.time};WP.hurt(n);if(S.hp<=0){toast(`${h.n} knocked you out`,'',3);F.push(ref('hits/'+h.f),{f:me(),n:cap(),d:0}).catch(()=>{})}}
+function gotHit(h){if(h.d===0){pay(300,`You knocked out ${h.n}`);return}if(S.mate&&S.mate(h.f))return;const p=N.players.get(h.f);if(p)p.hostile=S.time;if(WP.zone()||S.immune>0||S.hp<=0)return;const c=S.car,n=h.d*(c?.22:.42);if(c)c.hp=Math.max(8,c.hp-h.d*.2);S.lastHit={f:h.f,n:h.n,t:S.time};WP.hurt(n);if(S.hp<=0){toast(`${h.n} knocked you out`,'',3);F.push(ref('hits/'+h.f),{f:me(),n:cap(),d:0}).catch(()=>{})}}
 export const shot=()=>shots++,boomed=(x,y,z)=>{boom=[Math.round(x),Math.round(y),Math.round(z),(boom?boom[3]:0)+1]};
 // ---- players near you: one short text per player, only for the 3 by 3 blocks around
 const r1=n=>Math.round(n*10)/10;
@@ -79,11 +79,12 @@ const uncar=q=>{if(q.car){S.cars=S.cars.filter(c=>c!==q.car);q.car=null}};
 function drop(q){uncar(q);S.peds=S.peds.filter(p=>p!==q.ped);if(q.tag){q.tag.removeFromParent();q.tag.material.map.dispose();q.tag.material.dispose()}N.players.delete(q.uid)}
 function drive(c,dt){const q=c.net;move(q,dt);c.x=q.x;c.z=q.z;c.yaw=q.yaw;c.vx=q.vx;c.vz=q.vz;c.spd=q.spd;c.w=0;c.hp=100;c.spin+=q.spd/TYPES[c.type].wr*dt;if(Math.abs(c.y-q.ty)>4)c.y=q.ty;settle(c,TYPES[c.type],dt);q.y=c.y}
 function move(q,dt){const lag=S.time-q.at;if(lag<.6){q.tx+=q.vx*dt;q.tz+=q.vz*dt}q.x=damp(q.x,q.tx,9,dt);q.z=damp(q.z,q.tz,9,dt);q.yaw+=wrap(q.tyaw-q.yaw)*Math.min(1,dt*10)}
-function label(q){if(!q.tag){const c=cv(256,64),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;q.tag=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));q.tag.canvas=c;scene.add(q.tag)}const x=q.tag.canvas.getContext('2d');x.clearRect(0,0,256,64);x.font='700 32px "Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const w=Math.min(250,x.measureText(q.n).width+26);x.fillStyle='rgba(42,26,29,.8)';x.beginPath();x.roundRect(128-w/2,8,w,48,14);x.fill();x.fillStyle='#fff4e8';x.fillText(q.n,128,33,236);q.tag.material.map.needsUpdate=true}
+function label(q){if(!q.tag){const c=cv(256,64),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;q.tag=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));q.tag.canvas=c;scene.add(q.tag)}const x=q.tag.canvas.getContext('2d');x.clearRect(0,0,256,64);const G=S.gang&&S.gang(q.uid),F='"Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.font=`600 17px ${F}`;let w=G?x.measureText(G.n).width+24:0;x.font=`700 ${G?28:32}px ${F}`;w=Math.min(250,Math.max(w,x.measureText(q.n).width+26));x.fillStyle=G?G.c:'rgba(42,26,29,.8)';x.beginPath();x.roundRect(128-w/2,8,w,48,14);x.fill();x.fillStyle='#fff4e8';x.fillText(q.n,128,G?25:33,236);if(G){x.font=`600 17px ${F}`;x.fillText(G.n,128,46,236)}q.tag.material.map.needsUpdate=true}
+export const relabel=()=>{for(const q of N.players.values())label(q)};
 let wait=1;
-export function update(dt){if(N.state==='none')return;if(N.state==='off'){if((wait-=dt)<0)start();return}if(!N.on)return;if(N.link&&!N.paused)send(dt);if((saveT-=dt)<0){saveT=8;upload()}S.netBlips=[];if(N.attack&&S.time-N.attack.t>45)N.attack=null;
+export function update(dt){if(N.state==='none')return;if(N.state==='off'){if((wait-=dt)<0)start();return}if(!N.on)return;if(N.link&&!N.paused)send(dt);if((saveT-=dt)<0){saveT=8;upload()}for(const f of ticks)f(dt);S.netBlips=[];if(N.attack&&S.time-N.attack.t>45)N.attack=null;
   for(const q of N.players.values()){if(S.time-q.at>12){drop(q);continue}const p=q.ped;if(q.owe&&(q.oweT=(q.oweT||0)-dt)<0){q.oweT=.25;flush(q)}q.hot=S.time-(q.hostile??-999)<25;p.angry=q.hot;
     if(q.car){if(!S.cars.includes(q.car))S.cars.push(q.car);p.hide=true}else{move(q,dt);q.y=ground(q.x,q.z,q.ty+.6);if(Math.abs(q.y-q.ty)>3)q.y=q.ty;p.hide=false;const v=q.spd;p.amp=damp(p.amp,v>4?1.25:v>.3?.66:0,10,dt);p.phase+=dt*(v>4?11.5:v*2.5);p.tumble=damp(p.tumble||0,q.mode===9?-1.5:0,8,dt)}
-    p.held=q.car?0:q.held;p.mode=q.mode===9?0:q.mode;p.down=0;p.x=q.x;p.y=q.y;p.z=q.z;p.yaw=q.yaw;if(!S.peds.includes(p))S.peds.push(p);const d=Math.hypot(q.x-S.player.x,q.z-S.player.z),k=clamp(d/22,1,3.2);q.tag.visible=d<110;q.tag.position.set(q.x,q.y+(q.car?1.95:2.15)+k*.12,q.z);q.tag.scale.set(1.5*k,.375*k,1);S.netBlips.push({x:q.x,z:q.z,c:q.hot?'#ff2d4d':'#6b3fa0',t:(q.n||'?')[0].toUpperCase()})}}
+    p.held=q.car?0:q.held;p.mode=q.mode===9?0:q.mode;p.down=0;p.x=q.x;p.y=q.y;p.z=q.z;p.yaw=q.yaw;if(!S.peds.includes(p))S.peds.push(p);const d=Math.hypot(q.x-S.player.x,q.z-S.player.z),k=clamp(d/22,1,3.2);q.tag.visible=d<110;q.tag.position.set(q.x,q.y+(q.car?1.95:2.15)+k*.12,q.z);q.tag.scale.set(1.5*k,.375*k,1);if(!(S.mate&&S.mate(q.uid)))S.netBlips.push({x:q.x,z:q.z,c:q.hot?'#ff2d4d':'#6b3fa0',t:(q.n||'?')[0].toUpperCase()})}}
 // the ten players with the most businesses
 export function board(){const m=new Map();for(const q of BZ.owned()){const g=BZ.get(q);if(g.o!==0&&g.o!==5)continue;const k=g.o===0?me():g.u,v=m.get(k)||{n:g.o===0?S.name:g.n,c:0,me:g.o===0};v.c++;m.set(k,v)}return[...m.values()].sort((a,b)=>b.c-a.c).slice(0,10)}

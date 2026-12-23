@@ -39,8 +39,9 @@ export const take=(q,g)=>{if(g)store[q.id]=g;else delete store[q.id];paint(q);si
 export const get=q=>st()[q.id]||q.d;
 export function set(q,o){const was=get(q),g={...was,...o};st()[q.id]=g;paint(q);sig='';let r;if(net){r=net.write(q,was,g)}persist();S.on.biz&&S.on.biz(q,was);return r}
 export const mine=()=>{const o=[];for(const id in st())if(st()[id].o===0&&B.has(+id))o.push(B.get(+id));return o};
-export const color=o=>o===0?MINE:o>0?CREWS[o].c:'#2a1a1d',owner=q=>{const g=get(q),o=g.o;return o===0?'Yours':o===5?g.n:o>0?CREWS[o].n:'For sale'};
-const paint=q=>paintB(q.b,get(q).hp<=0?'#1d1a1d':color(get(q).o));
+export const color=(o,u)=>o===0?MINE:o===5&&u&&S.gang&&S.gang(u)?.c||(o>0?CREWS[o].c:'#2a1a1d'),mateAt=q=>{const g=get(q);return g.o===5&&!!S.mate&&S.mate(g.u)},owner=q=>{const g=get(q),o=g.o;return o===0?'Yours':o===5?g.n:o>0?CREWS[o].n:'For sale'};
+const paint=q=>paintB(q.b,get(q).hp<=0?'#1d1a1d':color(get(q).o,get(q).u));
+export const repaint=()=>{for(const q of owned())if(get(q).o===5)paint(q)};
 export const WAGE=6,rate=q=>rateOf(q,get(q)),rateOf=(q,g)=>{return g.hp<=0?0:Math.max(0,q.price*.035*LV[g.l]-g.g*WAGE)};
 export const total=()=>mine().reduce((a,q)=>a+rate(q),0),till=()=>mine().reduce((a,q)=>a+get(q).t,0);
 export function collect(){let s=0;for(const q of mine()){const g=get(q);const n=Math.floor(g.t);if(n<1)continue;s+=n;if(net)set(q,{t:0});else g.t=0}if(s>0)pay(s,'Income collected');return s}
@@ -51,7 +52,7 @@ export function door(q){if(q.door)return q.door;const r=q.b.rings[0],N=nearestRo
 export function around(x,z,r){const o=[];for(let i=Math.floor((x-r)/60);i<=Math.floor((x+r)/60);i++)for(let j=Math.floor((z-r)/60);j<=Math.floor((z+r)/60);j++){const l=grid.get(i*9999+j);if(l)for(const q of l){const D=door(q),d=Math.hypot(D.x-x,D.z-z);if(d<r)o.push([d,q])}}return o.sort((a,b)=>a[0]-b[0])}
 // nearest building of a given owner, for the phone and the story
 export function closest(f){const p=S.player;let b=null,bd=1e9;for(const q of B.values()){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd&&f(q,get(q))){bd=d;b=q}}return b}
-export function damage(q,n){const g=get(q);if(g.o<=0||g.hp<=0)return false;const hp=Math.max(0,g.hp-n/q.max);set(q,{hp});if(hp<=0)ruin(q);return true}
+export function damage(q,n){const g=get(q);if(g.o<=0||g.hp<=0||mateAt(q))return false;const hp=Math.max(0,g.hp-n/q.max);set(q,{hp});if(hp<=0)ruin(q);return true}
 export function ruin(q){const g=get(q);set(q,{hp:0,t:0});const D=door(q);if(Math.hypot(D.x-S.player.x,D.z-S.player.z)<250){S.shake=1.2;fx.boom(1);for(let i=0;i<4;i++)setTimeout(()=>FX.boom(D.wx+(Math.random()-.5)*6,D.y+2+Math.random()*5,D.wz+(Math.random()-.5)*6),i*170)}if(g.o>0)banner('Building wrecked',`${q.name}. Clear the guards, then claim it at the door.`,true)}
 // ---- what you see: door signs, soot and smoke
 let FX,signs=[],sig='',vt=0,soot;const shells=new Map();
@@ -60,7 +61,7 @@ function visuals(scene,fxs,touch){FX=fxs;const N=touch?8:16,g=new T.PlaneGeometr
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;soot=new T.MeshStandardMaterial({map:t,transparent:true,roughness:1,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});visuals.scene=scene}
 function shell(q){const r=q.b.rings[0],p=[],uv=[],ix=[];let s=0;const cx=q.x,cz=q.z,y0=q.b.lo,y1=q.b.top;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;const D=[(b[1]-a[1])/L,-(b[0]-a[0])/L],sg=D[0]*((a[0]+b[0])/2-cx)+D[1]*((a[1]+b[1])/2-cz)<0?-1:1,k=p.length/3,o=.14*sg;for(const[P,u]of[[a,s],[b,s+L]])for(const y of[y0,y1]){p.push(P[0]+D[0]*o,y,P[1]+D[1]*o);uv.push(u/10,(y-y0)/10)}ix.push(k,k+1,k+2,k+1,k+3,k+2);s+=L}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,soot);visuals.scene.add(m);return m}
-function drawSign(s,q){const g=get(q),k=[q.id,g.o,g.l,g.hp<=0,g.n,lang()].join();if(s.k===k)return;s.k=k;const x=s.c.getContext('2d'),F='"Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.fillStyle=g.hp<=0?'#1a1514':color(g.o);x.fillRect(0,0,512,128);x.strokeStyle='rgba(255,244,232,.55)';x.lineWidth=5;x.strokeRect(6,6,500,116);x.fillStyle='#fff4e8';x.textAlign='center';x.textBaseline='middle';let f=46;do x.font=`700 ${f}px ${F}`;while(x.measureText(tr(q.name)).width>470&&(f-=3)>18);x.fillText(tr(q.name),256,48);x.font=`600 27px ${F}`;x.fillStyle='#ffd9a8';x.fillText(tr(g.hp<=0?'Wrecked':g.o<0?'For sale '+am(q.price):`${owner(q)}, level ${g.l}`),256,95);s.t.needsUpdate=true}
+function drawSign(s,q){const g=get(q),G=g.o===5&&S.gang?S.gang(g.u):null,k=[q.id,g.o,g.l,g.hp<=0,g.n,lang(),G&&G.n+G.c].join();if(s.k===k)return;s.k=k;const x=s.c.getContext('2d'),F='"Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.fillStyle=g.hp<=0?'#1a1514':color(g.o,g.u);x.fillRect(0,0,512,128);x.strokeStyle='rgba(255,244,232,.55)';x.lineWidth=5;x.strokeRect(6,6,500,116);x.fillStyle='#fff4e8';x.textAlign='center';x.textBaseline='middle';let f=46;do x.font=`700 ${f}px ${F}`;while(x.measureText(tr(q.name)).width>470&&(f-=3)>18);x.fillText(tr(q.name),256,48);x.font=`600 27px ${F}`;x.fillStyle='#ffd9a8';x.fillText(tr(g.hp<=0?'Wrecked':g.o<0?'For sale '+am(q.price):G?`${G.n}, level ${g.l}`:`${owner(q)}, level ${g.l}`),256,95);s.t.needsUpdate=true}
 export let close=[];
 export function update(dt){const p=S.player;for(const q of mine()){const g=get(q);if(g.hp>0)g.t=Math.min(rate(q)*CAP,g.t+rate(q)*dt/60)}
   for(const[q]of shells)if(Math.random()<dt*7){const D=door(q);if(Math.hypot(D.x-p.x,D.z-p.z)<170)FX.fire(D.wx+(Math.random()-.5)*D.L*.6,q.b.top-Math.random()*q.b.h*.7,D.wz+(Math.random()-.5)*2)}

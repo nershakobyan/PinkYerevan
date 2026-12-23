@@ -477,6 +477,77 @@ frames a second|կադր վայրկյանում|кадров в секунду
 The game runs on the weaker graphics chip|Խաղն աշխատում է թույլ վիդեոքարտով|Игра работает на слабой видеокарте
 See the menu for how to switch|Ինչպես փոխել՝ տեսեք մենյուում|Как переключить — в меню
 If this computer has a second, stronger graphics card: open Windows Settings, System, Display, Graphics. Add your browser, choose High performance, then restart the browser.|Եթե այս համակարգիչն ունի երկրորդ՝ ավելի հզոր վիդեոքարտ, բացեք Windows-ի Settings, System, Display, Graphics։ Ավելացրեք ձեր բրաուզերը, ընտրեք High performance և վերագործարկեք բրաուզերը։|Если в компьютере есть вторая, более мощная видеокарта: откройте в Windows Параметры, Система, Дисплей, Графика. Добавьте браузер, выберите «Высокая производительность» и перезапустите браузер.
+Gang|Խումբ|Банда
+Gang mates|Խմբի ընկերներ|Свои
+You are no longer in the gang|Դու այլևս խմբում չես|Ты больше не в банде
+joined your gang|միացավ քո խմբին|теперь в твоей банде
+invites you to a gang|հրավիրում է քեզ խումբ|зовёт тебя в банду
+Your share from|Քո բաժինը՝|Твоя доля от
+is losing a business|կորցնում է բիզնեսը|теряет бизнес
+needs help|օգնության կարիք ունի|просит о помощи
+The route is on your map|Ճանապարհը քարտեզիդ վրա է|Маршрут на твоей карте
+You called just now|Դու հենց նոր կանչեցիր|Ты только что звал
+Give them a moment|Մի քիչ սպասիր|Подожди немного
+Your gang is called|Խումբդ կանչված է|Банда вызвана
+They see the way to you|Նրանք տեսնում են ճանապարհը դեպի քեզ|Они видят путь к тебе
+Nobody from your gang is online|Խմբիցդ ոչ ոք առցանց չէ|Из твоей банды никого нет в сети
+Write a name first|Նախ գրիր անունը|Сначала напиши название
+Two letters or more|Երկու տառ կամ ավելի|Две буквы или больше
+This name is taken|Այս անունը զբաղված է|Это название занято
+Choose another one|Ընտրիր ուրիշը|Выбери другое
+Your gang is ready|Խումբդ պատրաստ է|Твоя банда готова
+Now invite your friends|Հիմա հրավիրիր ընկերներիդ|Теперь позови друзей
+This gang does not exist any more|Այս խումբն այլևս չկա|Этой банды больше нет
+This gang is full|Այս խումբը լիքն է|В этой банде нет мест
+The leader can raise its level|Առաջնորդը կարող է բարձրացնել մակարդակը|Лидер может поднять уровень
+You are in|Դու խմբում ես|Ты в банде
+From the gang bank|Խմբի գանձարանից|Из банка банды
+Gang level {0}|Խմբի մակարդակ {0}|Уровень банды {0}
+You left the gang|Դու լքեցիր խումբը|Ты ушёл из банды
+You have an invitation|Հրավեր ունես|У тебя есть приглашение
+Make a gang with your friends|Ստեղծիր խումբ ընկերներիդ հետ|Создай банду с друзьями
+New messages|Նոր հաղորդագրություններ|Новые сообщения
+{0} members, {1} online|{0} անդամ, {1} առցանց|Участников: {0}, в сети: {1}
+{0} online|{0} առցանց|В сети: {0}
+Gangs are not switched on yet.|Խմբերը դեռ միացված չեն։|Банды пока не включены.
+Invitation from|Հրավեր է ուղարկել՝|Приглашение от
+Friends in one gang share a colour, a chat and a bank, see each other on the map and cannot hurt each other.|Մեկ խմբի ընկերներն ունեն ընդհանուր գույն, զրույց և գանձարան, տեսնում են իրար քարտեզի վրա և չեն կարող վնասել իրար։|У друзей в одной банде общий цвет, чат и банк, они видят друг друга на карте и не могут ранить друг друга.
+Make a gang|Ստեղծել խումբ|Создать банду
+Name of your gang|Խմբիդ անունը|Название банды
+Level {0}, {1} of {2} members|Մակարդակ {0}, {1} անդամ {2}-ից|Уровень {0}, участников: {1} из {2}
+Call the gang|Կանչել խումբը|Позвать банду
+They get a route to you|Նրանք կստանան ճանապարհը դեպի քեզ|Они получат маршрут к тебе
+Invite a friend|Հրավիրել ընկերոջ|Позвать друга
+Friends from your phone can join|Հեռախոսիդ ընկերները կարող են միանալ|Могут войти друзья из телефона
+The gang is full|Խումբը լիքն է|В банде нет мест
+Make leader|Դարձնել առաջնորդ|Сделать лидером
+Press again|Սեղմիր նորից|Нажми ещё раз
+Leader|Առաջնորդ|Лидер
+Mates within {0} metres get {1}% of what you earn from a job or a takeover, and you get the same from them. Nobody loses money.|Մինչև {0} մետր հեռու գտնվող ընկերները ստանում են գործից կամ գրավումից քո վաստակի {1}%-ը, դու էլ՝ նրանցից։ Ոչ ոք գումար չի կորցնում։|Друзья не дальше {0} метров получают {1}% от того, что ты заработал на задании или захвате, и ты от них так же. Никто денег не теряет.
+Gang bank|Խմբի գանձարան|Банк банды
+Take all|Վերցնել բոլորը|Забрать всё
+Put money in|Գումար դնել|Положить деньги
+Raise to level {0}|Բարձրացնել մակարդակ {0}|Поднять до уровня {0}
+{0} members, and mates get {1}%|{0} անդամ, ընկերները ստանում են {1}%|Участников: {0}, друзья получают {1}%
+The leader pays for levels from the gang bank.|Մակարդակների համար առաջնորդը վճարում է խմբի գանձարանից։|Лидер платит за уровни из банка банды.
+Gang colour|Խմբի գույնը|Цвет банды
+Leave the gang|Լքել խումբը|Уйти из банды
+Close the gang|Փակել խումբը|Закрыть банду
+The oldest member becomes the leader|Ամենահին անդամը կդառնա առաջնորդ|Лидером станет самый давний участник
+You can come back with a new invitation|Կարող ես վերադառնալ նոր հրավերով|Вернуться можно по новому приглашению
+The bank goes back to you|Գանձարանը կվերադառնա քեզ|Деньги банка вернутся тебе
+Strongest gangs|Ամենաուժեղ խմբերը|Самые сильные банды
+{0} businesses, {1} members|{0} բիզնես, {1} անդամ|Бизнесов: {0}, участников: {1}
+First add your friends: open Friends on the phone.|Նախ ավելացրու ընկերներիդ՝ հեռախոսում բացիր «Ընկերներ»։|Сначала добавь друзей: открой «Друзья» в телефоне.
+Already in your gang|Արդեն քո խմբում է|Уже в твоей банде
+In another gang|Ուրիշ խմբում է|В другой банде
+Your gang|Քո խումբը|Твоя банда
+This belongs to your gang|Սա քո խմբինն է|Это принадлежит твоей банде
+This place belongs to your gang.|Այս վայրը քո խմբինն է։|Это место принадлежит твоей банде.
+It is wrecked. Only the owner can repair it.|Ավերված է։ Միայն տերը կարող է վերանորոգել։|Разрушено. Починить может только владелец.
+You|Դու|Ты
+Join|Միանալ|Вступить
+Colour|Գույն|Цвет
 Camera: driver|Տեսախցիկ՝ ղեկից|Камера: из салона
 Camera: film|Տեսախցիկ՝ կինո|Камера: кино
 Let go and the car drives itself|Բաց թող ղեկը, մեքենան ինքը կվարի|Отпусти руль, машина поедет сама

@@ -10,10 +10,11 @@ import {tr} from './lang.js';
 const FR=new Map(),RQ=new Map(),BL=new Map(),SENT=new Set(),MAX=100,LEN=200;let io,st='wait',first=true,fresh=null,talk=null,lastSend=0,filter='';
 const ref=p=>io.ref(p),me=()=>N.uid,name=()=>(S.name||'Player').slice(0,16),clip=(s,n)=>String(s??'').slice(0,n),TS=()=>io.F.serverTimestamp();
 const pair=f=>me()<f?`chat/${me()}/${f}`:`chat/${f}/${me()}`,isOn=f=>N.names.has(f),nm=(f,q)=>clip(N.names.get(f)||q.n,16)||'?',unread=q=>(q.m||0)>(q.r||0);
-const count=()=>{let c=RQ.size;for(const q of FR.values())if(unread(q))c++;return c};
-const shown=()=>$('phone').hidden?'':$('pbody').dataset.v||'';
-function badge(){const c=count(),b=$('phoneb');b.classList.toggle('new',c>0);b.dataset.n=c>9?'9+':c}
-const change=()=>{badge();const v=shown();if(v==='friends')friends();else if(v==='add')adder();else if(v==='home')home();else if(v==='chat'&&talk&&!FR.has(talk.f)){leave();friends()}else if(v==='chat')head()};
+export const more={count:()=>0};
+const count=()=>{let c=RQ.size+more.count();for(const q of FR.values())if(unread(q))c++;return c};
+export const shown=()=>$('phone').hidden?'':$('pbody').dataset.v||'';
+export function badge(){const c=count(),b=$('phoneb');b.classList.toggle('new',c>0);b.dataset.n=c>9?'9+':c}
+const change=()=>{badge();const v=shown();if(v==='friends')friends();else if(v==='add')adder();else if(v==='home')home();else if(v==='chat'&&talk&&talk.f&&!FR.has(talk.f)){leave();friends()}else if(v==='chat')head()};
 hooks.push(x=>{io=x;const F=io.F,on=(p,f)=>F.onValue(ref(p),s=>f(s.val()||{}),e=>{console.warn('friends',e.message);st='off';change()});
   on('friends/'+me(),v=>{st='on';const was=new Map(FR);FR.clear();for(const f in v)FR.set(f,v[f]);
     if(first){first=false;let c=0;for(const q of FR.values())if(unread(q))c++;if(c)setTimeout(()=>toast('You have new messages','Open Friends on your phone',4),4500)}
@@ -33,10 +34,11 @@ const decline=f=>io.F.remove(ref(`req/${me()}/${f}`)).catch(fail),drop=f=>({[`fr
 const unfriend=f=>io.F.update(io.ref(''),drop(f)).catch(fail),block=(f,n)=>io.F.update(io.ref(''),{...drop(f),[`req/${me()}/${f}`]:null,[`block/${me()}/${f}`]:clip(n,16)||'?'}).catch(fail);
 const seen=f=>{const q=FR.get(f);if(q&&unread(q))io.F.set(ref(`friends/${me()}/${f}/r`),q.m).catch(()=>{})};
 // ---- small pieces. Names and messages are written by players: always plain text, never translated
-const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+export const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const face=(f,n)=>{const e=el('i',(n||'?')[0].toUpperCase(),'ava'+(isOn(f)?' on':''));let h=0;for(const c of f)h=h*31+c.charCodeAt(0)|0;e.style.background=['#8f1f33','#2f6f73','#6b3fa0','#b06a1f','#3d4f9e','#5c6b4a'][Math.abs(h)%6];return e};
-const line=(f,n,sub,btns,hot)=>{const d=el('div'),p=el('p'),w=el('div',null,'two');p.append(el('b',n),el('span',sub,hot?'hot':''));for(const[t,fn,off,soft]of btns){const b=el('button',tr(t),soft?'soft':'');b.type='button';b.disabled=!!off;b.onclick=fn;w.append(b)}d.append(face(f,n),p,w);if(btns.length>1||btns[0]&&btns[0][3])d.className='tall';$('pbody').append(d)};
-const sheet=(v,title,build)=>{const old=$('phone').querySelector('.sheet').scrollTop,same=shown()===v;fill('p',title,build);$('pbody').dataset.v=v;if(same)$('phone').querySelector('.sheet').scrollTop=old};
+export const blocked=f=>BL.has(f),talking=()=>shown()==='chat'&&talk?talk.g:null;
+export const line=(f,n,sub,btns,hot)=>{const d=el('div'),p=el('p'),w=el('div',null,'two');p.append(el('b',n),el('span',sub,hot?'hot':''));for(const[t,fn,off,soft]of btns){const b=el('button',tr(t),soft?'soft':'');b.type='button';b.disabled=!!off;b.onclick=fn;w.append(b)}d.append(face(f,n),p,w);if(btns.length>1||btns[0]&&btns[0][3])d.className='tall';$('pbody').append(d)};
+export const sheet=(v,title,build)=>{const old=$('phone').querySelector('.sheet').scrollTop,same=shown()===v;fill('p',title,build);$('pbody').dataset.v=v;if(same)$('phone').querySelector('.sheet').scrollTop=old};
 const off=note=>{if(!N.on){note('You play alone for now. The game keeps trying to connect.');return true}if(st==='off'){note('Friends and chat are not switched on yet.');return true}if(st==='wait'){note('Connecting');return true}};
 // ---- sheets
 export const summary=()=>{const c=[...FR.values()].filter(unread).length;return RQ.size?`${RQ.size} friend requests`:c?`${c} new messages`:FR.size?`${FR.size} friends, ${[...FR.keys()].filter(isOn).length} online`:'Add players and chat with them'};
@@ -54,17 +56,19 @@ export function adder(){leave();const act=document.activeElement,typing=act&&act
 // the on-screen keyboard: keep the phone inside the part of the screen that is still visible
 const vv=window.visualViewport,fit=()=>{const s=$('phone').style;if(talk&&vv&&vv.scale<1.05){s.top=vv.offsetTop+'px';s.bottom='auto';s.height=vv.height+'px';$('phone').style.setProperty('--vh',vv.height+'px')}else{s.top=s.bottom=s.height='';s.removeProperty('--vh')}};if(vv)for(const e of['resize','scroll'])vv.addEventListener(e,()=>talk&&fit());
 const leave=()=>{if(talk){talk.stop();talk=null;fit()}};
-function head(){if(!talk||!talk.sub)return;const q=FR.get(talk.f);talk.sub.textContent=tr(isOn(talk.f)?'Online now':'Offline');talk.ava.classList.toggle('on',isOn(talk.f));talk.nm.textContent=nm(talk.f,q)}
-export function chat(f){const q=FR.get(f);if(!q)return friends();leave();const T=talk={f,stop(){}};sheet('chat','Chat',()=>{});const b=$('pbody'),top=el('div',null,'chead'),n=nm(f,q),p=el('p'),bk=el('button',tr('Back'),'soft'),mo=el('button',tr('More'),'soft'),log=el('div',null,'clog'),form=el('form',null,'csend'),inp=el('input'),go=el('button',tr('Send'));
-  T.nm=el('b',n);T.sub=el('span','');T.ava=face(f,n);p.append(T.nm,T.sub);bk.type=mo.type='button';bk.onclick=friends;mo.onclick=()=>more(f);fit();const ro=new ResizeObserver(()=>{T.h=log.clientHeight;if(T.low!==false)log.scrollTop=log.scrollHeight});ro.observe(log);log.onscroll=()=>T.low=log.scrollHeight-log.scrollTop-log.clientHeight<60||T.h!==log.clientHeight&&T.low;top.append(bk,T.ava,p,mo);log.setAttribute('role','log');inp.type='text';inp.maxLength=LEN;inp.autocomplete='off';inp.enterKeyHint='send';inp.placeholder=tr('Write a message');inp.setAttribute('aria-label',inp.placeholder);
+export function head(){if(!talk||!talk.se)return;talk.se.textContent=talk.sub();talk.ava.classList.toggle('on',talk.on());talk.ne.textContent=talk.name()}
+export function chat(f){const q=FR.get(f);if(!q)return friends();const o=`friends/${f}/${me()}/`;room({f,path:pair(f)+'/m',name:()=>nm(f,FR.get(f)||q),ava:face(f,nm(f,q)),sub:()=>tr(isOn(f)?'Online now':'Offline'),on:()=>isOn(f),back:friends,more:()=>moreOf(f),seen:()=>seen(f),send:(k,x)=>({[`${pair(f)}/m/${k}`]:{f:me(),x,t:TS()},[o+'m']:TS(),[o+'x']:x,[o+'n']:name()})})}
+// one chat window, for a friend or for the gang
+export function room(r){leave();const T=talk={...r,stop(){}};sheet('chat','Chat',()=>{});const b=$('pbody'),top=el('div',null,'chead'),p=el('p'),bk=el('button',tr('Back'),'soft'),mo=el('button',tr('More'),'soft'),log=el('div',null,'clog'),form=el('form',null,'csend'),inp=el('input'),go=el('button',tr('Send'));
+  T.ne=el('b',r.name());T.se=el('span','');p.append(T.ne,T.se);bk.type=mo.type='button';bk.onclick=r.back;mo.onclick=r.more;mo.hidden=!r.more;fit();const ro=new ResizeObserver(()=>{T.h=log.clientHeight;if(T.low!==false)log.scrollTop=log.scrollHeight});ro.observe(log);log.onscroll=()=>T.low=log.scrollHeight-log.scrollTop-log.clientHeight<60||T.h!==log.clientHeight&&T.low;top.append(bk,T.ava,p,mo);log.setAttribute('role','log');inp.type='text';inp.maxLength=LEN;inp.autocomplete='off';inp.enterKeyHint='send';inp.placeholder=tr('Write a message');inp.setAttribute('aria-label',inp.placeholder);
   inp.onkeydown=inp.onkeyup=e=>{if(e.key!=='Escape')e.stopPropagation()};form.append(inp,go);b.replaceChildren(top,log,form);head();
-  const draw=v=>{const low=log.scrollHeight-log.scrollTop-log.clientHeight<60||!log.childElementCount;log.replaceChildren();let day='';for(const m of v){const d=new Date(m.t||Date.now()),k=d.toDateString();if(k!==day){day=k;log.append(el('small',d.toLocaleDateString([],{day:'numeric',month:'short'})))}const r=el('div',null,m.f===me()?'mine':'');r.append(el('span',clip(m.x,LEN)),el('time',d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));log.append(r)}
+  const draw=v=>{const low=log.scrollHeight-log.scrollTop-log.clientHeight<60||!log.childElementCount;log.replaceChildren();let day='';for(const m of v){if(r.hide&&r.hide(m))continue;const d=new Date(m.t||Date.now()),k=d.toDateString();if(k!==day){day=k;log.append(el('small',d.toLocaleDateString([],{day:'numeric',month:'short'})))}const w=el('div',null,m.f===me()?'mine':'');if(r.who&&m.f!==me())w.append(el('em',clip(m.n,16)));w.append(el('span',clip(m.x,LEN)),el('time',d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));log.append(w)}
     if(!v.length)log.append(el('small',tr('Say hello! Do not share passwords, your address or your phone number.')));if(low)log.scrollTop=log.scrollHeight};
-  draw([]);const un=io.F.onValue(io.F.query(ref(pair(f)+'/m'),io.F.limitToLast(60)),s=>{const v=[];s.forEach(c=>{v.push(c.val())});draw(v);if(shown()==='chat')seen(f)},e=>{console.warn('chat',e.message)});T.stop=()=>{un();ro.disconnect()};
-  form.onsubmit=e=>{e.preventDefault();const x=inp.value.replace(/\s+/g,' ').trim().slice(0,LEN);if(!x)return;if(Date.now()-lastSend<600)return;lastSend=Date.now();inp.value='';log.scrollTop=log.scrollHeight;const k=io.F.push(ref(pair(f)+'/m')).key,o=`friends/${f}/${me()}/`;
-    io.F.update(io.ref(''),{[`${pair(f)}/m/${k}`]:{f:me(),x,t:TS()},[o+'m']:TS(),[o+'x']:x,[o+'n']:name()}).catch(err=>{console.warn('chat',err.message);if(!inp.value)inp.value=x;toast('Message not sent','Try again')});log.scrollTop=log.scrollHeight;inp.focus()};
-  seen(f);if(!document.body.classList.contains('touch'))setTimeout(()=>inp.focus(),30)}
-function more(f){leave();const q=FR.get(f);if(!q)return friends();const n=nm(f,q);sheet('more','Friend',(row,note)=>{row('Back','','Chat',()=>{chat(f);return'keep'});line(f,n,tr(isOn(f)?'Online now':'Offline'),[]);row('Remove friend','You both stop seeing this chat','Remove',()=>{unfriend(f);friends();return'keep'});row('Block','They cannot write to you or ask again','Block',()=>{block(f,n);friends();return'keep'})})}
+  draw([]);const un=io.F.onValue(io.F.query(ref(r.path),io.F.limitToLast(60)),s=>{const v=[];s.forEach(c=>{v.push(c.val())});draw(v);if(shown()==='chat'&&talk===T)r.seen()},e=>{console.warn('chat',e.message)});T.stop=()=>{un();ro.disconnect()};
+  form.onsubmit=e=>{e.preventDefault();const x=inp.value.replace(/\s+/g,' ').trim().slice(0,LEN);if(!x)return;if(Date.now()-lastSend<600)return;lastSend=Date.now();inp.value='';log.scrollTop=log.scrollHeight;const k=io.F.push(ref(r.path)).key;
+    io.F.update(io.ref(''),r.send(k,x)).catch(err=>{console.warn('chat',err.message);if(!inp.value)inp.value=x;toast('Message not sent','Try again')});log.scrollTop=log.scrollHeight;inp.focus()};
+  r.seen();if(!document.body.classList.contains('touch'))setTimeout(()=>inp.focus(),30)}
+function moreOf(f){leave();const q=FR.get(f);if(!q)return friends();const n=nm(f,q);sheet('more','Friend',(row,note)=>{row('Back','','Chat',()=>{chat(f);return'keep'});line(f,n,tr(isOn(f)?'Online now':'Offline'),[]);row('Remove friend','You both stop seeing this chat','Remove',()=>{unfriend(f);friends();return'keep'});row('Block','They cannot write to you or ask again','Block',()=>{block(f,n);friends();return'keep'})})}
 // phone opened right after a message arrived: go straight to that chat
 export function quick(){if(fresh&&Date.now()-fresh.t<15000&&FR.has(fresh.f)){const f=fresh.f;fresh=null;setTimeout(()=>chat(f),0);return true}return false}
 export const closed=leave;

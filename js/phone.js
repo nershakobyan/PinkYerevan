@@ -12,6 +12,7 @@ import * as NET from './net.js';
 import * as PL from './plates.js';
 import {rigOf} from './garage.js';
 import * as SOC from './social.js';
+import * as CL from './clan.js';
 import * as RC from './races.js';
 import * as MK from './market.js';
 import * as HM from './home.js';
@@ -26,7 +27,7 @@ const back=row=>row('Back','','Contacts',()=>{home();return'keep'});
 export function home(){fill('p',S.name||'Phone',(row,note)=>{const st=current();
   const d=row('Aram',st?`Next: ${st.t[0].toLowerCase()+st.t.slice(1)}`:'Everything done. Enjoy the view.','Call',()=>{fx.phone();advice();return'x'});const f=el('i');f.innerHTML=face('aram');d.prepend(f);
   if(S.heat>0){const c=S.car,ok=c&&c.rg&&!S.seen&&Math.abs(c.spd)<2;row('Change your number plates',ok?`They look for the old number. ${save.plates.length?'You have another one with you.':'A new one costs '+am(PL.RANDOM)+'.'}`:S.seen?'Not while they can see you':'Stop first, in your own car','Change',()=>{PL.swapOut(c.rg).then(k=>{if(!k)return;c.num=c.rg.num;api.plate(c);S.hidden=1e3;fx.door()});return'x'},!ok)}
-  if(NET.N.state!=='none')row('Friends',NET.N.on?SOC.summary():'Not connected','Open',()=>{SOC.friends();return'keep'});
+  if(NET.N.state!=='none')row('Friends',NET.N.on?SOC.summary():'Not connected','Open',()=>{SOC.friends();return'keep'});if(NET.N.state!=='none')row('Gang',NET.N.on?CL.summary():'Not connected','Open',()=>{CL.sheet();return'keep'});
   {const i=CH.next(),c=CH.CHAPTERS[i];row('Story',CH.summary(),'Route',c?routeTo(c.x,c.z):()=>'x',i<0||!CH.ready())}row('Look','Who you are and what you wear','Change',()=>{lookSheet(home);return'keep'});row('Home',HM.summary(),'Open',()=>{HM.sheet();return'keep'});row('Races',RC.summary(),'Open',()=>{RC.races();return'keep'});
   if(NET.N.state!=='none')row('Number plate market',MK.summary(),'Open',()=>{MK.market();return'keep'});
   const t=BZ.till(),n=BZ.mine().length;row('Businesses',n?`${n} owned, ${am(BZ.total())} a minute`:'You own none yet','Open',()=>{list();return'keep'});
@@ -52,7 +53,7 @@ function shops(){fill('p','Shops',row=>{back(row);const by=l=>[...l].sort((a,b)=
 function cars(){fill('p','Bring my car',row=>{back(row);for(const t of save.cars){const d=row(TYPES[t].name,TYPES[t].cls,am(100),()=>{if(S.money<100){toast('Not enough money');return}if(S.car&&Math.abs(S.car.spd)>3){toast('Stop first');return}S.money-=100;api.bring(t);return'x'});d.firstChild.append(PL.picture(PL.spaced(rigOf(t).num),'small'))}})}
 // ---- at a door
 export function doorSheet(q){fill('g',q.name,(row,note)=>{const g=BZ.get(q);if(g.o===0)return own(q,row);if(g.o<0){note(`For sale. ${Math.round(q.fa).toLocaleString('en-US')} square metres.`);row('Buy this business',`Earns ${am(q.price*.035)} a minute`,am(q.price),()=>{GG.buy(q)},S.money<q.price);return}
-  note(`Owned by ${BZ.owner(q)}.`);const sf=NET.safe(g);if(sf)note(`Safe from attack for ${sf} more minutes.`);if(g.hp<=0){const c=GG.clear(q);row('Repair and take over',c?'It opens again under your name':'Guards are still standing',am(BZ.fixCost(q)),()=>{GG.claim(q)},!c);row('Leave it in ruins','They earn nothing here','Leave',()=>'x')}else{note(`Level ${g.l}, ${g.g} guards, walls at ${Math.round(g.hp*100)}%. It is not for sale. Beat the guards, then wreck the building with blasting charges, a launcher or pomegranates.`);row('Take what they earn',`${am(q.price*.035*BZ.LV[g.l])} a minute once it is yours`,'Got it',()=>'x')}})}
+  note(`Owned by ${BZ.owner(q)}.`);if(BZ.mateAt(q)){note(g.hp<=0?'It is wrecked. Only the owner can repair it.':'This place belongs to your gang.');return}const sf=NET.safe(g);if(sf)note(`Safe from attack for ${sf} more minutes.`);if(g.hp<=0){const c=GG.clear(q);row('Repair and take over',c?'It opens again under your name':'Guards are still standing',am(BZ.fixCost(q)),()=>{GG.claim(q)},!c);row('Leave it in ruins','They earn nothing here','Leave',()=>'x')}else{note(`Level ${g.l}, ${g.g} guards, walls at ${Math.round(g.hp*100)}%. It is not for sale. Beat the guards, then wreck the building with blasting charges, a launcher or pomegranates.`);row('Take what they earn',`${am(q.price*.035*BZ.LV[g.l])} a minute once it is yours`,'Got it',()=>'x')}})}
 export const doorText=q=>{const g=BZ.get(q);return g.o===0?g.hp<=0?`Repair ${q.name}`:`Manage ${q.name}`:g.o<0?`Buy ${q.name}: ${am(q.price)}`:g.hp<=0?`Claim ${q.name}`:`Look at ${q.name}`};
 // ---- car salon
 // a new car comes with a plain number; swap it here before the first drive
