@@ -3,25 +3,26 @@ import {light,W,clamp,lerp,damp,wrap,sstep,TAU,pick,rng,ground,terrain,collide,p
 import {TYPES} from './cars.js';
 import {person,O} from './people.js';
 import {fx} from './audio.js';
+import {wound,power,toughness} from './damage.js';
 export const S={cars:[],peds:[],parked:[],player:null,car:null,heat:0,heatT:0,bust:0,hidden:0,money:0,slick:0,input:{th:0,br:0,st:0,hb:0,run:0,mx:0,mz:0,jump:0},time:0,shake:0,air:0,drift:0,driftT:0,on:{},debris:[],maxTraffic:26,maxPeds:46,slow:1,siren:1e3,immune:0,hp:100,targets:[],benches:[],aiming:null,shotT:-99};
 const emit=(e,...a)=>S.on[e]&&S.on[e](...a);let cid=1;const hit={};
 export function newCar(type,x,z,yaw=0,o={}){const t=TYPES[type],y=ground(x,z,o.y??1e8>0?terrain(x,z)+3:0);return{id:cid++,type,color:pick(t.colors),x,z,y:ground(x,z,(o.y??terrain(x,z))+1),yaw,vx:0,vz:0,vy:0,w:0,steer:0,spin:0,spd:0,hp:100,bp:0,br:0,bpv:0,brv:0,ground:true,gy:0,lights:true,ai:'free',wreck:0,...o}}
 export function impact(c,nx,nz,px,pz,dv){ // damage + feel
   const p=clamp(dv/18);if(c===S.car){S.shake=Math.max(S.shake,p*1.1);emit('crash',dv)}if(dv>2.5){const d=Math.hypot(c.x-S.player.x,c.z-S.player.z);if(d<80)fx.hit(p*(1-d/90));emit('spark',px,c.y+.55,pz,p)}
-  if(dv>4){c.hp=Math.max(0,c.hp-dv*.85);emit('dent',c,nx,nz,px,pz,p)}}
+  if(dv>4){const k=toughness(c);c.hp=Math.max(0,c.hp-(dv*.85+Math.max(0,dv-9)*.7)*k);wound(c,px,pz,p*k);emit('dent',c,nx,nz,px,pz,p*k)}}
 // Tyres: side force grows with slip angle, peaks, then lets go gently.
 // share of the engine that goes to the back wheels: 1 slides its tail, 0 pulls from the front, between is four-wheel drive
 const REAR={sevan:1,garni:1,nairi:1,lori:1,arpa:1,kond:0,hrazdan:0,aragats:.5,zvart:.62};
 const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.02];
 export function stepCar(c,i,DT){
-  const t=TYPES[c.type],boost=c.boost||1,dead=c.hp<=0?.35:c.hp<30?.75:1,G=t.grip*1.12*(1-S.slick*(c.type==='aragats'?.55:1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  const t=TYPES[c.type],boost=c.boost||1,rg=c.rg,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*(1+.045*(rg?rg.t:0))*(1-S.slick*(c.type==='aragats'?.55:1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
   // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
   const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
   if(mine){c.thr=i.th>(c.thr||0)?Math.min(i.th,(c.thr||0)+DT*5.5):i.th;if(i.th>0&&i.th!==c.thr)i={...i,th:c.thr}}
   // gearbox: a short lift on each change up, and the revs for the engine sound
   const v0=Math.abs(c.spd),q=v0/top;c.gear??=1;c.shift=Math.max(0,(c.shift||0)-DT);if(c.gear<6&&q>GEARS[c.gear]){c.gear++;c.shift=.13}else if(c.gear>1&&q<GEARS[c.gear-1]*.82)c.gear--;const g0=GEARS[c.gear-1]*.55,rv=clamp((q-g0)/(GEARS[c.gear]-g0));c.rpm=damp(c.rpm||0,Math.max(rv,i.th&&q<.05?.45:0,hb&&i.th?.8:0),c.shift>0?16:9,DT);
   // steering: full lock when slow, just enough to reach the tyres' limit when fast, and help holding a slide
-  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(c.dr>.05)w=lerp(w,clamp(sl*.8+i.st*.12,-.7,.7),Math.min(1,c.dr*1.6));else if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*.95,-.6,.6);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
+  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(c.dr>.05)w=lerp(w,clamp(sl*.8+i.st*.12,-.7,.7),Math.min(1,c.dr*1.6));else if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*.95,-.6,.6);if(mine&&c.pull)w+=c.pull*.05*clamp(v/14)*Math.min(1,lim*4);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
   // slides: the handbrake throws the tail out, and strong rear-driven cars step out on power. Throttle and steering then hold the angle:
   // steer in for more, straighten the wheel or lift off to come back
   {const st=i.st||0,D=c.dd||0,into=st*D,pw=t.acc*boost*i.th*rs/t.grip;
@@ -34,7 +35,7 @@ export function stepCar(c,i,DT){
     const sp=Math.abs(vf),v=Math.hypot(vf,vl);let ax=0;
     // engine, brakes, rolling and air drag
     if(i.th>0)ax+=vf<-.6?G*1.05:t.acc*(1-S.slick*.35)*boost*dead*i.th*(c.shift>0?.35:1)*.86*Math.max(0,1-Math.pow(Math.max(0,vf)/top,1.45));
-    const pull=ax;if(i.br>0)ax-=vf>.5?G*1.12*i.br:i.br*Math.max(0,1+vf/11)*7;
+    const pull=ax;if(i.br>0)ax-=vf>.5?G*BK*i.br:i.br*Math.max(0,1+vf/11)*7;
     if(!i.th&&!i.br)ax-=Math.sign(vf)*Math.min(sp/dt,1+sp*.03);if(hb)ax-=Math.sign(vf)*Math.min(sp/dt,G*(i.th>.2?.2:.5));ax-=clamp(c.slope||0,-.5,.5)*8.5;
     // weight moves to the back under power and to the front under braking
     const tr=clamp((c.axs||0)*.0085,-.13,.13);c.axs=damp(c.axs||0,ax,10,dt);
@@ -65,7 +66,7 @@ function walls(c,t){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),r=t.W*.52;for(co
 export function settle(c,t,dt){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),a=t.wb*.5,b=t.W*.42,y=c.y+.35;const gF=ground(c.x+sy*a,c.z+cy*a,y),gB=ground(c.x-sy*a,c.z-cy*a,y),gL=ground(c.x+cy*b,c.z-sy*b,y),gR=ground(c.x-cy*b,c.z+sy*b,y);
   let g=(gF+gB)/2;g=Math.max(g,(gL+gR)/2-.1);const sf=(gF-gB)/t.wb,sl=(gL-gR)/(2*b);c.gp=-Math.atan(clamp(sf,-1.2,1.2));c.gr=Math.atan(clamp(sl,-1.2,1.2));c.slope=sf;c.gy=g;
   c.vy-=17*dt;let ny=c.y+c.vy*dt;const was=c.ground;const vg=sf*(c.vx*sy+c.vz*cy)+sl*(c.vx*cy-c.vz*sy);
-  if(ny<=g+(was?.07:0)){if(!was&&c.vy-vg<-6){const p=-(c.vy-vg);c.bpv+=p*.05;c.sus=-Math.min(.16,p*.012);if(c===S.car){S.shake=Math.max(S.shake,clamp(p/22));fx.hit(clamp(p/45));emit('land',c.airT)}if(p>19)c.hp-=(p-19)*2.4}ny=g;if(was){const st=g-c.y-vg*dt;if(Math.abs(st)>.02&&Math.abs(st)<.4)c.sus=clamp((c.sus||0)-st,-.17,.17)}c.vy=clamp(vg,-14,13);c.ground=true;c.airT=0}else{c.ground=false;c.airT=(c.airT||0)+dt}
+  if(ny<=g+(was?.07:0)){if(!was&&c.vy-vg<-6){const p=-(c.vy-vg);c.bpv+=p*.05;c.sus=-Math.min(.16,p*.012);if(c===S.car){S.shake=Math.max(S.shake,clamp(p/22));fx.hit(clamp(p/45));emit('land',c.airT)}if(p>19)c.hp=Math.max(0,c.hp-(p-19)*2.4*toughness(c))}ny=g;if(was){const st=g-c.y-vg*dt;if(Math.abs(st)>.02&&Math.abs(st)<.4)c.sus=clamp((c.sus||0)-st,-.17,.17)}c.vy=clamp(vg,-14,13);c.ground=true;c.airT=0}else{c.ground=false;c.airT=(c.airT||0)+dt}
   c.y=ny;c.sus=damp(c.sus||0,0,9,dt);const k=c.ground?14:1.2;c.pt=damp(c.pt||0,c.ground?c.gp:c.gp*.3+clamp(-c.vy*.018,-.3,.3),k,dt);c.rt=damp(c.rt||0,c.ground?c.gr:0,k,dt);c.pitch=c.pt+c.bp;c.roll=c.rt+c.br}
 function pairs(list){const n=list.length;for(let i=0;i<n;i++){const a=list[i];for(let j=i+1;j<n;j++){const b=list[j];if(a.still&&b.still)continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>42||Math.abs(a.y-b.y)>1.7)continue;const A=TYPES[a.type],B=TYPES[b.type];
       for(const oa of[A.L*.27,-A.L*.27])for(const ob of[B.L*.27,-B.L*.27]){const ax=a.x+Math.sin(a.yaw)*oa,az=a.z+Math.cos(a.yaw)*oa,bx=b.x+Math.sin(b.yaw)*ob,bz=b.z+Math.cos(b.yaw)*ob;let nx=bx-ax,nz=bz-az;const d=Math.hypot(nx,nz)||.01,r=(A.W+B.W)*.52+.12;if(d>=r)continue;nx/=d;nz/=d;const ma=1/A.mass,mb=1/B.mass,ms=ma+mb,pen=r-d;a.x-=nx*pen*ma/ms;a.z-=nz*pen*ma/ms;b.x+=nx*pen*mb/ms;b.z+=nz*pen*mb/ms;
@@ -141,7 +142,7 @@ export function smooth(t,draw){const p=S.player,v=S.car,o=[p.x,p.y,p.z,p.yaw],L=
   if(v){p.x=v.x;p.y=v.y;p.z=v.z;p.yaw=v.yaw}else if(p.ma!=null){p.x+=Math.sin(p.ma)*(p.v||0)*t;p.z+=Math.cos(p.ma)*(p.v||0)*t}
   try{draw()}finally{[p.x,p.y,p.z,p.yaw]=o;for(const[c,x,y,z,a,s]of L){c.x=x;c.y=y;c.z=z;c.yaw=a;c.spin=s}}}
 export function step(dt){S.time+=dt;S.immune-=dt;const p=S.player,I=S.input,v=S.car;
-  if(v){const nitro=I.run&&S.nitro>0&&I.th>0;v.boost=(S.tune||1)*(nitro?1.55:1);S.nitro=clamp((S.nitro??1)+(nitro?-dt*.33:dt*.045));S.boosting=nitro;v.chauffeur?v.chauffeur(dt):stepCar(v,I,dt);p.x=v.x;p.z=v.z;p.y=v.y;p.yaw=v.yaw;
+  if(v){const nitro=I.run&&S.nitro>0&&I.th>0;const rg=v.rg;v.boost=(1+.08*(rg?rg.e:0))*(nitro?1.55:1);S.nitro=clamp((S.nitro??1)+(nitro?-dt*.33/(1+.3*(rg?rg.n:0)):dt*.045*(1+.35*(rg?rg.n:0))));S.boosting=nitro;v.chauffeur?v.chauffeur(dt):stepCar(v,I,dt);p.x=v.x;p.z=v.z;p.y=v.y;p.yaw=v.yaw;
     if(!v.ground&&v.airT>.25)S.air=v.airT;const sl=Math.abs(v.lat)>4&&v.ground&&Math.abs(v.spd)>7;if(sl){S.drift+=Math.abs(v.lat)*dt*9;S.driftT=.7}else if(S.driftT>0){S.driftT-=dt;if(S.driftT<=0){emit('drift',S.drift);S.drift=0}}}
   else if(p.ctrl!==false){const m=Math.hypot(I.mx,I.mz),run=I.run,sp=m>.1?(run?6.6:2.5)*Math.min(1,m):0;const am=S.aiming!=null;if(sp){const a=Math.atan2(I.mx,I.mz);if(am)p.ma=a;else{p.yaw+=wrap(a-p.yaw)*Math.min(1,dt*12);p.ma=p.yaw}}if(am)p.yaw+=wrap(S.aiming-p.yaw)*Math.min(1,dt*18);p.ma??=p.yaw;p.v=damp(p.v||0,sp*(am?.72:1),10,dt);p.x+=Math.sin(p.ma)*p.v*dt;p.z+=Math.cos(p.ma)*p.v*dt;collide(p.x,p.z,.36,p.y+.3,hit);p.x=hit.x;p.z=hit.z;posts(p.x,p.z,.7,q=>{if(!q.on)return;const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz)||1,r=q.r+.34;if(d<r){p.x=q.x+dx/d*r;p.z=q.z+dz/d*r}});
     for(const c of S.cars){const T=TYPES[c.type],dx=p.x-c.x,dz=p.z-c.z;if(dx*dx+dz*dz>16||Math.abs(p.y-c.y)>1.3)continue;const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),f=dx*sy+dz*cy,l=dx*cy-dz*sy,hx=T.W/2+.3,hz=T.L/2+.3;if(Math.abs(f)<hz&&Math.abs(l)<hx){const cv=Math.hypot(c.vx,c.vz);if(cv>6&&!p.down){p.down=1.6;p.vx=c.vx*.6;p.vz=c.vz*.6;p.vy=3.6;emit('playerhit',cv)}if(hx-Math.abs(l)<hz-Math.abs(f)){const k=(Math.sign(l)||1)*hx-l;p.x+=cy*k;p.z-=sy*k}else{const k=(Math.sign(f)||1)*hz-f;p.x+=sy*k;p.z+=cy*k}}}

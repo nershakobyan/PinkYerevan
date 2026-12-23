@@ -9,14 +9,14 @@ import {fx} from './audio.js';
 import {districtJobs} from './districts.js';
 import {tr,street} from './lang.js';
 const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
-export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0};const KEY='pink-stone-yerevan-1';
+export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{}};const KEY='pink-stone-yerevan-1';
 let frozen=false; // set once another save is on disk and the page is about to reload
 export const persist=()=>{if(frozen)return;save.money=Math.round(S.money);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 // the online copy of a save. Businesses are not in it, they live in the shared world
 export const pack=()=>{save.money=Math.round(S.money);const{biz,uid,sv,pt,seen,...o}=save;return JSON.stringify(o)};
 export function adopt(text,uid,sv){const o=JSON.parse(text);if(!o||typeof o!=='object')throw Error('bad save');localStorage.setItem(KEY,JSON.stringify({...o,biz:{},uid,sv}));frozen=true}
 export const forget=()=>{frozen=true;try{localStorage.removeItem(KEY)}catch{}};
-export function restore(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){for(const k in save)if(typeof o[k]===typeof save[k])save[k]=o[k];save.cars=save.cars.filter(c=>TYPES[c]);if(!Array.isArray(save.guns))save.guns=[];if(!Array.isArray(save.hq))save.hq=[];if(!save.cars.length)save.cars=['sevan']}}catch{}S.name=save.name;S.money=save.money;S.tune=1+save.tune*.08}
+export function restore(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){for(const k in save)if(typeof o[k]===typeof save[k])save[k]=o[k];save.cars=save.cars.filter(c=>TYPES[c]);if(!Array.isArray(save.guns))save.guns=[];if(!Array.isArray(save.hq))save.hq=[];if(!save.cars.length)save.cars=['sevan']}}catch{}S.name=save.name;S.money=save.money}
 export const pay=(n,why)=>{S.money=Math.max(0,S.money+n);if(n>0)fx.coin();if(why)toast((n>0?'+':'')+am(n),why);persist()};
 export const J={cur:null,goal:null,prompt:null};let api,mark,marks,chev,sT=0,rT=0,cool=1,GAR;export const GARS=[];
 const go=(p,r=8,c='#e8475d',o={})=>{J.goal=p?{x:p.x,z:p.z,r,c,...o}:null;map.way=null;retour()};
@@ -70,13 +70,7 @@ export const abort=l=>J.cur&&J.cur.fail(l);
 export const event=(e,...a)=>{const c=J.cur;if(c&&c.def[e])c.def[e](c,...a)};
 // ---- trouble: small offences add up before a patrol reacts
 let trouble=0;export function offence(n){if(S.heat>0)return addHeat(n*.5);trouble+=n;if(trouble>=1){trouble=0;addHeat(1)}}
-// ---- garage
-const PAINT=['#d8452b','#f0b429','#1c3f6e','#e8e8e8','#1b1d20','#59624a','#7a1f35','#e9a99a'];
-export function garage(){const c=S.car,b=$('gbody');b.replaceChildren();const row=(t,s,btn,f,off)=>{const d=document.createElement('div'),x=document.createElement('p'),k=document.createElement('button');x.append(Object.assign(document.createElement('b'),{textContent:tr(t)}),Object.assign(document.createElement('span'),{textContent:tr(s)}));k.type='button';k.textContent=tr(btn);k.disabled=!!off;k.onclick=()=>{if(f()!=='left')garage()};d.append(x,k);b.append(d)};const buy=(n,f)=>()=>{if(S.money<n)return toast('Not enough money');S.money-=n;f();persist();fx.coin()};
-  $('gcash').textContent=am(S.money);if(c){row('Repair',c.hp>99?'No damage':`Condition ${Math.round(c.hp)}%`,c.hp>99?'Done':'Fix for '+am(200),buy(200,()=>api.fix(c)),c.hp>99);const d=document.createElement('div');d.className='paints';for(const p of PAINT){const k=document.createElement('button');k.type='button';k.style.background=p;k.setAttribute('aria-label',tr('Paint '+p));k.onclick=()=>{buy(150,()=>api.paint(c,p))();garage()};d.append(k)}const l=document.createElement('p');l.textContent=tr(`Repaint for ${am(150)}`);b.append(l,d)}
-  row('Engine tuning',`Level ${save.tune} of 3`,save.tune>2?'Maximum':am(1500*(save.tune+1)),buy(1500*(save.tune+1),()=>{save.tune++;S.tune=1+save.tune*.08}),save.tune>2);
-  for(const t of save.cars){const q=TYPES[t];row(q.name,`${q.cls}, ${Math.round(q.top*3.6)} km/h`,'Take out',()=>{api.take(t);api.closeGarage();return'left'},!!J.cur)}
-  $('garage').hidden=false}
+// ---- shops
 export function armory(G,order){const b=$('gbody');b.replaceChildren();$('gcash').textContent=am(S.money);for(const t of order){const g=G[t];if(t==='fist')continue;const own=!g.price||save.guns.includes(t),d=document.createElement('div'),x=document.createElement('p'),k=document.createElement('button'),n=own?g.cost:g.price;x.append(Object.assign(document.createElement('b'),{textContent:tr(g.n)}),Object.assign(document.createElement('span'),{textContent:tr(own?`${g.d}. ${t==='pom'||t==='charge'||t==='rocket'?'You have':'Rounds:'} ${save.ammo[t]||0}`:g.d)}));k.type='button';k.textContent=tr((own?`${g.pack} more: `:'')+am(n));k.onclick=()=>{if(S.money<n)return toast('Not enough money');S.money-=n;if(!own)save.guns.push(t);save.ammo[t]=(save.ammo[t]||0)+g.pack;persist();fx.coin();armory(G,order)};d.append(x,k);b.append(d)}}
 export const SHOPS=[['gun','Iron Apricot',[-60,-520]],['gun','Kond Arms',[-760,-330]],['gun','Aresh Arms',[720,330]],['car','Arev Motors',[560,-900]],['car','Sipan Auto Salon',[-560,420]],['gun','Nork Arms',[4580,-2490]],['gun','Malatia Arms',[-4686,1214]],['gun','Anvil and Son',[-904,2952]],['car','Erebuni Motors',[815,3680]],['car','Davtashen Auto Salon',[-1568,-4887]]].map(([k,n,at])=>({k,n,at}));
 function showroom(s){const near=dist(s)<150,l=S.cars.filter(c=>c.shop===s);if(!near){if(l.length)S.cars=S.cars.filter(c=>c.shop!==s);return}if(l.length)return;['arpa','nairi','aragats'].forEach((t,i)=>{const N=s.N,o=(i-1)*8+(i?0:0),k=N.e.w/2+1.5,x=s.x+N.dx*o-N.dz*k,z=s.z+N.dz*o+N.dx*k;S.cars=S.cars.filter(c=>c===S.car||c.keep||Math.hypot(c.x-x,c.z-z)>5.5);if(S.car&&Math.hypot(S.car.x-x,S.car.z-z)<5)return;S.cars.push(newCar(t,x,z,s.yaw+.0,{ai:'free',still:true,keep:true,locked:true,lights:false,shop:s}))})}
