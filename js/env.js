@@ -1,7 +1,7 @@
 // Shared uniforms, sky, sun, horizon mountains, time of day.
 import * as T from 'three';
 import {W,clamp,lerp,sstep,TAU,rng} from './core.js';
-export const U={uTime:{value:0},uNight:{value:0},uFocus:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uHaze:{value:new T.Color()},uTreeR:{value:120},uWet:{value:0},uSnow:{value:0},uRain:{value:0},uMist:{value:0}};
+export const U={uWq:{value:1},uTime:{value:0},uNight:{value:0},uFocus:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uHaze:{value:new T.Color()},uTreeR:{value:120},uWet:{value:0},uSnow:{value:0},uRain:{value:0},uMist:{value:0}};
 export const env={hour:17.6,rate:1/55,night:0,cloud:.45,fog:0,bolt:0,gloom:0};      // game hours per second
 const C=h=>new T.Color(h);
 // hour, zenith, horizon, sun colour, sun power, ambient

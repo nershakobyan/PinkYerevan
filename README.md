@@ -48,7 +48,7 @@ Traffic lights, stops, drinking fountains, benches, bins, statues, trolleybus wi
 
 The people are built from [MakeHuman](http://www.makehumancommunity.org) bodies, skins, hair and clothes (CC0), prepared by `tools/people.py`, `tools/people-tex.py` and `tools/people-lod.mjs`; the cast is in `tools/people_cast.py`. They walk and run with real captured motion (`tools/motion.py`): the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-The surface of walls, pavements and asphalt is real photographed material from [Poly Haven](https://polyhaven.com) (CC0, free for any use), prepared by `tools/photos.py`: medieval_blocks_03, sandstone_blocks_08, sandstone_blocks_05, concrete_wall_008, sandstone_cracks, rectangular_paving, asphalt_04. Leaves and bark are Poly Haven scans too (CC0), arranged into sprays by `tools/leaves.py`: searsia_lucida, island_tree_01, jacaranda_tree, fir_tree_01, bark_platanus, bark_brown_02, pine_bark.
+The surface of walls, pavements and asphalt is real photographed material from [Poly Haven](https://polyhaven.com) (CC0, free for any use), prepared by `tools/photos.py`: medieval_blocks_03, sandstone_blocks_08, sandstone_blocks_05, concrete_wall_008, sandstone_cracks, marble_01, rectangular_paving, asphalt_04. Leaves and bark are Poly Haven scans too (CC0), arranged into sprays by `tools/leaves.py`: searsia_lucida, island_tree_01, jacaranda_tree, fir_tree_01, bark_platanus, bark_brown_02, pine_bark.
 
 `tools/clear.py` runs after `tools/prep.py`: it fits street widths between the real buildings and trims what still reaches into a carriageway. Lamps, trees and signs use `onRoad()` in `js/core.js` to stay off the asphalt.
 

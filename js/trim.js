@@ -2,6 +2,7 @@
 // air conditioners, satellite dishes, water tanks, aerials and flower boxes.
 import * as T from 'three';
 import {mergeG,tint} from './ground.js';
+import {cutStone} from './photo.js';
 const CELL=32,F=9,base=new Map(),layers=new Set([base]);let grid=base,total=0; // x,y,z,yaw,width,height,depth,colour,kind
 export const KIND={block:0,ac:1,dish:2,tank:3,mast:4,box:5,vine:6,sun:7,cube:8};
 // origin is on the wall; the thing grows out along (nx,nz) and hangs or stands from y
@@ -25,7 +26,7 @@ function shapes(lite){
   const sun=[];{const p=new T.BoxGeometry(1.9,.06,1.7);p.rotateX(.75);p.translate(0,.75,.35);sun.push(tint(p,'#1d2a3c'));sun.push(cy(.24,.24,2,lite?8:14,'#cfd3d4',g=>{g.rotateZ(Math.PI/2);g.translate(0,1.5,-.35)}));for(const x of[-.85,.85])sun.push(bx(.05,1.4,.05,x,.7,-.35,'#8b9092'))}
   const n=g=>{for(const q of g)q.deleteAttribute('uv');return mergeG(g)};return[tint(b,'#ffffff'),n(ac),n(dish),n(tank),n(mast),n(box),n(vine),n(sun),n([bx(1,1,1,0,.5,0,'#ffffff')])]}
 export function makeTrim(scene,lite){
-  const R=lite?34:78,cap=lite?[700,40,24,16,12,40,14,14,420]:[6500,220,120,70,50,220,60,50,5000],m=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}),M=shapes(lite).map((g,k)=>{const i=new T.InstancedMesh(g,m,cap[k]);i.setColorAt(0,new T.Color());i.castShadow=k>0||!lite;i.receiveShadow=true;i.frustumCulled=false;i.count=0;scene.add(i);return i});
+  const R=lite?34:78,cap=lite?[700,40,24,16,12,40,14,14,420]:[6500,220,120,70,50,220,60,50,5000],m=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}),sm=lite?m:cutStone(m.clone()),M=shapes(lite).map((g,k)=>{const i=new T.InstancedMesh(g,k===0||k===8?sm:m,cap[k]);i.setColorAt(0,new T.Color());i.castShadow=k>0||!lite;i.receiveShadow=true;i.frustumCulled=false;i.count=0;scene.add(i);return i});
   for(const[k,a]of base)base.set(k,Float32Array.from(a));
   const X=new T.Matrix4(),Q=new T.Quaternion(),up=new T.Vector3(0,1,0),V=new T.Vector3(),S=new T.Vector3(),c=new T.Color();let lx=1e9,lz=1e9;
   return{total,meshes:M,again(){lx=1e9},update(p){if(Math.hypot(p.x-lx,p.z-lz)<6)return;lx=p.x;lz=p.z;for(const i of M)i.count=0;const cells=[];for(let i=Math.floor((lx-R*1.5)/CELL);i<=Math.floor((lx+R*1.5)/CELL);i++)for(let j=Math.floor((lz-R*1.5)/CELL);j<=Math.floor((lz+R*1.5)/CELL);j++){for(const g of layers){const a=g.get(i*9999+j);if(a)cells.push([Math.hypot((i+.5)*CELL-lx,(j+.5)*CELL-lz),a])}}cells.sort((a,b)=>a[0]-b[0]);
