@@ -211,7 +211,9 @@ def build(name,m):
         if P['fix']: rgb=P['fix'](rgb)
         if P['ao'] and os.path.exists(P['ao']): o=np.asarray(Image.open(P['ao']).convert('L').resize(S)).astype(np.float32)[...,None]; o=P['fix'](o,2) if P['fix'] else o; rgb=rgb*(.35+.65*o/255)
         P['rgb']=rgb; P['al']=al; nr=None
-        if P['nrm']=='skin':
+        if P['kind']==HAIR: # which way the strands run, as the cosine and sine of twice the angle
+            g=blur(rgb.mean(-1),1); gx=np.gradient(g,axis=1)*(al>90); gy=np.gradient(g,axis=0)*(al>90); a=blur(gx*gx-gy*gy,14); c=blur(2*gx*gy,14); q=np.sqrt(a*a+c*c)+1e-6; nr=np.stack([128-a/q*120,128-c/q*120,np.full_like(a,128)],-1)
+        elif P['nrm']=='skin':
             g=rgb.mean(-1); hp=g-blur(g,5); gx=np.gradient(hp,axis=1);gy=np.gradient(hp,axis=0); nr=np.stack([128-gx*7,128+gy*7,np.full_like(gx,255)],-1)
         elif P['nrm']: nr=np.asarray(Image.open(P['nrm']).convert('RGB').resize(S)).astype(np.float32); nr=P['fix'](nr,1) if P['fix'] else nr
         P['nr']=nr

@@ -48,7 +48,7 @@ const dirOf=(yaw,pit)=>[Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*
 // ---- the whole person for this moment. out: 3 rows of 4 numbers per bone
 export function pose(r,p,a,t,out,at){
   let dt=clamp(t-a.last,0,.1);a.last=t;const sc=p.scale||1,sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);if(a.x===null){a.x=p.x;a.z=p.z;a.yaw=p.yaw}
-  let dx=(p.x-a.x)/sc,dz=(p.z-a.z)/sc;const dl=Math.hypot(dx,dz);if(dl>1.5){dx=dz=0;a.v=0}a.x=p.x;a.z=p.z;const fw=dx*sn+dz*cs,lf=dx*cs-dz*sn,sp=dt>0?Math.min(9,Math.hypot(dx,dz)/dt):a.v;a.v+=(sp-a.v)*Math.min(1,dt*12);const v=p.down>0||p.tumble<-.1||p.mode===14?0:a.v;
+  let dx=(p.x-a.x)/sc,dz=(p.z-a.z)/sc;const dl=Math.hypot(dx,dz);if(dl>1.5){dx=dz=0;a.v=0}a.x=p.x;a.z=p.z;const fw=dx*sn+dz*cs,lf=dx*cs-dz*sn,sp=dt>0?Math.min(9,Math.hypot(dx,dz)/dt):a.v;a.v+=(sp-a.v)*Math.min(1,dt*12);const v=p.down>0||p.tumble<-.1||p.mode>13?0:a.v;
   let dy=p.yaw-a.yaw;dy-=Math.round(dy/6.2832)*6.2832;a.yaw=p.yaw;if(dt>0)a.tw+=(clamp(dy/dt*v*.012,-.22,.22)-a.tw)*Math.min(1,dt*7);
   // sideways and backwards steps
   let rel=v>.25&&dl>1e-5?Math.atan2(lf,fw):0,back=1;if(Math.abs(rel)>1.75){rel-=Math.sign(rel)*Math.PI;back=-1}rel=clamp(rel,-1.2,1.2);a.rel+=(rel-a.rel)*Math.min(1,dt*10);
@@ -67,6 +67,7 @@ export function pose(r,p,a,t,out,at){
   const H0=r.J[B.hips][1];
   if(md===1){hy=.5-r.J[B.thighL][1];hx=0;G.set([0,0,0,1],0);place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg,k=(p.id||0)%3===1&&s==='L'?.08:0;leg(r,s,[g*(.1+k*.3),r.side[s].ank,.41+k],[g*.12,.9,.5],g*.1)}lean(1,0,0,-.09);ground=0}
   else if(md===14){hy=.12-r.J[B.thighL][1];hx=0;G.set([0,0,0,1],0);place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg;leg(r,s,[g*.12,.09,s==='R'?.7:.62],[g*.18,1,.25],g*.08);const q=axis(1,0,0,-.35);G.set(q,B['foot'+s]*4);G.set(q,B['toe'+s]*4)}lean(1,0,0,-.16);spin(B.head,axis(1,0,0,.1));ground=0}
+  else if(md===15){hy=.985-r.J[B.thighL][1];hx=0;G.set([0,0,0,1],0);const q0=axis(1,0,0,.3);G.set(q0,0);place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg;leg(r,s,[g*.2,.475,.035],[g*.42,.45,1],g*.06);const q=axis(1,0,0,.3);G.set(q,B['foot'+s]*4);G.set(q,B['toe'+s]*4)}lean(1,0,0,.62);const u=axis(1,0,0,-.34);spin(B.neck,u);for(const b of['head','jaw','eyeL','eyeR','lidL','lidR'])spin(B[b],axis(1,0,0,-.5));ground=0}
   else if(md===10){hy=-r.leg*.52;place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg;leg(r,s,[g*.13,r.side[s].ank,g*.13-.02],[g*.3,.4,1],g*.2)}lean(1,0,0,.95);spin(B.head,axis(1,0,0,.35));ground=0}
   else if(md===99){for(const s of'LR'){const g=r.side[s].sg;place(r,0,0);const T=pos(B['foot'+s]);leg(r,s,[T[0]+g*.16,T[1]+(g>0?.2:.04),T[2]+(g>0?.1:.02)],[g*.6,.1,1],g*.5)}ground=0}
   else if((aim||md===11)&&still){hy=-.035;place(r,hy,0);leg(r,'L',[.12,r.side.L.ank,.17],[.1,0,1],.1);leg(r,'R',[-.14,r.side.R.ank,-.14],[-.35,0,1],-.5)}
@@ -80,6 +81,7 @@ export function pose(r,p,a,t,out,at){
   else if(md===13){arm(r,'R',[-.17,shY-.36,CH[2]+.2],[-.9,-.5,-.4],nrm([.62,-.5,.6]),nrm([.3,.8,.35]));arm(r,'L',[.14,shY-.42,CH[2]+.33],[.8,-.8,-.2],nrm([-.7,-.1,.5]),nrm([.4,.3,.9]));curl(r,'R',1.1,1.2,.45);curl(r,'L',.8,.9,.3)}
   else if(md===1){for(const s of'LR'){const g=r.side[s].sg,k=(p.id||0)%3;k===2?arm(r,s,[g*.03,.72+(g>0?.03:0),.3],[g,-.4,-.4],nrm([-g*.8,-.2,.55]),nrm([0,.6,.6])):arm(r,s,[g*.13,.655,.27],[g*.8,-.3,-.8],nrm([-g*.15,-.35,1]),nrm([-g,.1,.1]));curl(r,s,.35,.4,.2)}}
   else if(md===14){const w=clamp((p.steer||0)*1.7,-1,1),c=Math.cos(w)*.165,n=Math.sin(w)*.165;for(const s of'LR'){const g=r.side[s].sg,f=nrm([-g*.25,.55,.8]);arm(r,s,[g*c-f[0]*.075+g*.012,.43-g*n-f[1]*.075,.37-f[2]*.075+g*n*.3],[g*.8,-1,-.2],f,nrm([-g*.75,.55,-.3]));curl(r,s,1.0,1.2,.5)}}
+  else if(md===15){const w=clamp(p.steer||0,-.5,.5)*.4,c=Math.cos(w),n=Math.sin(w);for(const s of'LR'){const g=r.side[s].sg,f=nrm([-g*.12+n,-.3,1]),X0=g*.305,Z0=-.055,T=[X0*c+Z0*n,1.0,.7+Z0*c-X0*n];arm(r,s,[T[0]-f[0]*.08,T[1]-f[1]*.08+.028,T[2]-f[2]*.08],[g*1,-.55,-.2],f,nrm([-g,-.1,.25]));curl(r,s,1.05,1.25,.5)}}
   else if(md===2){const w=Math.sin(t*8.5+seed)*.09;arm(r,'R',[-.33+w,shY+.4,.14],[-1,-.2,-.1],nrm([w*1.6-.05,1,.05]),nrm([1,0,.1]));curl(r,'R',.08,.1,.05)}
   else if(md===3){const T=[he[0]+.1,he[1]-.052,he[2]+.035];arm(r,'L',T,[.75,-.9,.25],nrm([-.12,.85,-.22]),nrm([-.35,.2,.9]));curl(r,'L',.7,.8,.3);spin(B.head,axis(0,0,1,-.09));spin(B.head,axis(1,0,0,.08))}
   else if(md===4){for(const s of'LR'){const g=r.side[s].sg,w=Math.sin(t*12+g*1.3+seed)*.14;arm(r,s,[g*.3+w*.5,shY+.38+w,.12],[g,-.2,-.2],nrm([g*.1,1,0]),nrm([-g,0,.2]));curl(r,s,.3,.4,.2)}}
