@@ -68,7 +68,7 @@ export function npcShot(q,t,dmg){const p=S.player,pl=t===p,car=S.car,d=Math.hypo
 export function update(dt,{fire,aim,yaw,ray,touch}){const p=S.player,car=S.car;A.cd-=dt;p.rec=Math.max(0,(p.rec||0)-dt*(thr(A.gun)||A.gun==='fist'?3.4:7));A.kick*=1-Math.min(1,dt*7);
   const z=zone();if(z&&A.gun!=='fist'){A.gun='fist';toast('Weapons stay away here','A place of respect')}zw=z;
   if(A.rel>0&&(A.rel-=dt)<=0){A.mag[A.gun]=Math.min(GUNS[A.gun].mag||0,save.ammo[A.gun]||0);fx.click()}
-  const id=current(),g=GUNS[id],busy=p.down>0||S.hp<=0;A.held=aim&&!busy;A.aim=!busy&&(A.held||A.aimT>0)&&id!=='fist';A.aimT=Math.max(0,A.aimT-dt);A.assist=touch;
+  const id=current(),g=GUNS[id],busy=p.down>0||S.hp<=0||!!p.board;A.held=aim&&!busy;A.aim=!busy&&(A.held||A.aimT>0)&&id!=='fist';A.aimT=Math.max(0,A.aimT-dt);A.assist=touch;
   if(fire&&!busy&&!z||fire&&id==='fist'&&!busy&&!z){A.aimT=.9;if(A.cd<=0&&A.rel<=0&&(g.auto||!A.trig||touch)){const r={o:ray.o,d:touch&&g.mag?assist(ray.o,ray.d):ray.d};if(!car){p.yaw=Math.atan2(r.d.x,r.d.z)}shoot(r)}A.trig=true}else if(!fire)A.trig=false;
   S.aiming=!car&&(A.aim||A.gun==='fist'&&A.aimT>.4)?yaw:null;p.pitch=A.aim?Math.asin(clamp(ray.d.y,-1,1)):0;p.held=car||busy?0:GUNS[A.gun].bit||0;if(!busy&&!car)p.mode=A.aim?g.mode:A.gun==='fist'?(A.aimT>0?11:0):thr(A.gun)?(p.rec>.05?12:0):GUNS[A.gun].mode===6?13:0;
   // thrown fruit

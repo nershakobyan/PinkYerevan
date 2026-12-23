@@ -68,6 +68,8 @@ export function pose(r,p,a,t,out,at){
   if(md===1){hy=.5-r.J[B.thighL][1];hx=0;G.set([0,0,0,1],0);place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg,k=(p.id||0)%3===1&&s==='L'?.08:0;leg(r,s,[g*(.1+k*.3),r.side[s].ank,.41+k],[g*.12,.9,.5],g*.1)}lean(1,0,0,-.09);ground=0}
   else if(md===14){hy=.12-r.J[B.thighL][1];hx=0;G.set([0,0,0,1],0);place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg;leg(r,s,[g*.12,.09,s==='R'?.7:.62],[g*.18,1,.25],g*.08);const q=axis(1,0,0,-.35);G.set(q,B['foot'+s]*4);G.set(q,B['toe'+s]*4)}lean(1,0,0,-.16);spin(B.head,axis(1,0,0,.1));ground=0}
   else if(md===15){hy=.985-r.J[B.thighL][1];hx=0;G.set([0,0,0,1],0);const q0=axis(1,0,0,.3);G.set(q0,0);place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg;leg(r,s,[g*.2,.475,.035],[g*.42,.45,1],g*.06);const q=axis(1,0,0,.3);G.set(q,B['foot'+s]*4);G.set(q,B['toe'+s]*4)}lean(1,0,0,.62);const u=axis(1,0,0,-.34);spin(B.neck,u);for(const b of['head','jaw','eyeL','eyeR','lidL','lidR'])spin(B[b],axis(1,0,0,-.5));ground=0}
+  else if(md===17){hy=-r.leg*.2;place(r,hy,0);leg(r,'L',[.2,r.side.L.ank,-.02],[.35,.1,1],.1);leg(r,'R',[-.3,r.side.R.ank+.24,.34],[-.05,.7,1],-.1);lean(1,0,0,.42);lean(0,0,1,.3);spin(B.head,axis(1,0,0,-.2));ground=0}
+  else if(md===18){hy=-r.leg*.03;place(r,hy,0);leg(r,'L',[.06,r.side.L.ank,.02],[.15,.1,1],.05);const k=clamp((t-(a.sw??=t))/.5),u=Math.sin(k*Math.PI);leg(r,'R',[lerp(-.12,-.44,k),lerp(r.side.R.ank,.45,k)+u*.72,lerp(-.1,.03,k)-u*.62],[-1,.35,.35],-.2);lean(1,0,0,.5);lean(0,0,1,-.1);spin(B.head,axis(1,0,0,-.4));ground=0}
   else if(md===10){hy=-r.leg*.52;place(r,hy,0);for(const s of'LR'){const g=r.side[s].sg;leg(r,s,[g*.13,r.side[s].ank,g*.13-.02],[g*.3,.4,1],g*.2)}lean(1,0,0,.95);spin(B.head,axis(1,0,0,.35));ground=0}
   else if(md===99){for(const s of'LR'){const g=r.side[s].sg;place(r,0,0);const T=pos(B['foot'+s]);leg(r,s,[T[0]+g*.16,T[1]+(g>0?.2:.04),T[2]+(g>0?.1:.02)],[g*.6,.1,1],g*.5)}ground=0}
   else if((aim||md===11)&&still){hy=-.035;place(r,hy,0);leg(r,'L',[.12,r.side.L.ank,.17],[.1,0,1],.1);leg(r,'R',[-.14,r.side.R.ank,-.14],[-.35,0,1],-.5)}
@@ -82,6 +84,9 @@ export function pose(r,p,a,t,out,at){
   else if(md===1){for(const s of'LR'){const g=r.side[s].sg,k=(p.id||0)%3;k===2?arm(r,s,[g*.03,.72+(g>0?.03:0),.3],[g,-.4,-.4],nrm([-g*.8,-.2,.55]),nrm([0,.6,.6])):arm(r,s,[g*.13,.655,.27],[g*.8,-.3,-.8],nrm([-g*.15,-.35,1]),nrm([-g,.1,.1]));curl(r,s,.35,.4,.2)}}
   else if(md===14){const w=clamp((p.steer||0)*1.7,-1,1),c=Math.cos(w)*.165,n=Math.sin(w)*.165;for(const s of'LR'){const g=r.side[s].sg,f=nrm([-g*.25,.55,.8]);arm(r,s,[g*c-f[0]*.075+g*.012,.43-g*n-f[1]*.075,.37-f[2]*.075+g*n*.3],[g*.8,-1,-.2],f,nrm([-g*.75,.55,-.3]));curl(r,s,1.0,1.2,.5)}}
   else if(md===15){const w=clamp(p.steer||0,-.5,.5)*.4,c=Math.cos(w),n=Math.sin(w);for(const s of'LR'){const g=r.side[s].sg,f=nrm([-g*.12+n,-.3,1]),X0=g*.305,Z0=-.055,T=[X0*c+Z0*n,1.0,.7+Z0*c-X0*n];arm(r,s,[T[0]-f[0]*.08,T[1]-f[1]*.08+.028,T[2]-f[2]*.08],[g*1,-.55,-.2],f,nrm([-g,-.1,.25]));curl(r,s,1.05,1.25,.5)}}
+  else if(md===16){arm(r,'R',[-.12,shY-.36,.44],[-.8,-.8,-.2],nrm([-.1,.05,1]),nrm([.2,1,0]));curl(r,'R',.9,1.1,.4);spin(B.head,axis(1,0,0,.22))}
+  else if(md===17){arm(r,'R',[-.42,.98,.42],[-.7,-.7,-.2],nrm([-.2,-.1,1]),nrm([.6,.8,0]));arm(r,'L',[.4,1.0,.42],[.8,-.5,-.3],nrm([.1,.2,1]),nrm([-.5,.8,0]));curl(r,'R',.8,.9,.4);curl(r,'L',.8,.9,.4)}
+  else if(md===18){for(const s of'LR'){const g=r.side[s].sg;arm(r,s,[g*.3-.24,1.05,.56],[g,-.5,-.2],nrm([-g*.1,-.3,1]),nrm([-g,-.1,.25]));curl(r,s,1.0,1.2,.5)}}
   else if(md===2){const w=Math.sin(t*8.5+seed)*.09;arm(r,'R',[-.33+w,shY+.4,.14],[-1,-.2,-.1],nrm([w*1.6-.05,1,.05]),nrm([1,0,.1]));curl(r,'R',.08,.1,.05)}
   else if(md===3){const T=[he[0]+.1,he[1]-.052,he[2]+.035];arm(r,'L',T,[.75,-.9,.25],nrm([-.12,.85,-.22]),nrm([-.35,.2,.9]));curl(r,'L',.7,.8,.3);spin(B.head,axis(0,0,1,-.09));spin(B.head,axis(1,0,0,.08))}
   else if(md===4){for(const s of'LR'){const g=r.side[s].sg,w=Math.sin(t*12+g*1.3+seed)*.14;arm(r,s,[g*.3+w*.5,shY+.38+w,.12],[g,-.2,-.2],nrm([g*.1,1,0]),nrm([-g,0,.2]));curl(r,s,.3,.4,.2)}}
@@ -97,7 +102,7 @@ export function pose(r,p,a,t,out,at){
   {const h=B.head*4,j=B.jaw*4;for(const b of['eyeL','eyeR','lidL','lidR']){const i=B[b]*4;G[i]=G[h];G[i+1]=G[h+1];G[i+2]=G[h+2];G[i+3]=G[h+3]}if(md!==8){G[j]=G[h];G[j+1]=G[h+1];G[j+2]=G[h+2];G[j+3]=G[h+3]}
     if((a.bl-=dt)<-.16)a.bl=1.6+Math.random()*3.6;const c=md===99?1:a.bl<0?Math.sin(clamp(-a.bl/.16)*Math.PI):0,q=axis(1,0,0,c*.62);for(const b of['lidL','lidR'])mul(G,B[b]*4,G,h,q,0);const e=axis(0,1,0,clamp(a.lk-a.gl,-.45,.45)*.8);for(const b of['eyeL','eyeR'])mul(G,B[b]*4,G,h,e,0)}
   // changes of pose are never a jump
-  if(a.m!==md){a.m=md;a.tr=a.first?0:.42}if(a.tr>0){a.tr-=dt;const k=1-Math.exp(-dt*(a.tr>.0?13:30));for(let b=0;b<NB;b++)mix(G,b*4,a.G,b*4,G,b*4,k);hy=a.y+(hy-a.y)*k}a.first=false;a.G.set(G);a.y=hy;
+  if(md!==18)a.sw=undefined;if(a.m!==md){a.m=md;a.tr=a.first?0:.42}if(a.tr>0){a.tr-=dt;const k=1-Math.exp(-dt*(a.tr>.0?13:30));for(let b=0;b<NB;b++)mix(G,b*4,a.G,b*4,G,b*4,k);hy=a.y+(hy-a.y)*k}a.first=false;a.G.set(G);a.y=hy;
   place(r,hy,hx);
   // the lower shoe stands on the ground, except in the air
   if(ground){let lo=9;for(const s of'LR'){const f=B['foot'+s],h=turn(G,f*4,0,-r.side[s].ank,-.055),tb=B['toe'+s],u=turn(G,tb*4,0,-r.side[s].toe[1],.03),w=turn(G,tb*4,0,-r.side[s].toe[1]+.01,.075);lo=Math.min(lo,X[f*3+1]+h[1],X[tb*3+1]+u[1],X[tb*3+1]+w[1])}const air=run*clamp(hy*0+lo,0,.09),d=-lo+air*.8;for(let b=0;b<NB;b++)X[b*3+1]+=d;a.dy=d}
