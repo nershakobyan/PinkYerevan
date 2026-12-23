@@ -10,8 +10,8 @@ import {districtJobs} from './districts.js';
 import {workJobs} from './workjobs.js';
 import * as CG from './cargo.js';
 import {tr,street} from './lang.js';
-const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
-export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{},plates:[]};const KEY='pink-stone-yerevan-1';
+export const onRoad=(x,z,c=3)=>{const N=nearestRoad(x,z,c,120);return{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz),N}},dist=(a,b=S.player)=>Math.hypot(a.x-b.x,a.z-b.z),am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
+export const save={money:500,done:{},pom:[],cars:['sevan'],tune:0,guns:[],ammo:{pistol:0,pom:0},name:'',intro:0,biz:{},hq:[],men:0,step:0,taken:0,seen:0,uid:'',sv:0,pt:0,rig:{},plates:[],best:{}};const KEY='pink-stone-yerevan-1';
 let frozen=false; // set once another save is on disk and the page is about to reload
 export const persist=()=>{if(frozen)return;save.money=Math.round(S.money);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 // the online copy of a save. Businesses are not in it, they live in the shared world
@@ -21,10 +21,10 @@ export const forget=()=>{frozen=true;try{localStorage.removeItem(KEY)}catch{}};
 export function restore(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){for(const k in save)if(typeof o[k]===typeof save[k])save[k]=o[k];save.cars=save.cars.filter(c=>TYPES[c]);if(!Array.isArray(save.guns))save.guns=[];if(!Array.isArray(save.hq))save.hq=[];if(!save.cars.length)save.cars=['sevan']}}catch{}S.name=save.name;S.money=save.money}
 export const pay=(n,why)=>{S.money=Math.max(0,S.money+n);if(n>0)fx.coin();if(why)toast((n>0?'+':'')+am(n),why);persist()};
 export const J={cur:null,goal:null,prompt:null};let api,mark,marks,chev,sT=0,rT=0,cool=1,GAR;export const GARS=[];
-const go=(p,r=8,c='#e8475d',o={})=>{J.goal=p?{x:p.x,z:p.z,r,c,...o}:null;map.way=null;retour()};
+export const go=(p,r=8,c='#e8475d',o={})=>{J.goal=p?{x:p.x,z:p.z,r,c,...o}:null;map.way=null;retour()};
 export function retour(){const g=J.goal||map.way;map.route=!g||g.nogps?null:route(S.player.x,S.player.z,g.x,g.z,!S.car)}
 export function setWay(x,z){if(J.goal)return false;map.way=map.way&&Math.hypot(map.way.x-x,map.way.z-z)<70?null:{x,z};retour();return true}
-const at=stop=>{const g=J.goal;return g&&dist(g)<g.r&&(!stop||!S.car||Math.abs(S.car.spd)<4)};
+export const at=stop=>{const g=J.goal;return g&&dist(g)<g.r&&(!stop||!S.car||Math.abs(S.car.spd)<4)};
 const script=(t,x,z,yaw,o)=>{const c=newCar(t,x,z,yaw,{ai:'script',keep:true,locked:true,...o});S.cars.push(c);return c},free=c=>{if(!c)return;c.keep=c.locked=false;c.blip=0;if(c!==S.car)c.ai='free'};
 const clearSpot=(x,z,r)=>S.cars=S.cars.filter(c=>c===S.car||Math.hypot(c.x-x,c.z-z)>r);
 // a street race: checkpoints, rivals [car, colour, boost], their speed, what the host says when you win
@@ -68,6 +68,8 @@ export const onShift=()=>!!J.cur&&J.cur.def===FARE;
 export function taxi(){if(J.cur){if(onShift()){const j=J.cur;close(false);toast('Shift over',`${j.k} fares, ${am(j.sum)}`)}else toast('Finish your job first');return}if(!S.car)return toast('Get in a car first');const j=J.cur={def:FARE,k:0,sum:0,fail:l=>{close(false);fx.fail();banner('Shift over',l,false)}};toast('Taxi shift started','Pick up the waving passenger');next(j)}
 function close(won){const c=J.cur;J.cur=null;c.def.end&&c.def.end(c,won);go(null);objective(null);cool=3}
 export function startJob(d){if(J.cur)return;const c=J.cur={def:d,win(b,l){close(true);const m=d.pay+Math.round(b);save.done[d.id]=(save.done[d.id]||0)+1;S.money+=m;persist();fx.win();say(d.who,l);banner('Job done',`${d.n}: ${am(m)}`,true);if(save.done[d.id]===1&&JOBS.every(j=>save.done[j.id]))setTimeout(()=>say('shushan','Every job done, and the whole city knows your name. Now come and eat.',8),7000)},fail(l){close(false);fx.fail();banner('Job failed',l+' Go back to the marker to try again.',false)}};S.heat=0;fx.phone();say(d.who,d.intro,8);d.start(c)}
+// anything else that runs like a job: races and story chapters
+export function run(def,o,title){return J.cur={def,done(t,l,ok){close(ok);if(ok)fx.win();banner(t,l,ok)},fail(l){close(false);fx.fail();banner(title,l,false)},...o}}
 export const abort=l=>J.cur&&J.cur.fail(l);
 export const event=(e,...a)=>{const c=J.cur;if(c&&c.def[e])c.def[e](c,...a)};
 // ---- trouble: small offences add up before a patrol reacts

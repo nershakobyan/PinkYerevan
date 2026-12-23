@@ -36,6 +36,11 @@ async function fresh(plain){for(let i=0;i<12;i++){const n=random(plain),s=await 
 export async function settle(quiet){if(!net)return;if(running){again=true;return}running=true;try{for(const n of owned()){if(held.has(n))continue;const s=await claim(n);if(s==='none'||s==='slow')break;if(s!=='taken')continue;
       const t=save.cars.find(t=>save.rig[t]&&save.rig[t].num===n);if(t){const[f,m]=await fresh(true);if(f!=='ok')break;if(save.rig[t].num!==n)continue;save.rig[t].num=m;if(S.car&&S.car.rg===save.rig[t]){S.car.num=m;net.show(S.car)}}else save.plates=save.plates.filter(q=>q!==n);
       if(!quiet){const p=price(n);S.money+=p;toast(`Another player already has ${spaced(n)}`,`You got ${am(p)} back`,6)}persist()}}finally{running=false}if(again){again=false;return settle(quiet)}}
+// plates that go to the market and come from it
+export const full=()=>save.plates.length>=KEEP;
+export function off(n){save.plates=save.plates.filter(q=>q!==n);persist()}
+export function give(n){held.add(n);if(!owned().includes(n))save.plates.push(n);persist()}
+export const lost=n=>held.delete(n);
 export function online(h){net=h;settle()}
 // the old plate goes to the player's own shelf
 function put(r,n){const old=r.num;save.plates=save.plates.filter(q=>q!==n);if(old&&old!==n)save.plates.push(old);if(save.plates.length>KEEP){let k=0;save.plates.forEach((q,i)=>{if(price(q)<price(save.plates[k]))k=i});drop(save.plates.splice(k,1)[0])}r.num=n;persist()}

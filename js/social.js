@@ -21,6 +21,7 @@ hooks.push(x=>{io=x;const F=io.F,on=(p,f)=>F.onValue(ref(p),s=>f(s.val()||{}),e=
     if(talk&&shown()==='chat')seen(talk.f);change()});
   let r0=true;on('req/'+me(),v=>{const was=new Set(RQ.keys());RQ.clear();for(const f in v)if(!BL.has(f)&&!FR.has(f))RQ.set(f,v[f]);for(const[f,q]of RQ)if(!was.has(f)){if(SENT.has(f)){accept(f);continue}if(!r0||RQ.size===1){toast(nm(f,q),tr('wants to be your friend'),5,true);fx.phone()}}r0=false;change()});
   on('block/'+me(),v=>{BL.clear();for(const f in v){BL.set(f,v[f]);RQ.delete(f)}change()})});
+export const friendsOn=()=>[...FR].filter(([f])=>isOn(f)).map(([f,q])=>[f,nm(f,q)]);
 // ---- actions
 const fail=e=>{console.warn('friends',e.message);toast('That did not work','Try again later')};
 function ask(f){if(FR.size>=MAX)return toast('Your friends list is full');if(RQ.has(f))return accept(f);SENT.add(f);io.F.set(ref(`req/${f}/${me()}`),{n:name(),t:TS()}).catch(e=>{

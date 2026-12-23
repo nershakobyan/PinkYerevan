@@ -12,7 +12,9 @@ import * as NET from './net.js';
 import * as PL from './plates.js';
 import {rigOf} from './garage.js';
 import * as SOC from './social.js';
-const am=BZ.am,el=(t,x)=>Object.assign(document.createElement(t),{textContent:tr(x)||''});let api;export const initPhone=a=>api=a;
+import * as RC from './races.js';
+import * as MK from './market.js';
+export const am=BZ.am;const el=(t,x)=>Object.assign(document.createElement(t),{textContent:tr(x)||''});let api;export const initPhone=a=>api=a;
 // fill(ids, title, build): build gets row(title, detail, button, action, disabled). An action that returns 'x' closes the sheet.
 export function fill(k,title,build){const b=$(k+'body');b.dataset.v='';$(k+'title').textContent=title===S.name?title:tr(title);const draw=()=>{$(k+'cash').textContent=am(S.money);b.replaceChildren();build(row,p=>b.append(Object.assign(el('p',p),{className:'note'})))};
   const row=(t,s,btn,f,off)=>{const d=el('div'),x=el('p'),q=el('button',btn);x.append(el('b',t),el('span',s));q.type='button';q.disabled=!!off;q.onclick=()=>{const r=f();if(r==='x')api.shut();else if(r!=='keep')draw()};d.append(x,q);b.append(d);return d};draw()}
@@ -22,6 +24,8 @@ export function home(){fill('p',S.name||'Phone',(row,note)=>{const st=current();
   const d=row('Aram',st?`Next: ${st.t[0].toLowerCase()+st.t.slice(1)}`:'Everything done. Enjoy the view.','Call',()=>{fx.phone();advice();return'x'});const f=el('i');f.innerHTML=face('aram');d.prepend(f);
   if(S.heat>0){const c=S.car,ok=c&&c.rg&&!S.seen&&Math.abs(c.spd)<2;row('Change your number plates',ok?`They look for the old number. ${save.plates.length?'You have another one with you.':'A new one costs '+am(PL.RANDOM)+'.'}`:S.seen?'Not while they can see you':'Stop first, in your own car','Change',()=>{PL.swapOut(c.rg).then(k=>{if(!k)return;c.num=c.rg.num;api.plate(c);S.hidden=1e3;fx.door()});return'x'},!ok)}
   if(NET.N.state!=='none')row('Friends',NET.N.on?SOC.summary():'Not connected','Open',()=>{SOC.friends();return'keep'});
+  row('Races',RC.summary(),'Open',()=>{RC.races();return'keep'});
+  if(NET.N.state!=='none')row('Number plate market',MK.summary(),'Open',()=>{MK.market();return'keep'});
   const t=BZ.till(),n=BZ.mine().length;row('Businesses',n?`${n} owned, ${am(BZ.total())} a minute`:'You own none yet','Open',()=>{list();return'keep'});
   row('Collect income',t>=1?`${am(t)} waiting`:'Nothing waiting',t>=1?am(t):'Empty',()=>{BZ.collect()},t<1);
   if(NET.N.state!=='none')row('Saved progress',NET.N.google?'Saved to your Google account':NET.N.on?'Only this browser can open it':'Not connected','Open',()=>{account();return'keep'});if(NET.N.state!=='none')row('Players',NET.N.on?`${NET.N.names.size} online now`:'Not connected','Open',()=>{players();return'keep'});row('Crew',`${save.men} men, ${GG.free()} free`,'Open',()=>{crew();return'keep'});row('Jobs','Same jobs for everyone, paid every time','Open',()=>{jobs();return'keep'});row('Shops','Cars, weapons, garage','Open',()=>{shops();return'keep'});row('Bring my car',`Aram parks it next to you for ${am(100)}`,'Choose',()=>{cars();return'keep'},!!J.cur);row('Taxi shift','Drive passengers for money',onShift()?'End':'Start',()=>{taxi();return'x'})});$('pbody').dataset.v='home'}
