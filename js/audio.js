@@ -1,10 +1,11 @@
 // Everything you hear is synthesised here: engine, tyres, sirens and three original radio stations.
+// The title theme is original too, written and rendered by tools/theme.py.
 import {clamp,rng} from './core.js';
 let tur,A=null,master,sfx,music,noiseB,eng,skid,sir,wind,wet,radio=null;
 export const STATIONS=['Radio off','Duduk Hours','Kond Beat','Night Marshrutka'];
-export const vol={muted:false};
+export const vol={muted:false};try{vol.muted=localStorage.getItem('psy-mute')==='1'}catch{}
 export function initAudio(){if(A){A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)}catch{return}
-  master=A.createGain();master.gain.value=.8;const cp=A.createDynamicsCompressor();master.connect(cp).connect(A.destination);sfx=A.createGain();sfx.gain.value=.75;sfx.connect(master);music=A.createGain();music.gain.value=.5;music.connect(master);
+  master=A.createGain();master.gain.value=vol.muted?0:.8;const cp=A.createDynamicsCompressor();master.connect(cp).connect(A.destination);sfx=A.createGain();sfx.gain.value=.75;sfx.connect(master);music=A.createGain();music.gain.value=.5;music.connect(master);
   noiseB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const loop=(type,f,q)=>{const s=A.createBufferSource();s.buffer=noiseB;s.loop=true;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=A.createGain();g.gain.value=0;s.connect(b).connect(g).connect(sfx);s.start();return{b,g}};
   skid=loop('bandpass',1150,3.2);wind=loop('lowpass',500,.4);wet=loop('bandpass',2600,.35);
@@ -12,7 +13,7 @@ export function initAudio(){if(A){A.resume();return}try{A=new(window.AudioContex
   {const o=A.createOscillator(),g=A.createGain();o.type='sine';g.gain.value=0;o.connect(g).connect(sfx);o.start();tur={o,g}}
   const so=A.createOscillator(),sg=A.createGain(),sf=A.createBiquadFilter();so.type='square';sf.type='bandpass';sf.frequency.value=1000;sf.Q.value=.7;sg.gain.value=0;so.connect(sf).connect(sg).connect(sfx);so.start();sir={o:so,g:sg}}
 export const rainSound=(r,w)=>{if(A)wet.g.gain.setTargetAtTime(r*.13+(r>.05?w*.002:0),A.currentTime,.5)};
-export const setMute=m=>{vol.muted=m;if(A)master.gain.setTargetAtTime(m?0:.8,A.currentTime,.05)};
+export const setMute=m=>{vol.muted=m;try{localStorage.setItem('psy-mute',m?1:0)}catch{}if(A)master.gain.setTargetAtTime(m?0:.8,A.currentTime,.05)};
 // each car has its own voice: [pitch, brightness, loudness, turbo]
 const VO={sevan:[.86,.75,.9,0],kond:[1.12,.85,.85,0],garni:[.72,.8,.85,.4],hrazdan:[1.05,.6,.6,0],aragats:[.62,.9,1.1,.3],nairi:[1,1.05,1.05,1],lori:[.66,.7,1,.5],arpa:[1.16,1.25,1.12,.8],zvart:[1.5,1.5,1.1,0]};let spool=0,ld=0;
 export function shiftSound(k){if(!A)return;const v=VO[k]||VO.sevan;if(v[3]>.6)hiss(.22,.16,2600,'bandpass',1.6);if(v[1]>1){const t=A.currentTime+.05;for(let i=0;i<2;i++){hiss(.05,.34,700,'lowpass',1,sfx,t+i*.07);tone(88,.07,.3,'square',sfx,t+i*.07,50,.002,500)}}}
@@ -42,3 +43,14 @@ export function setRadio(i){if(!A)return;if(radio){clearInterval(radio.h);const 
     if(i===3){if(b%4===0)kick(t,.7);if(b%4===2)hat(t,.1);if([3,6,11,14].includes(b))tek(t,.12);if(b===4||b===12)hiss(.12,.2,2200,'bandpass',.7,g,t);const root=[0,3,4,1][(bar>>1)%4];if(b%2===1||b%4===2)tone(deg(root,49),.13,.32,'sawtooth',g,t,0,.004,500+300*Math.sin(n*.05));if(n%32===0)phr=Array.from({length:16},()=>r()<.5?4+(r()*8|0):-1);const p=phr[b];if(p>=0)reed(deg(p,196),t,s16*1.7,.13,g);if(b===0)for(const d of[0,2,4,6])tone(deg(root+d,196),s16*14,.022,'sawtooth',g,t,0,.12,1500)}
     n++;t+=s16};
   const h=setInterval(()=>{if(A.state!=='running'){t=A.currentTime+.1;return}while(t<A.currentTime+.35)step()},90);radio={g,h}}
+
+// ---- the title theme. It starts as soon as the browser allows sound, loops without a seam, and fades into the game.
+let th=null;const LOOP=[1.03,73.03];
+export function theme(){if(th)return;th={raw:fetch('data/theme.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null),out:false,at:LOOP[0]};initAudio();themeGo()}
+async function themeGo(){const m=th;if(!m||!A||m.busy||m.src)return;m.busy=true;if(!m.out)sfx.gain.value=0;const b=await m.raw,buf=b&&await A.decodeAudioData(b).catch(()=>null);if(!buf||m.dead)return;
+  const play=()=>{if(A.state!=='running'||m.src||m.dead)return;A.removeEventListener('statechange',play);m.g=A.createGain();m.g.gain.value=0;m.g.gain.setTargetAtTime(.85,A.currentTime,.5);m.g.connect(master);m.src=A.createBufferSource();m.src.buffer=buf;m.src.loop=true;[m.src.loopStart,m.src.loopEnd]=LOOP;m.src.connect(m.g);m.src.start(0,m.out?9:m.at);if(m.out)fade(m)};A.addEventListener('statechange',play);play()}
+const fade=m=>{const n=A.currentTime+(m.late?3.5:.3);m.g.gain.cancelScheduledValues(A.currentTime);m.g.gain.setTargetAtTime(.85,A.currentTime,.15);m.g.gain.setTargetAtTime(0,n,m.out/3);m.dead=true;m.src.stop(n+m.out*2.4)};
+// s: how many seconds the music takes to leave. If nothing has sounded yet, a few bars of the melody still open the game
+export function themeOut(s){const m=th;th=null;if(!m)return;m.out=s;if(!A)return;sfx.gain.setTargetAtTime(.75,A.currentTime,.4);if(m.src)fade(m);else{m.late=true;setTimeout(()=>{if(!m.src)m.dead=true},2500)}}
+export const themeOn=()=>!!(th&&th.src);
+export const hush=h=>{if(A&&th)h?A.suspend():A.resume()};
