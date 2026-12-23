@@ -32,7 +32,7 @@ export function initWeapons(s,fxs,rich){scene=s;FX=fxs;lp=new Float32Array(48*6)
   holes=new T.InstancedMesh(new T.CircleGeometry(.055,8),new T.MeshBasicMaterial({color:'#17120f',polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}),HN);holes.count=0;holes.frustumCulled=false;s.add(holes);
   pm=new T.InstancedMesh(new T.LatheGeometry([[0,-.07],[.045,-.055],[.066,-.01],[.055,.035],[.02,.06],[.016,.075],[.034,.098]].map(p=>new T.Vector2(...p)),14),new T.MeshStandardMaterial({color:'#b3122f',roughness:.3,side:T.DoubleSide}),12);pm.count=0;pm.frustumCulled=false;pm.castShadow=true;s.add(pm);
   const mg=new T.SphereGeometry(1,20,14),c=new Float32Array(mg.attributes.position.count*3);for(let i=0;i<c.length/3;i++){const a=Math.atan2(mg.attributes.position.getX(i),mg.attributes.position.getZ(i)),k=Math.sin(a*7)>.1?[.03,.12,.03]:[.13,.3,.08];c.set(k,i*3)}mg.setAttribute('color',new T.BufferAttribute(c,3));mel=new T.InstancedMesh(mg,new T.MeshStandardMaterial({vertexColors:true,roughness:.4}),16);stand=new T.InstancedMesh(new T.CylinderGeometry(.035,.05,1,8).translate(0,-.5,0),new T.MeshStandardMaterial({color:'#8a5a3a',roughness:.8}),16);for(const m of[mel,stand]){m.count=0;m.castShadow=true;m.frustumCulled=false;s.add(m)}
-  if(rich){light=new T.PointLight('#ffb05a',0,38,2);light.position.set(0,-99,0);s.add(light)}}
+  if(rich){light=new T.PointLight('#ffb05a',0,38,2);light.position.set(0,-99,0);light.layers.enable(3);light.layers.enable(4);s.add(light)}}
 const flash=(x,y,z,p)=>{if(light){light.position.set(x,y,z);light.intensity=Math.max(light.intensity,p)}};
 const tracer=(a,b)=>{TR.push({a:[a.x,a.y,a.z],b:[b.x,b.y,b.z],t:.07});if(TR.length>48)TR.shift()};
 export const tracerTo=tracer;

@@ -473,6 +473,10 @@ Graphics: medium|Գրաֆիկա՝ միջին|Графика: средняя
 Graphics: low|Գրաֆիկա՝ ցածր|Графика: низкая
 Your browser is not using the graphics card|Բրաուզերը չի օգտագործում վիդեոքարտը|Браузер не использует видеокарту
 Turn on graphics acceleration in its settings, then restart it|Կարգավորումներում միացրեք գրաֆիկական արագացումը և վերագործարկեք բրաուզերը|Включите аппаратное ускорение графики в настройках и перезапустите браузер
+frames a second|կադր վայրկյանում|кадров в секунду
+The game runs on the weaker graphics chip|Խաղն աշխատում է թույլ վիդեոքարտով|Игра работает на слабой видеокарте
+See the menu for how to switch|Ինչպես փոխել՝ տեսեք մենյուում|Как переключить — в меню
+If this computer has a second, stronger graphics card: open Windows Settings, System, Display, Graphics. Add your browser, choose High performance, then restart the browser.|Եթե այս համակարգիչն ունի երկրորդ՝ ավելի հզոր վիդեոքարտ, բացեք Windows-ի Settings, System, Display, Graphics։ Ավելացրեք ձեր բրաուզերը, ընտրեք High performance և վերագործարկեք բրաուզերը։|Если в компьютере есть вторая, более мощная видеокарта: откройте в Windows Параметры, Система, Дисплей, Графика. Добавьте браузер, выберите «Высокая производительность» и перезапустите браузер.
 Camera: driver|Տեսախցիկ՝ ղեկից|Камера: из салона
 Camera: film|Տեսախցիկ՝ կինո|Камера: кино
 Let go and the car drives itself|Բաց թող ղեկը, մեքենան ինքը կվարի|Отпусти руль, машина поедет сама

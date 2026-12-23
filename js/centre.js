@@ -28,7 +28,7 @@ export function makeCentre(scene,q,A,changed){
   function pick(x,z,vx,vz){const IN=q.core||450,OUT=IN+190;let b=null,bd=1e9,gone=false;for(const c of cells.values()){const d=away(c,x,z),o=live.get(c.k);if(o){if(d>OUT&&o!==job){down(o);gone=true}}else{const e=Math.min(d,away(c,x+vx*6,z+vz*6)+60);if(e<IN&&e<bd){bd=e;b=c}}}if(gone)changed();return b}
   return{cells,live,worst,done:k=>!!live.get(k)?.done,get busy(){return!!job},
     // everything within r metres, now: for the start and for jumps across the city
-    *open(x,z,r){const l=[...cells.values()].filter(c=>away(c,x,z)<r&&!live.get(c.k)?.done).sort((a,b)=>away(a,x,z)-away(b,x,z));for(let i=0;i<l.length;i++){finish(live.get(l[i].k)||start(l[i]));yield(i+1)/l.length}lx=x;lz=z;if(l.length)changed()},
+    *open(x,z,r){const l=[...cells.values()].filter(c=>away(c,x,z)<r&&!live.get(c.k)?.done).sort((a,b)=>away(a,x,z)-away(b,x,z));for(let i=0;i<l.length;i++){finish(live.get(l[i].k)||start(l[i]));yield(i+1)/l.length}lx=x;lz=z;if(l.length)changed(true)},
     update(p,ms){const now=performance.now(),x=p.x,z=p.z;if(Math.hypot(x-lx,z-lz)>150){for(const _ of this.open(x,z,150));look=0}lx=x;lz=z;
       if(!job&&now>=look){look=now+200;const c=pick(x,z,p.vx||0,p.vz||0);if(c)job=start(c)}
       if(!job)return;const d=away(job.c,x,z),lim=d<120?ms*4:d<260?ms*2:ms;let a=performance.now();const t0=a;for(;;){const r=job.gen.next(),b=performance.now();if(b-a>worst.ms)worst.ms=Math.round(b-a);a=b;if(r.done){job.gen=null;job=null;look=0;changed();break}if(a-t0>lim)break}}}}
