@@ -113,6 +113,7 @@ export function facadeMaterial(q){
       .replace('#include <emissivemap_fragment>',`{vec3 wc=mix(vec3(1.,.68,.36),vec3(.82,.9,1.),step(.86,h21(floor(fu)+B.z*.7)));if(fu.y<1.)wc=mix(wc,vec3(1.,.85,.62),.5);totalEmissiveRadiance+=mix(diffuseColor.rgb*.7+.3,diffuseColor.rgb*(fu.y<1.?.95:2.),itr)*wc*lit*gls*uNight*1.6+(itr*.16*step(fu.y,1.)*lit+sgn*uNight*.8)*diffuseColor.rgb;
         float low=exp(-max(wp.y*0.+fu.y,0.)*.95);if(B.x<6.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.62,.32)*low*uNight*.42;}`)};
   return m}
+export const roughTint=b=>{const st=b.st,wst=st===5?6:st===6?5:st===3&&(b.seed%7||b.h<16)?8:st===0&&b.seed%5<2?9:st,p=PAL[wst>7?wst:st]||PAL[4];return new T.Color(b.lk?b.lk.c:p[b.seed%p.length]).multiplyScalar(.8)};
 export function makeBuildings(scene,q,progress){
   const mat=facadeMaterial(q),CH=310,col=new T.Color(),rc=new T.Color(),white=new T.Color('#fff'),bc=new T.Color();
   const skip=new Set(['opera','cathedral','mosque','mother','memorial']);
@@ -120,10 +121,10 @@ export function makeBuildings(scene,q,progress){
   for(const b of W.buildings)if(b.sp!=='memorial')W.solid(b);
   const near=[],main=[],rm=new T.MeshStandardMaterial({map:railTex(),alphaTest:.45,vertexColors:true,side:T.DoubleSide,roughness:.8});let tris=0;
   // raises a list of houses in small steps; `out` gets the meshes
-  function*raise(list,out,layer,note,paths){const YD=note&&newYard(note,paths),ch=new Map(),R=rng(21);let cnt=0;
+  function*raise(list,out,layer,note,paths,one){const YD=note&&newYard(note,paths),ch=new Map(),R=rng(21);let cnt=0;
   for(const b of list){
-    if(skip.has(b.sp))continue;if(++cnt%5===0)yield;trimLayer(layer);
-    const k=(Math.floor(b.x/CH))+','+Math.floor(b.z/CH);let c=ch.get(k);if(!c)ch.set(k,c=[new Buf,new Buf,new Rails]);const B=c[0],D=c[1];B.tr=D.tr=null;
+    if(skip.has(b.sp))continue;if(++cnt%(one?2:5)===0)yield;trimLayer(layer);
+    const k=one?'':(Math.floor(b.x/CH))+','+Math.floor(b.z/CH);let c=ch.get(k);if(!c)ch.set(k,c=[new Buf,new Buf,new Rails]);const B=c[0],D=c[1];B.tr=D.tr=null;
     const st=b.st,sd=b.seed,wst=b.sp?(st===5?6:st===6?5:st):st===5?6:st===6?5:st===3&&(sd%7||b.h<16)?8:st===0&&sd%5<2?9:st,FL=grandFloors(b),grand=isGrand(b);const pal=PAL[wst>7?wst:st]||PAL[4];col.set(b.sp?({gov:'#e6b48c',gov2:'#e6b48c',museum:'#eedcc4',marriott:'#e2a78a',mfa:'#e6b08c',hayp:'#e3ae8e'}[b.sp]||'#8d8480'):pal[sd%pal.length]).offsetHSL((sd%13-6)*.0015,0,(sd%17-8)*.006);
     const top=b.top,fh=(b.h-(st===5||grand?0:st<2?1:.5))/FL,sh=b.sp==='gov'||b.sp==='gov2'||b.sp==='museum'||b.sp==='marriott'?.95:st<2&&b.fl>2?.55:st===3?.6:st===2?.22:.12,bw=grand?BAY:wst===8?3.8:st===0?3.3:st===3?3:st===2?3.5:3.4;
     const cen=st<=1||st===6||wst===8;
@@ -160,5 +161,4 @@ export function makeBuildings(scene,q,progress){
   trimLayer(null);yield;
   const put=(m,l,sh)=>{m.receiveShadow=true;m.castShadow=sh;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);l.push(m);out.push(m)};
   for(const[k,c]of ch){const[B,D,E]=c;if(E.k){put(new T.Mesh(E.geo(),rm),near,false);tris+=E.i.length/3}const m=new T.Mesh(B.geo(),mat);put(m,main,true);tris+=B.i.length/3;yield;if(D.k){put(new T.Mesh(D.geo(),mat),near,true);tris+=D.i.length/3;yield}ch.set(k,null)}}
-  for(const _ of raise(W.buildings,[],null));
   const tm=makeTrim(scene,q.lite);return{mat,get tris(){return tris},main,near,trim:tm,raise,drop(out){for(const m of out){scene.remove(m);m.geometry.dispose();for(const l of[main,near]){const n=l.indexOf(m);if(n>=0)l.splice(n,1)}}},update(c,R,RB=1e9){tm.update(c);for(const d of main){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<RB+s.radius}for(const d of near){const s=d.geometry.boundingSphere;d.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<R+s.radius}}}}

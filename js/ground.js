@@ -57,9 +57,7 @@ function groundPatch(S,x0,z0,w,h,skip){const p=[],nn=[],ix=[],id=new Int32Array(
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!on(i,j))continue;if(!on(i-1,j)&&(i>0||skip!==0))wall(v(i,j),v(i,j+1));if(!on(i+1,j)&&(i<w-1||skip!==0))wall(v(i+1,j),v(i+1,j+1));if(!on(i,j-1)&&(j>0||skip!==0))wall(v(i,j),v(i+1,j));if(!on(i,j+1)&&(j<h-1||skip!==0))wall(v(i,j+1),v(i+1,j+1))}
   if(!ix.length)return null;const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(nn,3));ge.setIndex(ix);return ge}
 const groundMesh=(ge,mat)=>{const m=new T.Mesh(ge,mat);m.receiveShadow=true;m.renderOrder=-10;m.matrixAutoUpdate=false;return m};
-export function makeTerrain(scene,q){const C=W.C,B={x:C.x0,z:C.z0,w:C.x1-C.x0,h:C.z1-C.z0},g=new T.Group(),CH=26,mat=groundMat(q.splat,B,{land:W.land,paths:W.paths,edges:W.edges.filter(e=>e.tk==='c'),buildings:W.buildings});
-  for(let cz=0;cz<C.nz-1;cz+=CH)for(let cx=0;cx<C.nx-1;cx+=CH){const w=Math.min(CH,C.nx-1-cx),h=Math.min(CH,C.nz-1-cz);g.add(groundMesh(groundPatch(C.step,C.x0+cx*C.step,C.z0+cz*C.step,w,h,cx&&cz&&cx+CH<C.nx-1&&cz+CH<C.nz-1?0:undefined),mat))}
-  scene.add(g);return g}
+export function centreGround(c,D,q){const S=W.C.step;return groundMesh(groundPatch(S,c.x,c.z,Math.round(c.w/S),Math.round(c.h/S)),groundMat(q.lite?256:512,c,D))}
 export function tileGround(t,q){const S=W.step,C=W.C,n=W.tile/S,ge=groundPatch(S,t.x,t.z,n,n,(x,z)=>x>C.x0&&x<C.x1&&z>C.z0&&z<C.z1);if(!ge)return null;return groundMesh(ge,groundMat(q.lite?512:1024,{x:t.x,z:t.z,w:W.tile,h:W.tile},t))}
 
 class Strip{ // growable ribbon buffer; r = across(m), along(m), half width, metres to nearest junction ; k = kind
@@ -75,14 +73,14 @@ function ribbon(s,e,hw,kind,lit,cols){if(e.o)kind+=.2;const pts=[];const st=e.f&
 function disc(s,n,r,kind,lit){const y=n.dk?()=>n.h:terrain,c=s.v(n.x,y(n.x,n.z)+.03,n.z,...tn(n.x,n.z),0,0,r,0,kind,lit),K=14;for(let i=0;i<K;i++){const a=i/K*6.2832,x=n.x+Math.cos(a)*r,z=n.z+Math.sin(a)*r;s.v(x,y(x,z)+.03,z,...tn(x,z),r*.5,0,r,0,kind,lit)}for(let i=0;i<K;i++)s.i.push(c,c+1+(i+1)%K,c+1+i)}
 const litOf=e=>e.c<=3&&!(e.f&2)?2:e.c===4?1:0;
 function*roadGeo(E,N,P){
-  const walk=new Strip,road=new Strip,lamp=litOf,vis=E.filter(e=>!(e.f&2));
+  const walk=new Strip,small=new Strip,big=new Strip,top=new Strip,lamp=litOf,vis=E.filter(e=>!(e.f&2));
   for(const e of vis)if(e.c<5)ribbon(walk,e,e.w/2+(e.f&1?1.6:e.c<4?3:1.8),0,lamp(e),5);
   for(const n of N)if(n.e.length&&!n.dk&&n.e.some(e=>e.c<5&&!(e.f&2)))disc(walk,n,n.w/2+1.8,0,1);
-  yield;for(const c of[5,4,3,2,1,0]){yield;for(const e of vis)if(e.c===c)ribbon(road,e,e.w/2,c+1,lamp(e),c<4?5:3)}
-  for(const n of N)if(n.e.length>1){let c=5,w=9;for(const e of n.e){if(e.f&2)continue;c=Math.min(c,e.c);w=Math.min(w,e.w)}w=0;for(const e of n.e)if(e.c<5&&!(e.f&2))w=Math.max(w,e.w);if(w)disc(road,n,w/2*(n.j?1.04:1),9,c<4?2:1)}
+  yield;for(const c of[5,4,3,2,1,0]){yield;for(const e of vis)if(e.c===c)ribbon(c<4?big:small,e,e.w/2,c+1,lamp(e),c<4?5:3)}
+  for(const n of N)if(n.e.length>1){let c=5,w=9;for(const e of n.e){if(e.f&2)continue;c=Math.min(c,e.c);w=Math.min(w,e.w)}w=0;for(const e of n.e)if(e.c<5&&!(e.f&2))w=Math.max(w,e.w);if(w)disc(top,n,w/2*(n.j?1.04:1),9,c<4?2:1)}
   // mapped zebra crossings
-  for(const p of P)if(p.t===1){const a=p.p[0],b=p.p.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<4||L>40)continue;const f={p:[a,b],cum:[0,L],len:L,f:0,w:3.6,a:0,b:0};const wa=W.nodes[0].j;W.nodes[0].j=false;ribbon(road,f,1.8,8,1,3);W.nodes[0].j=wa}
-  return[walk,road]}
+  for(const p of P)if(p.t===1){const a=p.p[0],b=p.p.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<4||L>40)continue;const f={p:[a,b],cum:[0,L],len:L,f:0,w:3.6,a:0,b:0};const wa=W.nodes[0].j;W.nodes[0].j=false;ribbon(top,f,1.8,8,1,3);W.nodes[0].j=wa}
+  return[walk,small,big,top]}
 let MW,MR,MK;
 export function makeRoads(scene){
   for(const n of W.nodes){n.j=n.e.length>2;n.w=0;n.dk=n.e.length&&n.e.every(e=>e.f&1);for(const e of n.e)n.w=Math.max(n.w,e.w)}
@@ -105,12 +103,11 @@ export function makeRoads(scene){
       .replace('#include <normal_fragment_maps>',`if(pud*uRain>.02){vec2 p=wp.xz*5.;vec2 i=floor(p),f=fract(p)-.5;float id=h21(i),ph=fract(uTime*1.6+id),r=length(f-(vec2(h21(i+3.),h21(i+7.))-.5)*.4),w=sin((r-ph*.45)*42.)*smoothstep(.12,.0,abs(r-ph*.45))*(1.-ph);normal=normalize(normal+(viewMatrix*vec4(f.x,0.,f.y,0.)).xyz*w*1.1*pud*uRain);}`)
       .replace('#include <emissivemap_fragment>',`{float sp=28.;float s=(fract(R.y/sp+.5)-.5)*sp;float o=KD.y>1.5?R.z+1.1:R.z+.6;float d1=(R.x-o)*(R.x-o)+s*s,d2=(R.x+o)*(R.x+o)+(sp*.5-abs(s))*(sp*.5-abs(s));float g=KD.y>1.5?1./(1.+d1*.045)+1./(1.+d2*.045)+.12:KD.y>.5?.75/(1.+d1*.06):.0;if(R.w<9.&&KD.y>1.5)g=mix(.75,g,smoothstep(0.,9.,R.w));totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*g*uNight*1.15;totalEmissiveRadiance+=vec3(1.,.62,.3)*g*g*uNight*uWet*(1.-sno)*(.05+.3*pud)*(.7+.5*vn(wp.xz*vec2(3.,3.)+uTime*uRain));}`)};m.customProgramCacheKey=()=>isRoad?'road':'walk';return m};
   MW=mat(false);MR=mat(true);MK=mat(false);MK.depthWrite=true;MK.side=T.DoubleSide;
-  const E=W.edges.filter(e=>e.tk==='c'),kb=[],r=roadSet(scene,E,W.nodes.filter(n=>n.tk==='c'),W.paths,W.edges.filter(e=>inCore(e,30)),W.nodes);for(const _ of r.make);kb.push(...r.kerbs);crossingSigns(scene,W.paths);bridges(scene);
-  return{kb,big:r.all.filter(m=>!m.frustumCulled),add:(...a)=>{const r=roadSet(scene,...a);return r},drop(r){for(const m of r.kerbs)kb.splice(kb.indexOf(m),1);for(const m of[...r.all,...r.kerbs]){scene.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}},update(c,r){for(const m of kb){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<r+s.radius}}}}
-const inCore=(e,g)=>{const C=W.C;return e.p.some(p=>p[0]>C.x0-g&&p[0]<C.x1+g&&p[1]>C.z0-g&&p[1]<C.z1+g)};
+  const kb=[];crossingSigns(scene,W.paths);bridges(scene);
+  return{kb,add:(...a)=>{const r=roadSet(scene,...a);return r},drop(r){for(const m of r.kerbs)kb.splice(kb.indexOf(m),1);for(const m of[...r.all,...r.kerbs]){scene.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}},update(c,r){for(const m of kb){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-c.x,s.center.z-c.z)<r+s.radius}}}}
 // the streets of one area: E its own streets, near = also the neighbours' that touch it
-function roadSet(scene,E,N,P,near,nn,kb){const r={all:[],kerbs:[]};r.make=function*(){const[w,o]=yield*roadGeo(E,N,P);yield;[[w,MW,-9],[o,MR,-8]].forEach(([g,m,k])=>{if(!g.i.length)return;const a=new T.Mesh(g.geo(),m);a.renderOrder=k;a.receiveShadow=true;a.matrixAutoUpdate=false;a.geometry.computeBoundingSphere();a.frustumCulled=E.length<3000;scene.add(a);r.all.push(a)});yield;
-    r.kerbs=yield*makeKerbs(scene,E.filter(e=>!(e.f&2)),near.filter(e=>!(e.f&2)),P,nn);if(kb)kb.push(...r.kerbs)}();return r}
+function roadSet(scene,E,N,P,near,nn,kb,PK=P){const r={all:[],kerbs:[]};r.make=function*(){const[w,o,b,t]=yield*roadGeo(E,N,P);yield;[[w,MW,-9],[o,MR,-8.2],[b,MR,-8.1],[t,MR,-8]].forEach(([g,m,k])=>{if(!g.i.length)return;const a=new T.Mesh(g.geo(),m);a.renderOrder=k;a.receiveShadow=true;a.matrixAutoUpdate=false;a.geometry.computeBoundingSphere();scene.add(a);r.all.push(a)});yield;
+    r.kerbs=yield*makeKerbs(scene,E.filter(e=>!(e.f&2)),near.filter(e=>!(e.f&2)),PK,nn);if(kb)kb.push(...r.kerbs)}();return r}
 // raised kerb stones. They stop at crossings and wherever another street runs through.
 function*makeKerbs(scene,vis,near,P,nn){const mat=MK,lamp=litOf,G=new Map(),C=10,put=(x,z,w,id)=>{const k=Math.floor(x/C)*10007+Math.floor(z/C);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(x,z,w,id)};
   const samp=(p,w,id)=>{for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.8));for(let k=0;k<=n;k++)put(lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n),w,id)}};

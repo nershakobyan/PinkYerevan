@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {rng,W,load,clamp,damp,wrap,ground,blocked,nearestRoad,buildingAt,light} from './core.js';
 import {U,env,makeSky,makeHorizon} from './env.js';
-import {makeTextures,makeTerrain,makeRoads,makeLamps} from './ground.js';
+import {makeTextures,makeRoads,makeLamps} from './ground.js';
 import {makeBuildings} from './buildings.js';
 import {makeOuter} from './outer.js';
 import {makeCars,TYPES} from './cars.js';
@@ -13,7 +13,6 @@ import {makeLandmarks} from './landmarks.js';
 import {impact,S,newCar,populate,initParked,step,smooth,nearestCar,useParked,addHeat} from './sim.js';
 import {makePost} from './post.js';
 import {makeShine} from './shine.js';
-import {inView} from './runs.js';
 import {makeQuality,Q as GQ} from './quality.js';
 import {PAD,readPad,rumble} from './pad.js';
 import {style,crash as styleCrash,ST2} from './style.js';
@@ -47,17 +46,17 @@ import {makeTitle} from './title.js';
 import {makeMap} from './map3d.js';
 import {tr,page,picker,onLang,missing,setLang} from './lang.js';
 import {shiftSound,initAudio,engine,fx,setRadio,setMute,vol,STATIONS,theme,themeOut,themeOn,hush} from './audio.js';
-const $=i=>document.getElementById(i),touch0=isTouch(),q=touch0?{lite:1,splat:2048,an:4,cars:26,lod:26,carFar:230,trees:170,treeR:52,shadow:1024,shR:60,det:130,far:1500,px:1.25,pLod:11,room:26}:{splat:4096,an:8,cars:60,lod:55,carFar:380,trees:600,treeR:110,shadow:2048,shR:120,det:320,far:1e9,px:1.5};
+const $=i=>document.getElementById(i),touch0=isTouch(),q=touch0?{lite:1,splat:2048,an:4,cars:26,lod:26,carFar:230,trees:170,treeR:52,shadow:1024,shR:60,det:130,core:450,far:1500,px:1.25,pLod:11,room:26}:{splat:4096,an:8,cars:60,lod:55,carFar:380,trees:600,treeR:110,shadow:2048,shR:120,det:320,far:1e9,px:1.5};
 let res=1;
 page();picker($('lang0'));picker($('lang1'));
 const prog=p=>$('bar').firstChild.style.transform=`scaleX(${p})`;let stage=.6;const say=t=>{prog(stage+=.12);$('msg').textContent=tr(t);return new Promise(r=>setTimeout(r,20))};
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.3,24000);const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio,q.px)*res);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
 async function boot(){
-  await load(p=>prog(p*.6));PHO.lite=touch0;await loadPhotos(touch0,q.an||4);await say('Carving streets');makeTextures();const k0=scene.children.length;const sky=makeSky(scene,R);sky.setShadow(q.shR,q.shadow);const h0=scene.children.length;makeHorizon(scene);const horizon=scene.children.slice(h0);makeTerrain(scene,q);const roads=makeRoads(scene),mir=scene.children.slice(k0);const lamps=makeLamps(scene,touch0?150:450,touch0?190:380);
+  await load(p=>prog(p*.6));PHO.lite=touch0;await loadPhotos(touch0,q.an||4);await say('Carving streets');makeTextures();const k0=scene.children.length;const sky=makeSky(scene,R);sky.setShadow(q.shR,q.shadow);const h0=scene.children.length;makeHorizon(scene);const horizon=scene.children.slice(h0);const roads=makeRoads(scene),mir=scene.children.slice(k0);const lamps=makeLamps(scene,touch0?150:450,touch0?190:380);
   await say('Laying pink stone');try{await Promise.race([document.fonts.load('700 48px "Noto Sans Armenian"','Հաց'),new Promise(r=>setTimeout(r,1800))])}catch{}const k1=scene.children.length,bl=makeBuildings(scene,q);mir.push(...scene.children.slice(k1));await say('Planting trees');const trees=makeTrees(scene,R,q),h1=scene.children.length,lm=makeLandmarks(scene,touch0),marks3=scene.children.slice(h1),cars=makeCars(scene,q),ppl=makePeople(scene,U.uTime,90,q);await ppl.first.catch(e=>console.warn('people',e));
-  for(const m of roads.big)inView(R,m);const shine=makeShine(R,scene,touch0,[...mir,...marks3]);MS.restore();GR.migrate();const post=makePost(R,{ao:!touch0,samples:touch0?2:4,mips:touch0?4:6}),grass=touch0?null:makeGrass(scene,7000,40),street=await makeStreet(scene,bl,touch0),props=makeProps(scene,lamps.list,street.benches,touch0?40:130,touch0?70:150),fxs=makeFx(scene),outer=makeOuter(scene,q,{bl,roads,trees,lamps,street,grass,props}),wthr=WX.makeWeather(scene,touch0);
-  S.player=person({who:'m0',stub:.6,hair:'#120c09',x:0,z:0,shirt:'#2c3a55',pants:'#2b2f36',skin:'#d3a27e',opt:0,coat:'#4a3226',female:false,old:false,seed:.1,scale:1,girth:1,keep:true});wear(S.player,MS.save.look);const N=nearestRoad(-60,40,2);S.car=newCar(MS.save.cars.at(-1),N.x,N.z,Math.atan2(N.dx,N.dz),{color:MS.save.cars.at(-1)==='arpa'?'#d8452b':TYPES[MS.save.cars.at(-1)].colors[0],keep:true});GR.own(S.car);S.cars.push(S.car);S.player.x=N.x;S.player.z=N.z;S.player.y=S.car.y;if(touch0){S.maxTraffic=14;S.maxPeds=22;S.parkR=95}initParked();populate();
+  const shine=makeShine(R,scene,touch0,[...mir,...marks3]);MS.restore();GR.migrate();const post=makePost(R,{ao:!touch0,samples:touch0?2:4,mips:touch0?4:6}),grass=touch0?null:makeGrass(scene,7000,40),street=await makeStreet(scene,bl,touch0),props=makeProps(scene,lamps.list,street.benches,touch0?40:130,touch0?70:150),fxs=makeFx(scene),outer=makeOuter(scene,q,{bl,roads,trees,lamps,street,grass,props}),wthr=WX.makeWeather(scene,touch0);
+  S.player=person({who:'m0',stub:.6,hair:'#120c09',x:0,z:0,shirt:'#2c3a55',pants:'#2b2f36',skin:'#d3a27e',opt:0,coat:'#4a3226',female:false,old:false,seed:.1,scale:1,girth:1,keep:true});wear(S.player,MS.save.look);const N=nearestRoad(-60,40,2);S.car=newCar(MS.save.cars.at(-1),N.x,N.z,Math.atan2(N.dx,N.dz),{color:MS.save.cars.at(-1)==='arpa'?'#d8452b':TYPES[MS.save.cars.at(-1)].colors[0],keep:true});GR.own(S.car);S.cars.push(S.car);S.player.x=N.x;S.player.z=N.z;S.player.y=S.car.y;for(const k of outer.centre.open(N.x,N.z,touch0?200:300)){prog(.9+k*.1);await new Promise(r=>setTimeout(r,0))}if(touch0){S.maxTraffic=14;S.maxPeds=22;S.parkR=95}initParked();populate();
   S.on.spark=(x,y,z,p)=>fxs.spark(x,y,z,p);const bodyMax=touch0?4:9;
   S.on.dent=(c,nx,nz,px,pz,p)=>{if(c.net||c.burnt)return;const near=Math.hypot(px-S.player.x,pz-S.player.z)<70;if(near)fxs.shards(px,c.y+.6,pz,new T.Color(c.color).toArray(),p);if(!c.solo&&(!near||p<.16||!body(c)))return;c.hurt=true;const[x,z]=local(c,px,pz),s=Math.sin(c.yaw),k=Math.cos(c.yaw);cars.dent(c.solo,x,.6,z,nx*k-nz*s,nx*s+nz*k,p);if(c.lb!==c.solo.lb){c.solo.lb=c.lb;cars.lamps(c.solo,c.lb||0)}};
   // the car you drive, cars you have hit and painted cars of other players get their own body

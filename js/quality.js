@@ -1,10 +1,10 @@
 // How much the picture may cost. On computers there are four levels; the game picks one from the graphics chip, then follows the real speed.
 // Expensive light effects go first, far detail second. Sharpness is given up last and only a little.
 export const L=[
-  {px:.9,samples:0,ao:false,vol:false,shadow:1024,shR:48,trees:110,treeR:42,lod:20,carFar:200,pLod:9,det:110,far:900,wall:.34,shine:8,grass:false,traffic:14,peds:22},
-  {px:1,samples:2,ao:false,vol:false,shadow:1024,shR:62,trees:190,treeR:58,lod:28,carFar:260,pLod:12,det:170,far:1700,wall:.45,shine:4,grass:true,traffic:18,peds:30},
-  {px:1.25,samples:2,ao:true,vol:false,shadow:2048,shR:95,trees:360,treeR:82,lod:40,carFar:330,pLod:18,det:240,far:4000,wall:.7,shine:2,grass:true,traffic:24,peds:40},
-  {px:1.5,samples:4,ao:true,vol:true,shadow:2048,shR:120,trees:600,treeR:110,lod:55,carFar:380,pLod:24,det:320,far:1e9,wall:1,shine:1,grass:true,traffic:26,peds:46}];
+  {px:.9,samples:0,ao:false,vol:false,shadow:1024,shR:48,trees:110,treeR:42,lod:20,carFar:200,pLod:9,det:110,far:900,core:430,wall:.34,shine:8,grass:false,traffic:14,peds:22},
+  {px:1,samples:2,ao:false,vol:false,shadow:1024,shR:62,trees:190,treeR:58,lod:28,carFar:260,pLod:12,det:170,far:1700,core:560,wall:.45,shine:4,grass:true,traffic:18,peds:30},
+  {px:1.25,samples:2,ao:true,vol:false,shadow:2048,shR:95,trees:360,treeR:82,lod:40,carFar:330,pLod:18,det:240,far:4000,core:800,wall:.7,shine:2,grass:true,traffic:24,peds:40},
+  {px:1.5,samples:4,ao:true,vol:true,shadow:2048,shR:120,trees:600,treeR:110,lod:55,carFar:380,pLod:24,det:320,far:1e9,core:1000,wall:1,shine:1,grass:true,traffic:26,peds:46}];
 const KEY='pink-stone-yerevan-gfx',MODES=['auto','high','medium','low'],FIX={high:3,medium:2,low:1};
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}},write=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:Q.mode,auto:Q.auto,chip:Q.chip}))}catch{}};
 export const Q={mode:'auto',auto:2,level:3,res:1,chip:'',soft:false};
