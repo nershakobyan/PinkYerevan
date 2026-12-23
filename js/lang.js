@@ -295,7 +295,12 @@ Your new car: {0}|Քո նոր մեքենան՝ {0}|Твоя новая маши�
 Free to put on|Դնելն անվճար է|Поставить можно бесплатно
 Your other numbers|Քո մյուս համարները|Твои другие номера
 New number|Նոր համար|Новый номер
-The best number in the city|Քաղաքի ամենալավ համարը|Лучший номер в городе
+Another player has this number|Այս համարն ուրիշ խաղացող ունի|Этот номер у другого игрока
+Another player already has {0}|{0} համարն արդեն ունի ուրիշ խաղացող|Номер {0} уже у другого игрока
+You got {0} back|Հետ ստացար {0}|Тебе вернули {0}
+Checking the number|Համարը ստուգվում է|Проверяем номер
+Not checked with other players yet|Մյուս խաղացողների հետ դեռ չի ստուգվել|Пока не проверено у других игроков
+The best number in the city, and it is free|Քաղաքի ամենալավ համարը, ու ազատ է|Лучший номер в городе, и он свободен
 You already have this number|Այս համարն արդեն ունես|Этот номер у тебя уже есть
 This number is not available|Այս համարը հասանելի չէ|Этот номер недоступен
 This number is free|Այս համարն ազատ է|Этот номер свободен

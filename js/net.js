@@ -2,6 +2,7 @@
 // Every player simulates their own traffic, police and guards. Only ownership, damage, positions and hits are shared.
 import {valid} from './plateart.js';
 import * as GR from './garage.js';
+import {releaseAll,settle as settlePlates} from './plates.js';
 import * as T from 'three';
 import {CONFIG} from './online.js';
 import {S,newCar,settle,addHeat} from './sim.js';
@@ -32,7 +33,8 @@ async function take(uid,r){N.paused=true;const t=Math.round(now());await F.set(r
 export async function resume(){try{const u=(await popup(false)).user;N.google=true;const r=await fetchSave(u.uid);if(!r)return false;await take(u.uid,r);return true}catch(e){why(e);return null}}
 // in the game: 'ok', 'other' = this Google account already has a game, or null
 let other=null;export async function link(){try{await popup(true);N.google=true;await upload();toast('Progress saved to Google','Sign in on any device to continue',5);return'ok'}catch(e){if(/credential-already-in-use|email-already-in-use/.test(e.code||'')){other=AU.GoogleAuthProvider.credentialFromError(e);return'other'}why(e);return null}}
-export async function loadOther(){try{const u=(await(other?AU.signInWithCredential(au,other):popup(false))).user,r=await fetchSave(u.uid);if(r)await take(u.uid,r);else location.reload()}catch(e){why(e)}}
+// the game left behind gives its numbers back
+export async function loadOther(){try{if(other)await releaseAll();const u=(await(other?AU.signInWithCredential(au,other):popup(false))).user,r=await fetchSave(u.uid);if(r)await take(u.uid,r);else location.reload()}catch(e){why(e);settlePlates(true)}}
 export async function signOut(){try{await upload();N.paused=true;await AU.signOut(au);forget();location.reload()}catch(e){why(e)}}
 // the save goes up when something changed, at most every few seconds. save.sv is the online copy this device has seen, save.pt the last one it sent
 let sent='',saveT=5,busy=false;
@@ -43,7 +45,7 @@ async function sync(){const r=await fetchSave(me());if(r&&(save.uid!==me()||save
 async function start(){N.state='wait';try{await prepare();N.uid=(au.currentUser||(await AU.signInAnonymously(au)).user).uid;let ok=true;try{ok=await sync()}catch(e){console.warn('save',e.message)}if(!ok)return;const d=F;F.onValue(ref('.info/serverTimeOffset'),s=>off=s.val()||0);
     F.onValue(ref('.info/connected'),s=>{const c=s.val()===true;if(c){F.onDisconnect(ref('on/'+me())).remove();F.set(ref('on/'+me()),S.name||'Player');cellNow=null}else if(N.on)toast('Connection lost','Trying again');N.link=c});
     F.onValue(ref('on'),s=>{N.names=new Map(Object.entries(s.val()||{}))});F.onChildAdded(ref('hits/'+me()),s=>{const h=s.val();F.remove(s.ref);gotHit(h)});
-    F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';for(const h of hooks)h({F,ref:p=>p?ref(p):F.ref(db)});toast('You are online','Other players share this city with you',4)}else merge(v)});
+    F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';for(const h of hooks)h({F,ref:p=>p?ref(p):F.ref(db),now,me});toast('You are online','Other players share this city with you',4)}else merge(v)});
     setTimeout(()=>{if(!N.on)toast('Could not connect','You play alone for now',4)},12000)
   }catch(e){console.warn('online',e.message);N.state='off';if(++tries>3)N.state='failed';else wait=20;if(tries===1)toast('Could not connect','You play alone for now',4)}}
 // ---- businesses. On the server: o owner, n owner name, l level, g guards, h walls 0-100, c income counted from, s safe until

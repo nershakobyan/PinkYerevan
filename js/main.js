@@ -30,6 +30,7 @@ import * as GG from './gang.js';
 import * as ST from './story.js';
 import * as PH from './phone.js';
 import * as NET from './net.js';
+import {online as platesOnline} from './plates.js';
 import * as SOC from './social.js';
 import * as WX from './weather.js';
 import * as FILM from './film.js';
@@ -73,7 +74,7 @@ async function boot(){
   // ---- missions and patrols
   const place=(c,x,z,yaw)=>{Object.assign(c,{x,z,yaw,vx:0,vz:0,vy:0,w:0,y:ground(x,z)});S.player.x=x;S.player.z=z;S.player.y=c.y};
   paintMap();const api0={ground:(x,z,up=0)=>ground(x,z)+up,burst:(x,y,z)=>fxs.spark(x,y,z,.5),fix:c=>{mend(c);if(c.solo){cars.repair(c.solo);c.solo.lb=0}},style:(c,p)=>{c.color=p;c.rgb=null;c.taxi=false;c.solo&&cars.style(c.solo,p,c.lk)},plate:c=>c.solo&&cars.number(c.solo,c.num),back:on=>{pv.z=on?.66:1;if(on){pv.a=S.car.yaw+Math.PI+.32;pv.h=.2;pv.t=1e9}else pv.t=0},view:on=>{pv.on=on;pv.z=1;if(pv.t>99)pv.t=0;if(on){MS.lightsOut();pv.a=S.car.yaw+.7;pv.fit()}else{cam.clearViewOffset();yo=0}},paint:(c,p)=>{c.color=p;c.taxi=false;c.solo&&c.solo.paint.material.color.set(p)},ambush:(...a)=>GG.ambush(...a),garage:(n="Vardan's garage")=>{$('gtitle').textContent=tr(n);GR.open();open('garage')},melons:n=>WP.melons(n),arm:()=>{if(!MS.save.guns.length)MS.save.guns.push('pistol');MS.save.ammo.pistol=Math.max(MS.save.ammo.pistol||0,48);if(WP.A.gun==='fist'||WP.A.gun==='pom')WP.equip('pistol')},closeGarage:shut,
-    shop:q=>{if(q.k==='car')PH.salon(q);else{$('gtitle').textContent=tr(q.n);MS.armory(WP.GUNS,WP.ORDER)}open('garage')},take:(t,at)=>{const g=at||MS.J.garage,o=S.car;S.cars=S.cars.filter(c=>c!==o&&Math.hypot(c.x-g.x,c.z-g.z)>7);GR.keep();const c=GR.own(newCar(t,g.x,g.z,g.yaw,{keep:true}));S.cars.push(c);S.car=c;place(c,g.x,g.z,g.yaw);yaw=g.yaw;fx.door();FILM.reveal(c);const q=TYPES[t];banner(q.name,q.cls,true)}};MS.initMissions(scene,api0);GR.init(api0);
+    shop:q=>{if(q.k==='car')PH.salon(q);else{$('gtitle').textContent=tr(q.n);MS.armory(WP.GUNS,WP.ORDER)}open('garage')},take:(t,at)=>{const g=at||MS.J.garage,o=S.car;S.cars=S.cars.filter(c=>c!==o&&Math.hypot(c.x-g.x,c.z-g.z)>7);GR.keep();const c=GR.own(newCar(t,g.x,g.z,g.yaw,{keep:true}));S.cars.push(c);S.car=c;place(c,g.x,g.z,g.yaw);yaw=g.yaw;fx.door();FILM.reveal(c);const q=TYPES[t];banner(q.name,q.cls,true)}};MS.initMissions(scene,api0);GR.init(api0);NET.hooks.push(h=>{MS.save.cars.forEach(GR.rigOf);platesOnline({...h,show:api0.plate})});
   WP.initWeapons(scene,fxs,!touch0);S.on.copshot=WP.copShot;S.on.playerhit=v=>WP.hurt(Math.min(45,v*2.2));S.on.pedko=(q,me)=>{if(q.team)GG.fallen(q,me);if(MS.J.cur&&MS.J.cur.p===q)MS.abort('Your passenger got hurt.')};S.on.hurt=n=>{$('hurt').style.opacity=Math.min(.85,.3+n*.02);setTimeout(()=>$('hurt').style.opacity=0,120)};
   BZ.initBiz(scene,fxs,touch0);ST.initStory(scene,horizon,fxs,{populate,look:a=>{yaw=a;yo=0;cy=0}});
   const phone=()=>{if(!SOC.quick())PH.home();open('phone')};PH.initPhone({shut,bring:t=>{const p=S.player,N=nearestRoad(p.x,p.z,4,120);for(const c of S.cars)if(c.keep&&c!==S.car&&!c.shop&&c.mine)c.gone=true,c.keep=false;api0.take(t,{x:N.x,z:N.z,yaw:Math.atan2(N.dx,N.dz)});S.car.mine=true}});$('phoneb').onclick=$('mguns').onclick=phone;$('px').onclick=shut;
