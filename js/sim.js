@@ -20,14 +20,14 @@ const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.0
 export function stepCar(c,i,DT){
   // a rider who hits something hard goes down with the bike for a moment
   if(c.fell){c.fallT-=DT;if(c.fallT<=0&&Math.abs(c.spd)<3||c.fallT<-3)c.fell=0;i={th:0,br:c.spd>.6?.55:0,st:0,hb:0}}
-  const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:c.spd>.6?Math.max(i.br||0,.75):0};const boost=c.boost||1,rg=c.rg,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*(1+.045*(rg?rg.t:0))*(1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:c.spd>.6?Math.max(i.br||0,.75):0};const boost=c.boost||1,rg=c.rg,flat=c.flat>0?.62:1,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*flat*(1+.045*(rg?rg.t:0))*(1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55)*(flat<1?.6:1),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
   // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
   const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
   if(mine){c.thr=i.th>(c.thr||0)?Math.min(i.th,(c.thr||0)+DT*5.5):i.th;if(i.th>0&&i.th!==c.thr)i={...i,th:c.thr}}
   // gearbox: a short lift on each change up, and the revs for the engine sound
   const v0=Math.abs(c.spd),q=v0/top;c.gear??=1;c.shift=Math.max(0,(c.shift||0)-DT);if(c.gear<6&&q>GEARS[c.gear]){c.gear++;c.shift=.13}else if(c.gear>1&&q<GEARS[c.gear-1]*.82)c.gear--;const g0=GEARS[c.gear-1]*.55,rv=clamp((q-g0)/(GEARS[c.gear]-g0));c.rpm=damp(c.rpm||0,Math.max(rv,i.th&&q<.05?.45:0,hb&&i.th?.8:0),c.shift>0?16:9,DT);
   // steering: full lock when slow, just enough to reach the tyres' limit when fast, and help holding a slide
-  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(c.dr>.05)w=lerp(w,clamp(sl*.8+i.st*.12,-.7,.7),Math.min(1,c.dr*1.6));else if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*.95,-.6,.6);if(mine&&c.pull)w+=c.pull*.05*clamp(v/14)*Math.min(1,lim*4);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
+  {const v=Math.hypot(c.vx,c.vz),sl=v>4&&c.spd>0?Math.atan2(c.lat||0,c.spd):0,lim=Math.min(.74,L*GL/(v*v+1)*.95+.085+.07*(1-clamp(v/40)));let w=i.st*lim;if(c.dr>.05)w=lerp(w,clamp(sl*.8+i.st*.12,-.7,.7),Math.min(1,c.dr*1.6));else if(Math.abs(sl)>.09)w+=clamp((sl-Math.sign(sl)*.09)*.95,-.6,.6);if(flat<1)w+=Math.sin(S.time*5.3)*.035*clamp(v/12);if(mine&&c.pull)w+=c.pull*.05*clamp(v/14)*Math.min(1,lim*4);c.steer=damp(c.steer,clamp(w,-.78,.78),i.st?lerp(13,8,clamp(v/35)):12,DT)}
   // slides: the handbrake throws the tail out, and strong rear-driven cars step out on power. Throttle and steering then hold the angle:
   // steer in for more, straighten the wheel or lift off to come back
   {const st=i.st||0,D=c.dd||0,into=st*D,pw=t.acc*boost*i.th*rs/t.grip;
@@ -165,7 +165,7 @@ export function step(dt){S.time+=dt;S.immune-=dt;const p=S.player,I=S.input,v=S.
     else if(c.ai==='lane')stepLane(c,dt,S.cars);else if(c.ai==='police')patrol(c,dt);else if(c.ai==='script')c.update&&c.update(c,dt);else if(!c.still){stepCar(c,{th:0,br:0,st:0,hb:1},dt);if(Math.hypot(c.vx,c.vz)<.25&&c.ground){c.still=true;c.vx=c.vz=c.w=0}}}
   pairs(S.cars);
   // patrol pressure
-  const cops=S.cars.filter(c=>c.ai==='police');let nd=1e3,vis=false;for(const c of cops){const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<nd)nd=d;if(d<95&&(d<38||blocked(c.x,c.z,p.x,p.z,c.y+1.2)>=1))vis=true}let od=1e3;for(const q of officers()){const d=Math.hypot(q.x-p.x,q.z-p.z);od=Math.min(od,d);if(d<60&&q.see)vis=true}S.siren=S.heat>0?nd:1e3;S.seen=vis;
+  const cops=S.cars.filter(c=>c.ai==='police');let nd=1e3,vis=!!(S.heliSees&&S.heliSees());for(const c of S.cars.filter(c=>c.ai==='police'||c.ai==='block')){const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<nd)nd=d;if(d<95&&(d<38||blocked(c.x,c.z,p.x,p.z,c.y+1.2)>=1))vis=true}let od=1e3;for(const q of officers()){const d=Math.hypot(q.x-p.x,q.z-p.z);od=Math.min(od,d);if(d<60&&q.see)vis=true}S.siren=S.heat>0?nd:1e3;S.seen=vis;
   if(S.heat>0){const n=Math.ceil(S.heat);if(cops.length<Math.min(6,n+(n>2?1:0))&&(pS-=dt)<0){pS=1.3;spawnPolice()}if(vis)S.hidden=0;else{S.hidden+=dt;if(S.hidden>9+n*2){S.heat=0;S.hidden=0;emit('escaped')}}
     const sp=v?Math.abs(v.spd):p.v||0;if((nd<8.5&&S.heat<3||od<2.3)&&sp<2.2&&S.hp>0&&S.time-S.shotT>2.5){S.bust+=dt;if(S.bust>2.6){S.bust=0;emit('busted')}}else S.bust=Math.max(0,S.bust-dt*1.6)}else S.bust=0;
   for(const q of S.peds)stepPed(q,dt);

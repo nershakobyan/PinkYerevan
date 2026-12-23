@@ -39,6 +39,8 @@ export async function settle(quiet){if(!net)return;if(running){again=true;return
 export function online(h){net=h;settle()}
 // the old plate goes to the player's own shelf
 function put(r,n){const old=r.num;save.plates=save.plates.filter(q=>q!==n);if(old&&old!==n)save.plates.push(old);if(save.plates.length>KEEP){let k=0;save.plates.forEach((q,i)=>{if(price(q)<price(save.plates[k]))k=i});drop(save.plates.splice(k,1)[0])}r.num=n;persist()}
+// other plates during a chase: one from the shelf, or a new random one
+export async function swapOut(r){if(save.plates.length){put(r,save.plates[0]);return true}if(S.money<RANDOM){toast('Not enough money');return false}const[f,n]=await fresh(true);if(f==='slow'){toast('Not connected','Try again later');return false}S.money-=RANDOM;put(r,n);return true}
 export function picture(n,cls=''){const c=document.createElement('canvas');c.width=512;c.height=112;c.className='plate '+cls;c.setAttribute('role','img');c.setAttribute('aria-label',n);paint(c.getContext('2d'),512,112,n);return c}
 // the plate counter, used by the garage and the salon. r is the car's record, change() is called after every new plate
 export function counter(host,r,change){const box=Object.assign(document.createElement('div'),{className:'plates'});host.append(box);

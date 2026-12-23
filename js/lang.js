@@ -203,6 +203,7 @@ Style|Ոճ|Стиль
 Camera: close|Տեսախցիկ՝ մոտիկ|Камера: ближе
 Camera: far|Տեսախցիկ՝ հեռու|Камера: дальше
 Camera: bonnet|Տեսախցիկ՝ կապոտից|Камера: с капота
+Camera: driver|Տեսախցիկ՝ ղեկից|Камера: из салона
 Camera: film|Տեսախցիկ՝ կինո|Камера: кино
 Let go and the car drives itself|Բաց թող ղեկը, մեքենան ինքը կվարի|Отпусти руль, машина поедет сама
 Film moments on|Կինոկադրերը միացված են|Кинокадры включены
@@ -295,6 +296,25 @@ Your new car: {0}|Քո նոր մեքենան՝ {0}|Твоя новая маши�
 Free to put on|Դնելն անվճար է|Поставить можно бесплатно
 Your other numbers|Քո մյուս համարները|Твои другие номера
 New number|Նոր համար|Новый номер
+Your tyres are gone!|Անվադողերդ պայթեցին|Шины пробиты!
+A garage fixes them at once. Or wait, they fill up again slowly.|Ավտոտնակում միանգամից կնորոգեն։ Կամ սպասիր, դանդաղ կփչվեն։|В гараже починят сразу. Или подожди, они сами медленно накачаются.
+A helicopter is coming|Ուղղաթիռ է գալիս|Летит вертолёт
+It loses you under bridges and close to high walls|Կամուրջների տակ և բարձր պատերի մոտ քեզ չի տեսնի|Под мостами и у высоких стен он тебя теряет
+Your tyres hold air again|Անվադողերը նորից օդ են պահում|Шины снова держат воздух
+Roadblock ahead|Առջևում ճանապարհը փակ է|Впереди заслон
+Keep away from the spikes in the gap|Զգուշացիր բացվածքի փշերից|Осторожно, в проезде шипы
+There is a gap on one side|Մի կողմից բաց տեղ կա|С одной стороны есть проезд
+Quick respray: {0}|Արագ ներկել՝ {0}|Быстрая покраска: {0}
+Hide in the garage|Թաքնվել ավտոտնակում|Спрятаться в гараже
+They drove past|Անցան գնացին|Они проехали мимо
+You waited two hours with the lights off|Երկու ժամ սպասեցիր՝ լույսերն անջատած|Ты ждал два часа с выключенным светом
+A new colour|Նոր գույն|Новый цвет
+Nobody knows this car|Այս մեքենան ոչ ոք չի ճանաչում|Эту машину никто не узнает
+Change your number plates|Փոխել համարանիշը|Сменить номера
+They look for the old number. You have another one with you.|Հին համարն են փնտրում։ Ուրիշը մոտդ է։|Они ищут старый номер. Другой у тебя с собой.
+They look for the old number. A new one costs {0}.|Հին համարն են փնտրում։ Նորն արժե {0}։|Они ищут старый номер. Новый стоит {0}.
+Not while they can see you|Ոչ, քանի դեռ քեզ տեսնում են|Не сейчас, тебя видят
+Stop first, in your own car|Նախ կանգնիր, քո մեքենայով|Сначала остановись, в своей машине
 Another player has this number|Այս համարն ուրիշ խաղացող ունի|Этот номер у другого игрока
 Another player already has {0}|{0} համարն արդեն ունի ուրիշ խաղացող|Номер {0} уже у другого игрока
 You got {0} back|Հետ ստացար {0}|Тебе вернули {0}

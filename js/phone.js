@@ -20,6 +20,7 @@ const routeTo=(x,z)=>()=>{if(J.goal){toast('Finish your job first');return'x'}ma
 const back=row=>row('Back','','Contacts',()=>{home();return'keep'});
 export function home(){fill('p',S.name||'Phone',(row,note)=>{const st=current();
   const d=row('Aram',st?`Next: ${st.t[0].toLowerCase()+st.t.slice(1)}`:'Everything done. Enjoy the view.','Call',()=>{fx.phone();advice();return'x'});const f=el('i');f.innerHTML=face('aram');d.prepend(f);
+  if(S.heat>0){const c=S.car,ok=c&&c.rg&&!S.seen&&Math.abs(c.spd)<2;row('Change your number plates',ok?`They look for the old number. ${save.plates.length?'You have another one with you.':'A new one costs '+am(PL.RANDOM)+'.'}`:S.seen?'Not while they can see you':'Stop first, in your own car','Change',()=>{PL.swapOut(c.rg).then(k=>{if(!k)return;c.num=c.rg.num;api.plate(c);S.hidden=1e3;fx.door()});return'x'},!ok)}
   if(NET.N.state!=='none')row('Friends',NET.N.on?SOC.summary():'Not connected','Open',()=>{SOC.friends();return'keep'});
   const t=BZ.till(),n=BZ.mine().length;row('Businesses',n?`${n} owned, ${am(BZ.total())} a minute`:'You own none yet','Open',()=>{list();return'keep'});
   row('Collect income',t>=1?`${am(t)} waiting`:'Nothing waiting',t>=1?am(t):'Empty',()=>{BZ.collect()},t<1);
