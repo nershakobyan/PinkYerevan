@@ -448,6 +448,25 @@ Tomorrow a hundred families will find a key under the door. And you, {n}, you ca
 Your father used to say: a street is not stone, it is who greets you on it. Listen how they greet you now.|Հայրդ ասում էր՝ փողոցը քարը չէ, փողոցը նա է, ով քեզ բարևում է։ Լսիր, թե հիմա ինչպես են քեզ բարևում։|Твой отец говорил: улица это не камни, а те, кто на ней здоровается. Слышишь, как с тобой теперь здороваются?
 Race me tomorrow. No talking this time.|Վաղը մրցիր ինձ հետ։ Այս անգամ՝ առանց խոսելու։|Завтра гонка со мной. На этот раз без разговоров.
 Thank you for coming back. Both times.|Շնորհակալ եմ, որ վերադարձար։ Երկու անգամն էլ։|Спасибо, что вернулся. Оба раза.
+Look|Արտաքին|Внешность
+Who you are and what you wear|Ով ես դու և ինչ ես հագնում|Кто вы и во что одеты
+Person|Կերպար|Персонаж
+Shirt|Վերնաշապիկ|Рубашка
+Trousers|Տաբատ|Брюки
+Friends online see you like this too.|Առցանց ընկերներդ էլ քեզ այսպես են տեսնում։|Друзья в сети тоже видят вас такими.
+Davit|Դավիթ|Давид
+Tigran|Տիգրան|Тигран
+Hayk|Հայկ|Айк
+Ruben|Ռուբեն|Рубен
+Armen|Արմեն|Армен
+Levon|Լևոն|Левон
+Sargis|Սարգիս|Саргис
+Erik|Էրիկ|Эрик
+Mariam|Մարիամ|Мариам
+Ani|Անի|Ани
+Sona|Սոնա|Сона
+Lusine|Լուսինե|Лусине
+Hasmik|Հասմիկ|Асмик
 Camera: driver|Տեսախցիկ՝ ղեկից|Камера: из салона
 Camera: film|Տեսախցիկ՝ կինո|Камера: кино
 Let go and the car drives itself|Բաց թող ղեկը, մեքենան ինքը կվարի|Отпусти руль, машина поедет сама

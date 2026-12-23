@@ -78,7 +78,7 @@ function paintDial(c){const x=dial.getContext('2d'),s=TYPES[c.type],v=Math.abs(c
 // after the cars are placed, before the picture is drawn
 export function draw(dt,c){if(!in3||!c||!c.solo)return;if(!in3.mirs)doors(c,in3);if(!c.solo.open)cut(c);else for(const m of SOFT)if(c.solo[m]&&c.solo[m].cut&&c.solo[m].geometry!==c.solo[m].cut){c.solo[m].cut=c.solo[m].whole=null;cut(c)}
   const g=in3.g;g.position.copy(c.solo.position);g.quaternion.copy(c.solo.quaternion);g.updateMatrixWorld();
-  if(in3.wheel){const a=in3.a=damp(in3.a||0,(c.steer||0)*-4.4,14,dt),r=in3.r;in3.wm.rotation.z=-a;for(const q of in3.hands){
+  if(in3.wheel){if(in3.cloth&&S.player.shirt){in3.cloth.color.set(S.player.shirt);in3.skin.color.set(S.player.skin)}const a=in3.a=damp(in3.a||0,(c.steer||0)*-4.4,14,dt),r=in3.r;in3.wm.rotation.z=-a;for(const q of in3.hands){
       // past a quarter turn the hands slip back instead of crossing
       const t=clamp(-a,-1.25,1.25),b=(q.x>0?.3:Math.PI-.3)+t;q.h.position.set(Math.cos(b)*r,Math.sin(b)*r,-.012);q.h.rotation.z=b;H.set(Math.cos(b)*(r+.02),Math.sin(b)*(r+.0)-.03,-.035);B.set(q.x*.3,-.3,-.34).sub(H).normalize();q.a.position.copy(H);q.a.quaternion.setFromUnitVectors(UP,B.negate());q.a.scale.set(1,.42,1)}}
   if((dt0-=dt)<0){dt0=.05;paintDial(c)}
