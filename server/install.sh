@@ -45,8 +45,12 @@ if ! /opt/yerevan/caddy version 2>/dev/null | grep -q "^v$CADDY "; then
   tar xzf "$T/c" -C "$T" caddy; install -m 755 "$T/caddy" /opt/yerevan/caddy; fi
 
 say "2/5  Game server"
-if [ -d /opt/yerevan/app/.git ]; then git -C /opt/yerevan/app fetch -q --depth 1 origin main; git -C /opt/yerevan/app reset -q --hard FETCH_HEAD
-else rm -rf /opt/yerevan/app; git clone -q --depth 1 --filter=blob:none --sparse --branch main "$REPO" /opt/yerevan/app; git -C /opt/yerevan/app sparse-checkout set server; fi
+A=/opt/yerevan/app
+# a copy from the first installer can lack files: start that one again
+if [ -d $A/.git ] && [ ! -s $A/database.rules.json ]; then rm -rf $A; fi
+if [ -d $A/.git ]; then git -C $A fetch -q --depth 1 origin main; git -C $A reset -q --hard FETCH_HEAD
+else rm -rf $A; git clone -q --depth 1 --branch main "$REPO" $A; fi
+for f in database.rules.json server/server.js server/package-lock.json; do [ -s $A/$f ] || stop "the download is not complete, $f is missing"; done
 (cd /opt/yerevan/app/server; PATH=/opt/yerevan/node/bin:$PATH npm ci --omit=dev --ignore-scripts --no-audit --no-fund --silent)
 
 chmod 755 /opt/yerevan /etc/yerevan; chmod -R a+rX /opt/yerevan/node /opt/yerevan/app /opt/yerevan/caddy
