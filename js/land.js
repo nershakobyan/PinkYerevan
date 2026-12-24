@@ -171,7 +171,7 @@ export function update(dt,night){if(!far)return;glass.emissiveIntensity=.1+night
     if(s.g){if(s.rise)raise(s);write(s.sign,q)}
     if(g&&busyAt(g))ask=true}
   if(dirty||S.lotsDirty||(slow-=.5)<0){dirty=S.lotsDirty=false;slow=6;skyline();done();
-    S.lots=PLOTS.filter(q=>dist(q)<1100||own(q)).map(q=>{const g=get(q);return{x:q.x,z:q.z,c:!g?'#2f6b4a':g.o===me()?'#b3122f':g.p?'#8a5a10':'',t:'L'}}).filter(b=>b.c)}}
+    S.lots=PLOTS.filter(q=>dist(q)<1100||own(q)).map(q=>{const g=get(q);return{x:q.x,z:q.z,c:!g?'#2f6b4a':g.o===me()?'#b3122f':g.p?'#8a5a10':'#5d5561',t:'L'}})}}
 // tell the owner when the builders have finished
 const seen=new Map();function done(){for(const q of mine()){const g=get(q);if(!g.k){seen.delete(q.id);continue}const b=busyAt(g);if(seen.get(q.id)===true&&!b){fx.win();banner('Building finished',`${tr(KINDS[g.k].n)}, ${tr(zone(q))}: ${tr(`${am(rate(q))} a minute`)}`,true)}seen.set(q.id,b)}}
 // nobody is walled in: whoever stands where a house goes is put in front of the gate

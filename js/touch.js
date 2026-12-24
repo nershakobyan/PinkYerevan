@@ -16,7 +16,7 @@ export function makeTouch({tap,look}){
   const drop=()=>{sid=null;st.x=st.y=0;knob.style.transform='';stick.classList.remove('on')};
   stick.addEventListener('pointerdown',e=>{if(sid!==null)return;e.preventDefault();sid=e.pointerId;stick.setPointerCapture(sid);const r=stick.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;stick.classList.add('on');move(e)});
   stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)move(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(n,e=>{if(e.pointerId===sid)drop()});
-  const hold=new Set(['gas','brake','hand','boost','run','fire']);
+  const hold=new Set(['horn','gas','brake','hand','boost','run','fire']);
   for(const[i]of B){const b=$('t-'+i);if(['door','horn','radio'].includes(i))b.classList.add('sm');let id=null,lx=0,ly=0;if(i==='fire')b.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY});const up=e=>{if(e.pointerId!==id)return;id=null;st.held[i]=0;b.classList.remove('on')};b.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;lx=e.clientX;ly=e.clientY;b.setPointerCapture(id);b.classList.add('on');if(hold.has(i))st.held[i]=1;else tap(i)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,up);
     b.addEventListener('click',e=>{if(e.detail===0&&!hold.has(i))tap(i)})}
   el.addEventListener('contextmenu',e=>e.preventDefault());

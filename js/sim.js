@@ -5,7 +5,7 @@ import {TYPES} from './cars.js';
 import {person,O} from './people.js';
 import {fx} from './audio.js';
 import {RG,stepRag,drop} from './ragdoll.js';
-import {wound,power,toughness} from './damage.js';
+import {wound,toughness} from './damage.js';
 export const S={cars:[],peds:[],parked:[],player:null,car:null,heat:0,heatT:0,bust:0,hidden:0,money:0,slick:0,snow:0,input:{th:0,br:0,st:0,hb:0,run:0,mx:0,mz:0,jump:0},time:0,shake:0,air:0,drift:0,driftT:0,on:{},debris:[],maxTraffic:26,maxPeds:46,slow:1,siren:1e3,immune:0,hp:100,targets:[],benches:[],aiming:null,shotT:-99};
 const emit=(e,...a)=>S.on[e]&&S.on[e](...a);let cid=1;const hit={};
 export function newCar(type,x,z,yaw=0,o={}){const t=TYPES[type],y=ground(x,z,o.y??1e8>0?terrain(x,z)+3:0);return{id:cid++,type,color:pick(t.colors),x,z,y:ground(x,z,(o.y??terrain(x,z))+1),yaw,vx:0,vz:0,vy:0,w:0,steer:0,spin:0,spd:0,hp:100,bp:0,br:0,bpv:0,brv:0,ground:true,gy:0,lights:true,ai:'free',wreck:0,...o}}
@@ -24,7 +24,7 @@ const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.0
 export function stepCar(c,i,DT){
   // a rider who hits something hard goes down with the bike for a moment
   if(c.fell){c.fallT-=DT;if(c.fallT<=0&&Math.abs(c.spd)<3||c.fallT<-3)c.fell=0;i={th:0,br:c.spd>.6?.55:0,st:0,hb:0}}
-  const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:c.spd>.6?Math.max(i.br||0,.75):0};const boost=c.boost||1,rg=c.rg,sn=snowOf(c),flat=c.flat>0?.62:1,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*flat*(1+.045*(rg?rg.t:0))*(sn>0?1-.52*sn:1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55)*(flat<1?.6:1),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
+  const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:c.spd>.6?Math.max(i.br||0,.75):0};const boost=c.boost||1,rg=c.rg,sn=snowOf(c),flat=c.flat>0?.62:1,BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*flat*(1+.045*(rg?rg.t:0))*(sn>0?1-.52*sn:1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55)*(flat<1?.6:1),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
   // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
   const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
   // an empty tank: the car only rolls and brakes
@@ -45,7 +45,7 @@ export function stepCar(c,i,DT){
   for(let k=0;k<n0;k++){sy=Math.sin(c.yaw);cy=Math.cos(c.yaw);vf=c.vx*sy+c.vz*cy;vl=c.vx*cy-c.vz*sy;if(!gr){c.w*=1-.5*dt;c.yaw+=c.w*dt;continue}
     const sp=Math.abs(vf),v=Math.hypot(vf,vl);let ax=0;
     // engine, brakes, rolling and air drag
-    if(i.th>0)ax+=vf<-.6?G*1.05:t.acc*(1-S.slick*.35)*boost*dead*i.th*(c.shift>0?.35:1)*.86*Math.max(0,1-Math.pow(Math.max(0,vf)/top,1.45));
+    if(i.th>0)ax+=vf<-.6?G*1.05:t.acc*(1-S.slick*.35)*boost*i.th*(c.shift>0?.35:1)*.86*Math.max(0,1-Math.pow(Math.max(0,vf)/top,1.45));
     // on snow the driven wheels spin before the engine is done, so gentle throttle is as quick as full throttle
     if(sn>0&&ax>0){const m=G*(rs>.3&&rs<.7?.95:.68);if(ax>m*1.25)spin=1;ax=Math.min(ax,m)}
     const pull=ax;if(i.br>0)ax-=vf>.5?G*BK*i.br:i.br*Math.max(0,1+vf/11)*7;

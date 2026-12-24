@@ -3,7 +3,7 @@
 import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import pg from 'pg';
 import {get,put} from './tree.js';
 // these say who is here right now. They are never stored
-export const LIVE=new Set(['pos','on','gpos','race','ask']);
+export const LIVE=new Set(['pos','cars','on','gpos','race','ask']);
 // how many steps of a path make one row; 2 = kind and id, as in save/<player>
 const DEEP={chat:5,gtalk:3,gev:3,mail:3,hits:3,friends:3,req:3,best:3,ginv:3,block:3,lmail:3};
 const deep=k=>DEEP[k]||2,wait=t=>new Promise(r=>setTimeout(r,t));

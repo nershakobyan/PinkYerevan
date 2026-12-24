@@ -57,7 +57,7 @@ const dirOf=(yaw,pit)=>[Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*
 // ---- the whole person for this moment. out: 3 rows of 4 numbers per bone
 export function pose(r,p,a,t,out,at){
   const sc=p.scale||1;
-  if(p.down>0&&!p.rag&&!p.net&&!p.mat&&!a.first&&a.x!==null&&p.tumble>-1){G.set(a.G);place(r,a.y,0);const c=Math.cos(p.yaw),s=Math.sin(p.yaw);fall(p,i=>{const o=B[JN[i]]*3,x=X[o]*sc,y=X[o+1]*sc,z=X[o+2]*sc;return[p.x+x*c+z*s,p.y+y,p.z-x*s+z*c]})}
+  if(p.down>0&&!p.rag&&!p.mat&&!a.first&&a.x!==null&&p.tumble>-1){G.set(a.G);place(r,a.y,0);const c=Math.cos(p.yaw),s=Math.sin(p.yaw);fall(p,i=>{const o=B[JN[i]]*3,x=X[o]*sc,y=X[o+1]*sc,z=X[o+2]*sc;return[p.x+x*c+z*s,p.y+y,p.z-x*s+z*c]})}
   let dt=clamp(t-a.last,0,.1);a.last=t;const sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);if(a.x===null){a.x=p.x;a.z=p.z;a.yaw=p.yaw}
   let dx=(p.x-a.x)/sc,dz=(p.z-a.z)/sc;const dl=Math.hypot(dx,dz);if(dl>1.5){dx=dz=0;a.v=0}a.x=p.x;a.z=p.z;const fw=dx*sn+dz*cs,lf=dx*cs-dz*sn,sp=dt>0?Math.min(9,Math.hypot(dx,dz)/dt):a.v;a.v+=(sp-a.v)*Math.min(1,dt*12);const v=p.down>0||p.tumble<-.1||p.mode>13?0:a.v;
   let dy=p.yaw-a.yaw;dy-=Math.round(dy/6.2832)*6.2832;a.yaw=p.yaw;if(dt>0)a.tw+=(clamp(dy/dt*v*.012,-.22,.22)-a.tw)*Math.min(1,dt*7);
