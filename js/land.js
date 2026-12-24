@@ -16,11 +16,11 @@ import {newLayer,dropLayer} from './trim.js';
 const MIN=6e4,CAP=60,MOST=12,LIM=5e7,AWAY=90*864e5,TOP=3,UP=[0,.6,1.1],EARN=[0,1,1.7,2.6],BIG=[1,1.7,2.9];
 // what can be built: smallest plot, price and income on that plot, minutes of work, floors as it grows, face and colours of the walls
 export const KINDS=[null,
-  {n:'Shops',d:'Shop windows on the street',s:0,cost:12e3,min:3,pay:520,fl:[1,2,3],face:6,col:['#cdb79e','#d9c9b4'],w:52,q:13},
-  {n:'Restaurant',d:'Arches of pink tuff',s:0,cost:17e3,min:4,pay:760,fl:[2,3,4],face:2,col:['#c08a78','#b5694a'],w:32,q:15},
-  {n:'Offices',d:'Glass and steel',s:1,cost:7e4,min:8,pay:3200,fl:[5,8,12],face:8,col:['#9fb0ba','#8fa3a8'],w:34,q:20},
-  {n:'Hotel',d:'Rooms with a view of the city',s:1,cost:95e3,min:10,pay:4300,fl:[6,9,12],face:9,col:['#c9a890','#d9c4a8'],w:44,q:18},
-  {n:'Living complex',d:'Two towers with shops below',s:2,cost:26e4,min:15,pay:12500,fl:[9,13,17],face:7,col:['#d9c9b4','#cdb79e'],w:50,q:18}];
+  {n:'Shops',d:'Shop windows on the street',s:0,cost:15e4,min:3,pay:1200,fl:[1,2,3],face:6,col:['#cdb79e','#d9c9b4'],w:52,q:13},
+  {n:'Restaurant',d:'Arches of pink tuff',s:0,cost:25e4,min:4,pay:1900,fl:[2,3,4],face:2,col:['#c08a78','#b5694a'],w:32,q:15},
+  {n:'Offices',d:'Glass and steel',s:1,cost:12e5,min:8,pay:8000,fl:[5,8,12],face:8,col:['#9fb0ba','#8fa3a8'],w:34,q:20},
+  {n:'Hotel',d:'Rooms with a view of the city',s:1,cost:2e6,min:10,pay:12500,fl:[6,9,12],face:9,col:['#c9a890','#d9c4a8'],w:44,q:18},
+  {n:'Living complex',d:'Two towers with shops below',s:2,cost:6e6,min:15,pay:32000,fl:[9,13,17],face:7,col:['#d9c9b4','#cdb79e'],w:50,q:18}];
 const FH={2:[3.75,.9],6:[3.75,1],7:[3.35,1.2],8:[3.6,.6],9:[4.3,1.1]};
 let io=null,st='solo',store=null,busy=false,A,scene,lite,far=null,sites=new Map(),clock=0,slow=0;
 const all=()=>store||(save.land||={}),me=()=>store?N.uid:'me',now=()=>io?io.now():Date.now(),nick=()=>(S.name||'Player').slice(0,16),key=q=>'p'+q.id;
