@@ -10,14 +10,15 @@ import {cv} from './ground.js';
 import {fx} from './audio.js';
 import {tr,lang} from './lang.js';
 export const CREWS=[null,{n:'Copper Crew',c:'#b06a1f'},{n:'Night Shift',c:'#3d4f9e'},{n:'The Anvils',c:'#4c5a5e'},{n:'River Lot',c:'#1f7a63'},{n:'Another player',c:'#6b3fa0'}],MINE='#b3122f';
+const DEAR=5;
 const SMALL=['Bakery','Coffee bar','Pharmacy','Bookshop','Flower shop','Wine cellar','Fruit shop','Barber','Barbecue house','Sweet shop','Shoe repair','Souvenir shop'],MID=['Restaurant','Night club','Print house','Dance school','Billiard hall','Guest house','Car wash','Carpet house'],BIG=['Apartment block','Hotel','Office block','Market hall','Cinema','Textile works','Cognac cellars'],FIRST=['Masis','Arev','Garun','Sipan','Lusin','Tsiran','Shirak','Aragil','Karmir','Hin Tun','Nur','Vardavar'];
 export const LV=[0,1,1.7,2.6,3.7,5],MAXL=5,CAP=60; // income is kept for up to 60 minutes
 const B=new Map(),LT=new Map(),TB=new Map(),grid=new Map(),hash=n=>{let t=Math.imul(n^0x9e3779b9,0x85ebca6b);t^=t>>>13;t=Math.imul(t,0xc2b2ae35);return((t^t>>>16)>>>0)/4294967296};
 export const all=B,am=n=>Math.round(n).toLocaleString('en-US')+'\u00a0֏';
 export function initBiz(scene,fxs,touch){const Q=[['memorial',230],['cathedral',100],['mosque',70]];for(const b of W.buildings){if(b.sp||b.name)continue;const r=b.rings[0];let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}a=Math.abs(a)/2;if(a<110||Q.some(([k,d])=>Math.hypot(PLACES[k][0]-b.x,PLACES[k][1]-b.z)<d))continue;
-    const fa=a*Math.max(1,b.fl),k=fa<700?SMALL:fa<3200?MID:BIG,h=hash(b.id),price=Math.round((1200+Math.min(fa,60000)*1.6)/100)*100;
+    const fa=a*Math.max(1,b.fl),k=fa<700?SMALL:fa<3200?MID:BIG,h=hash(b.id),base=Math.round((1200+Math.min(fa,60000)*1.6)/100)*100;
     const crew=h<.075?1+(b.x>-300?1:0)+(b.z>-500?2:0):-1;
-    B.set(b.id,{b,id:b.id,x:b.x,z:b.z,fa,price,name:FIRST[hash(b.id*3+1)*FIRST.length|0]+' '+k[hash(b.id*7+5)*k.length|0].toLowerCase(),max:Math.round(60+Math.min(240,fa/12)),d:{o:crew,l:crew>0?1+(h*400|0)%3:1,g:crew>0?1+Math.min(4,(fa/900|0)+((h*900|0)%2)):0,hp:1,t:0}});
+    B.set(b.id,{b,id:b.id,x:b.x,z:b.z,fa,base,price:base*DEAR,name:FIRST[hash(b.id*3+1)*FIRST.length|0]+' '+k[hash(b.id*7+5)*k.length|0].toLowerCase(),max:Math.round(60+Math.min(240,fa/12)),d:{o:crew,l:crew>0?1+(h*400|0)%3:1,g:crew>0?1+Math.min(4,(fa/900|0)+((h*900|0)%2)):0,hp:1,t:0}});
     const g=Math.floor(b.x/60)*9999+Math.floor(b.z/60);let l=grid.get(g);if(!l)grid.set(g,l=[]);l.push(B.get(b.id))}
   outside();
   for(const id in save.biz)if(!B.has(+id))delete save.biz[id];
@@ -27,7 +28,7 @@ export function initBiz(scene,fxs,touch){const Q=[['memorial',230],['cathedral',
 // the districts: their houses come and go with the tiles, so a place there keeps its own door, size and height
 const BASE=100000,CREWOF=[1,1,2,2,4,4,3,3];export const HQ=[];
 function outside(){const[H,...rows]=W.biz;rows.forEach((r,i)=>{const[t,k,x,z,fa,h10,dx,dz,nx,nz,L,zn]=r,id=BASE+i,h=hash(id),hq=H.hq.indexOf(i),kd=fa<700?SMALL:fa<3200?MID:BIG,y=terrain(x,z),crew=hq>=0||h<.1?CREWOF[zn]:-1,D={wx:dx/10,wz:dz/10,nx:nx/100,nz:nz/100,L};D.x=D.wx+D.nx*1.7;D.z=D.wz+D.nz*1.7;D.y=terrain(D.x,D.z);
-    const q={id,b:{x,z,h:h10/10,top:y+h10/10,lo:y,rings:[]},x,z,fa,door:D,zone:H.zones[zn],zn,k,price:Math.round((1200+Math.min(fa,60000)*1.6)/100)*100*(hq>=0?2:1),name:hq>=0?H.zones[zn]+' headquarters':FIRST[hash(id*3+1)*FIRST.length|0]+' '+kd[hash(id*7+5)*kd.length|0].toLowerCase(),max:Math.round(60+Math.min(240,fa/12)),d:{o:crew,l:hq>=0?4:crew>0?1+(h*400|0)%3:1,g:hq>=0?6:crew>0?1+Math.min(4,(fa/900|0)+((h*900|0)%2)):0,hp:1,t:0}};q.far=q.b;if(hq>=0){q.hq=true;HQ[zn]=q}
+    const base=Math.round((1200+Math.min(fa,60000)*1.6)/100)*100*(hq>=0?2:1),q={id,b:{x,z,h:h10/10,top:y+h10/10,lo:y,rings:[]},x,z,fa,door:D,zone:H.zones[zn],zn,k,base,price:base*DEAR,name:hq>=0?H.zones[zn]+' headquarters':FIRST[hash(id*3+1)*FIRST.length|0]+' '+kd[hash(id*7+5)*kd.length|0].toLowerCase(),max:Math.round(60+Math.min(240,fa/12)),d:{o:crew,l:hq>=0?4:crew>0?1+(h*400|0)%3:1,g:hq>=0?6:crew>0?1+Math.min(4,(fa/900|0)+((h*900|0)%2)):0,hp:1,t:0}};q.far=q.b;if(hq>=0){q.hq=true;HQ[zn]=q}
     B.set(id,q);const g=Math.floor(x/60)*9999+Math.floor(z/60);let l=grid.get(g);if(!l)grid.set(g,l=[]);l.push(q);const tk=W.far.tiles[t].join('_');if(!(l=TB.get(tk)))TB.set(tk,l=[]);l.push(q)});for(const[k,h]of LT)link(k,h)}
 export function link(tk,houses){LT.set(tk,houses);for(const q of TB.get(tk)||[]){const b=houses.at_(q.k);if(!b)continue;b.biz=q.id;q.b=b;if(get(q).o>=0)paint(q)}sig=''}
 export function unlink(tk){LT.delete(tk);for(const q of TB.get(tk)||[]){unpaintB(q.b);q.b=q.far;const m=shells.get(q);if(m){m.removeFromParent();m.geometry.dispose();shells.delete(q)}}sig=''}
@@ -42,10 +43,11 @@ export const mine=()=>{const o=[];for(const id in st())if(st()[id].o===0&&B.has(
 export const color=(o,u)=>o===0?MINE:o===5&&u&&S.gang&&S.gang(u)?.c||(o>0?CREWS[o].c:'#2a1a1d'),mateAt=q=>{const g=get(q);return g.o===5&&!!S.mate&&S.mate(g.u)},owner=q=>{const g=get(q),o=g.o;return o===0?'Yours':o===5?g.n:o>0?CREWS[o].n:'For sale'};
 const paint=q=>paintB(q.b,get(q).hp<=0?'#1d1a1d':color(get(q).o,get(q).u));
 export const repaint=()=>{for(const q of owned())if(get(q).o===5)paint(q)};
-export const WAGE=6,rate=q=>rateOf(q,get(q)),rateOf=(q,g)=>{return g.hp<=0?0:Math.max(0,q.price*.035*LV[g.l]-g.g*WAGE)};
+// base sets income, repairs and rewards; buying and upgrades cost DEAR times more
+export const WAGE=6,rate=q=>rateOf(q,get(q)),rateOf=(q,g)=>{return g.hp<=0?0:Math.max(0,q.base*.035*LV[g.l]-g.g*WAGE)};
 export const total=()=>mine().reduce((a,q)=>a+rate(q),0),till=()=>mine().reduce((a,q)=>a+get(q).t,0);
 export function collect(more=0){let s=more;for(const q of mine()){const g=get(q);const n=Math.floor(g.t);if(n<1)continue;s+=n;if(net)set(q,{t:0});else g.t=0}if(s>0)pay(s,'Income collected');return s}
-export const upCost=q=>Math.round(q.price*.6*get(q).l/50)*50,fixCost=q=>Math.round(q.price*.35/50)*50;
+export const upCost=q=>Math.round(q.price*.6*get(q).l/50)*50,fixCost=q=>Math.round(q.base*.35/50)*50;
 // front door: the wall that looks at the street
 export function door(q){if(q.door)return q.door;const r=q.b.rings[0],N=nearestRoad(q.x,q.z,5,60,false)||{x:q.x+9,z:q.z};let best=null,bd=1e9;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<3)continue;const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(buildingAt(x+nx*.6,z+nz*.6)===q.b){nx=-nx;nz=-nz}const d=Math.hypot(N.x-x,N.z-z)-Math.min(L,12)*.4+(nx*(N.x-x)+nz*(N.z-z)<0?25:0)+(buildingAt(x+nx*.6,z+nz*.6)||buildingAt(x+nx*3,z+nz*3)||blocked(x+nx*.5,z+nz*.5,x+nx*6,z+nz*6)<1?60:0);if(d<bd){bd=d;best={wx:x,wz:z,nx,nz,L}}}
   best||={wx:q.x,wz:q.z,nx:1,nz:0,L:4};best.x=best.wx+best.nx*1.7;best.z=best.wz+best.nz*1.7;best.y=terrain(best.x,best.z);return q.door=best}

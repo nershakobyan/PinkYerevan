@@ -53,7 +53,7 @@ export function tick(dt,cam){t+=dt;if(lines&&(lt-=dt)<=0)nextLine();const p=S.pl
 const own=()=>BZ.mine().length;
 export const STEPS=[
  {t:'Do a job for money',s:'Drive to a numbered light on the map',ok:()=>Object.keys(save.done).length>0||own()>0,l:'Your first money at home! Now stop spending it on coffee and buy a door.',p:600},
- {t:'Buy your first business',s:'Stop at a door with a For sale sign',ok:()=>own()>0,l:'You are an owner now. Say it slowly, it feels good. Next, buy a weapon. Owners get visitors.',p:800,f:()=>BZ.closest((q,g)=>g.o<0&&q.price<=Math.max(S.money,1500))},
+ {t:'Buy your first business',s:'Stop at a door with a For sale sign',ok:()=>own()>0,l:'You are an owner now. Say it slowly, it feels good. Next, buy a weapon. Owners get visitors.',p:800,f:()=>BZ.closest((q,g)=>g.o<0&&q.price<=Math.max(S.money,7500))},
  {t:'Buy a weapon at a gun shop',s:'Gun shops are the W marks on the map',ok:()=>save.guns.length>0,l:'Good. Now you need people. My cousin knows some serious boys. Hire one on your phone.',p:700},
  {t:'Hire your first man',s:'Phone, then Crew',ok:()=>save.men>0,l:'He does not talk much. That is what you pay for. Put him at the door of your business.',p:700},
  {t:'Place a guard at your business',s:'Use the panel at your door, or your phone',ok:()=>BZ.mine().some(q=>BZ.get(q).g>0),l:'Now you can sleep. But the good doors belong to the crews. Buy blasting charges and take one.',p:1500},
