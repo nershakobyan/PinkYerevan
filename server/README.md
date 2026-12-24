@@ -12,6 +12,6 @@ Then `yerevan status`, `yerevan players`, `yerevan db` (opens the database), `ye
 
 ## Data
 
-Everything is in the PostgreSQL database `yerevan`, in the table `data` (kind, id, value). The views `players`, `plates`, `gangs`, `businesses` and `records` are easier to read. The server works from memory and writes changes to the database about once a second. Until then they are in `/var/lib/yerevan/data/journal-*.txt`, which is read again after a crash. Change data only while the service `yerevan` is stopped.
+Everything is in the PostgreSQL database `yerevan`, in the table `data` (kind, id, value). The views `players`, `plates`, `gangs`, `businesses`, `land` and `records` are easier to read. The server works from memory and writes changes to the database about once a second. Until then they are in `/var/lib/yerevan/data/journal-*.txt`, which is read again after a crash. Change data only while the service `yerevan` is stopped.
 
 14 daily backups are in `/var/lib/yerevan/data/backups`. Restore: unpack one with `gunzip`, type `yerevan import` and choose the unpacked file.

@@ -2,6 +2,7 @@
 // Nothing here is taken from a map: it is laid out on the free ground on the entrance side of every block.
 import {rng,terrain,buildingAt,onRoad,edgesNear} from './core.js';
 import {yardSide,walkCells,cell} from './yards.js';
+import {plotAt} from './plots.js';
 const TAU=Math.PI*2;
 // models face +z; helpers come from street.js
 export const YARD=(T,bx,cy,tint)=>{const IR='#5a6166',WD='#8a5e3c',torus=(R,r,x,y,z,c,rx=0,ry=0)=>tint(new T.TorusGeometry(R,r,5,16).rotateX(rx).rotateY(ry).translate(x,y,z),c);
@@ -23,7 +24,7 @@ export function*courts(t,houses,paths){
   const walks=walkCells(paths),R=rng((t.i+60)*811+t.j*37+5),taken=new Map(),items=[],trees=[],benches=[],cars=[],solids=[],land=[],keep=[],plays=[],out={items,trees,benches,cars,solids,land,keep};
   const near=(x,z,r)=>{const i=Math.floor(x/PITCH),j=Math.floor(z/PITCH);for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)for(const q of taken.get((i+a)*9999+j+b)||[])if((q[0]-x)**2+(q[1]-z)**2<(q[2]+r)**2)return true;return false};
   const take=(x,z,r)=>{const k=Math.floor(x/PITCH)*9999+Math.floor(z/PITCH);let l=taken.get(k);if(!l)taken.set(k,l=[]);l.push([x,z,r]);if(r>1.4)for(let o=-r;o<=r;o+=2){const w=Math.sqrt(Math.max(0,r*r-o*o));keep.push({p:[[x-w,z+o],[x+w,z+o]]})}};
-  const bad=(x,z,m)=>x<t.x+11||z<t.z+11||x>t.x+949||z>t.z+949||buildingAt(x,z)||walks.has(cell(x,z))||onRoad(x,z,m,0);
+  const bad=(x,z,m)=>x<t.x+11||z<t.z+11||x>t.x+949||z>t.z+949||buildingAt(x,z)||plotAt(x,z,2)||walks.has(cell(x,z))||onRoad(x,z,m,0);
   const free=(x,z,r,m=3)=>{if(near(x,z,r)||bad(x,z,m))return false;for(const k of r>4?[1,.55]:[1])for(let i=0;i<8;i++){const a=i*TAU/8;if(bad(x+Math.cos(a)*r*k,z+Math.sin(a)*r*k,m))return false}if(r>2){const y=terrain(x,z);for(let i=0;i<4;i++){const a=i*TAU/4;if(Math.abs(terrain(x+Math.cos(a)*r,z+Math.sin(a)*r)-y)>r*.13)return false}}return true};
   // trees that really stand there keep their place
   for(let i=0;i<t.D.t.length;i+=3)take(t.D.t[i]/10,t.D.t[i+1]/10,.5);

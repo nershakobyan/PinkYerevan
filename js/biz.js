@@ -44,7 +44,7 @@ const paint=q=>paintB(q.b,get(q).hp<=0?'#1d1a1d':color(get(q).o,get(q).u));
 export const repaint=()=>{for(const q of owned())if(get(q).o===5)paint(q)};
 export const WAGE=6,rate=q=>rateOf(q,get(q)),rateOf=(q,g)=>{return g.hp<=0?0:Math.max(0,q.price*.035*LV[g.l]-g.g*WAGE)};
 export const total=()=>mine().reduce((a,q)=>a+rate(q),0),till=()=>mine().reduce((a,q)=>a+get(q).t,0);
-export function collect(){let s=0;for(const q of mine()){const g=get(q);const n=Math.floor(g.t);if(n<1)continue;s+=n;if(net)set(q,{t:0});else g.t=0}if(s>0)pay(s,'Income collected');return s}
+export function collect(more=0){let s=more;for(const q of mine()){const g=get(q);const n=Math.floor(g.t);if(n<1)continue;s+=n;if(net)set(q,{t:0});else g.t=0}if(s>0)pay(s,'Income collected');return s}
 export const upCost=q=>Math.round(q.price*.6*get(q).l/50)*50,fixCost=q=>Math.round(q.price*.35/50)*50;
 // front door: the wall that looks at the street
 export function door(q){if(q.door)return q.door;const r=q.b.rings[0],N=nearestRoad(q.x,q.z,5,60,false)||{x:q.x+9,z:q.z};let best=null,bd=1e9;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<3)continue;const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(buildingAt(x+nx*.6,z+nz*.6)===q.b){nx=-nx;nz=-nz}const d=Math.hypot(N.x-x,N.z-z)-Math.min(L,12)*.4+(nx*(N.x-x)+nz*(N.z-z)<0?25:0)+(buildingAt(x+nx*.6,z+nz*.6)||buildingAt(x+nx*3,z+nz*3)||blocked(x+nx*.5,z+nz*.5,x+nx*6,z+nz*6)<1?60:0);if(d<bd){bd=d;best={wx:x,wz:z,nx,nz,L}}}

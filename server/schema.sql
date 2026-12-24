@@ -15,3 +15,4 @@ create or replace view gangs as select id as gang, value->>'n' as name, value->>
   (select count(*) from jsonb_object_keys(case when jsonb_typeof(value->'u')='object' then value->'u' else '{}'::jsonb end)) as members from data where kind='gang';
 create or replace view businesses as select id as place, value->>'n' as owner, value->>'l' as level, value->>'g' as guards, value->>'h' as walls from data where kind='biz';
 create or replace view records as select split_part(id,'/',1) as race, value->>'n' as name, value->>'t' as milliseconds, value->>'c' as car from data where kind='best';
+create or replace view land as select id as plot, value->>'n' as owner, case value->>'k' when '1' then 'shops' when '2' then 'restaurant' when '3' then 'offices' when '4' then 'hotel' when '5' then 'living complex' else 'empty' end as building, value->>'l' as size, value->>'p' as price from data where kind='land';

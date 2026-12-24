@@ -8,12 +8,13 @@ import {S} from './sim.js';
 import {J,pay,persist,setWay,dist,am} from './missions.js';
 import {map,toast} from './hud.js';
 import {fx} from './audio.js';
+import {PLOTS,plotAt,outline} from './plots.js';
 // x, z and the way to the road
 const AT=[[-4501.3,2307.5,-2.842],[-2291.9,5863.5,.814],[-1804.2,27.5,-1.929],[-1110.5,-3411.8,-1.081],[-764.5,2978.8,-.332],[126.7,1022.1,-1.216],[4332.3,-1986.2,-1.987],[1078.5,-1305.3,.853],[-1644,1733.1,2.116],[-3349.7,-2401.5,3.026],[366.9,4802.3,1.482],[-378.9,-430.6,.83],[-718.1,-2608,2.052],[2066.1,922.7,1.215],[3839.1,-5695.9,-1.585],[3511.4,-2573.3,-2.284],[1904.2,3952.9,-3.036],[2267.9,-2452.7,.38],[-6415.8,1378.8,1.878],[-2686.8,71.5,1.964]];
 export const STATIONS=AT.map(([x,z,a])=>({x,z,a}));
-// nothing else grows or stands on a forecourt
-export const forecourt=(x,z,m=0)=>AT.some(([X,Z,a])=>{const dx=x-X,dz=z-Z;if(Math.abs(dx)>18||Math.abs(dz)>18)return false;const c=Math.cos(a),s=Math.sin(a),p=dx*c-dz*s,q=dx*s+dz*c;return Math.abs(p)<11.5+m&&q>-8.5-m&&q<8.6+m});
-export const forecourts=AT.map(([x,z,a])=>[[-12,-9],[12,-9],[12,9],[-12,9]].map(([p,q])=>[x+p*Math.cos(a)+q*Math.sin(a),z-p*Math.sin(a)+q*Math.cos(a)]));
+// nothing else grows or stands on a forecourt, or on land that is for sale
+export const forecourt=(x,z,m=0)=>!!plotAt(x,z,m)||AT.some(([X,Z,a])=>{const dx=x-X,dz=z-Z;if(Math.abs(dx)>18||Math.abs(dz)>18)return false;const c=Math.cos(a),s=Math.sin(a),p=dx*c-dz*s,q=dx*s+dz*c;return Math.abs(p)<11.5+m&&q>-8.5-m&&q<8.6+m});
+export const forecourts=AT.map(([x,z,a])=>[[-12,-9],[12,-9],[12,9],[-12,9]].map(([p,q])=>[x+p*Math.cos(a)+q*Math.sin(a),z-p*Math.sin(a)+q*Math.cos(a)])).concat(PLOTS.map(q=>outline(q)));
 // litres in the tank and how many metres of calm driving they last
 const TANK={sevan:[43,15e3],kond:[40,17e3],garni:[90,16e3],hrazdan:[40,25e3],aragats:[90,14e3],nairi:[70,14e3],lori:[75,16e3],arpa:[75,12e3],zvart:[90,1e4],masis:[65,14e3],syunik:[76,14e3],dilijan:[50,14e3],kayts:[17,14e3]};
 const PRICE=10,CALL=300,LOW=.15,tank=c=>(TANK[c.type]||[55,14e3])[0];

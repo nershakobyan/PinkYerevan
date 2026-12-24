@@ -7,11 +7,13 @@ import {PLACES} from './landmarks.js';
 import {JOBS,SHOPS,GARS,J,save} from './missions.js';
 import * as BZ from './biz.js';
 import {map} from './hud.js';
+import * as LD from './land.js';
+import {PLOTS} from './plots.js';
 import {tr,lang,street} from './lang.js';
 const $=i=>document.getElementById(i),C=h=>new T.Color(h);
-const ICON={star:'M12 2l3 6.500 7 .9-5.100 4.900 1.300 7L12 17.900 5.800 21.300l1.300-7L2 9.400l7-.9z',gun:'M2 7h19v5h-8l-1 3H9l-1 5H3l2-8H2z',car:'M5 10l2-5h10l2 5 2 1v7h-3v-2H6v2H3v-7zM7 9h10l-1-2.500H8z',fix:'M21 6l-4 4-3-3 4-4a6 6 0 0 0-7.500 7.500L3 18l3 3 7.500-7.500A6 6 0 0 0 21 6z',shop:'M3 4h18l1 6h-2v10H4V10H2zM7 12v5h5v-5z',man:'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c0-5 3-8 8-8s8 3 8 8z',flag:'M5 2h2v2h12l-3 4 3 4H7v10H5z',cop:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z',warn:'M12 3l10 18H2zM11 9v6h2V9zm0 7.500v2h2v-2z'};
+const ICON={land:'M3 21V9l7-5v5l7-5v17zM6 12v2h2v-2zM12 12v2h2v-2zM6 16v2h2v-2zM12 16v2h2v-2zM19 3h2v18h-2z',star:'M12 2l3 6.500 7 .9-5.100 4.900 1.300 7L12 17.900 5.800 21.300l1.300-7L2 9.400l7-.9z',gun:'M2 7h19v5h-8l-1 3H9l-1 5H3l2-8H2z',car:'M5 10l2-5h10l2 5 2 1v7h-3v-2H6v2H3v-7zM7 9h10l-1-2.500H8z',fix:'M21 6l-4 4-3-3 4-4a6 6 0 0 0-7.500 7.500L3 18l3 3 7.500-7.500A6 6 0 0 0 21 6z',shop:'M3 4h18l1 6h-2v10H4V10H2zM7 12v5h5v-5z',man:'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c0-5 3-8 8-8s8 3 8 8z',flag:'M5 2h2v2h12l-3 4 3 4H7v10H5z',cop:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z',warn:'M12 3l10 18H2zM11 9v6h2V9zm0 7.500v2h2v-2z'};
 const DIST=[['Kentron',150,-300],['Arabkir',-500,-2300],['Nork-Marash',2750,-50],['Nor Nork',4500,-1700],['Avan',5000,-4300],['Kanaker-Zeytun',1800,-3300],['Davtashen',-1900,-4700],['Ajapnyak',-3900,-2200],['Malatia-Sebastia',-5300,400],['Shengavit',-2500,2900],['Erebuni',1900,3300]];
-const LAYERS=[['jobs','Jobs'],['shops','Shops'],['biz','Businesses'],['places','Sights']];
+const LAYERS=[['jobs','Jobs'],['shops','Shops'],['biz','Businesses'],['land','Land'],['places','Sights']];
 export function makeMap(R,post,few,extra,onRoute){
   let scene=null,cam,bcol,base,ranges,uN={value:0},route,rU,me,ring,beam,sun,hemi,sky,time=0,open=false,shadows=true;
   const on=new Set(LAYERS.map(l=>l[0])),V={x:0,z:0,d:900,yaw:0,p:.8},G={...V},pins=new Map(),el=$('map'),layer=$('pins'),names=[];let sel=null;
@@ -71,6 +73,7 @@ export function makeMap(R,post,few,extra,onRoute){
     if(on.has('places'))for(const k in PLACES){const p=PLACES[k];o.push({k:'p'+k,x:p[0],z:p[1],c:'#c07a1e',i:'star',n:lang()==='hy'?p[3]:tr(p[2]),s:tr('Sight'),big:true,label:true})}
     if(G.d>1900)for(const[n,x,z]of DIST)o.push({k:'z'+n,x,z,c:BZ.HQ.some(q=>q.zone===n&&BZ.get(q).o===0)?'#b3122f':'#5b3a44',i:'flag',n:tr(n),s:tr('District'),big:true});
     if(on.has('biz')){const l=[];for(const q of BZ.all.values()){const g=BZ.get(q),m=g.o===0;if(!m&&!q.hq&&G.d>700)continue;const d=Math.hypot(q.x-G.x,q.z-G.z);if(m||q.hq||d<G.d*.75)l.push([m?d-1e5:q.hq?d-2e4:d-(g.o>0?150:0),q,g])}l.sort((a,b)=>a[0]-b[0]);for(const[,q,g]of l.slice(0,few?26:44))o.push(biz(q,g))}
+    if(on.has('land'))for(const q of PLOTS){const g=LD.get(q),m=LD.own(q);if(!m&&(g&&!g.p||G.d>(g?6000:2600)))continue;o.push({k:'l'+q.id,x:q.x,z:q.z,c:m?'#b3122f':g?'#8a5a10':'#2f6b4a',i:'land',n:tr(LD.title(q)),s:m?g.k?`${tr('Yours')}, ${BZ.am(LD.rate(q))}/${tr('min')}`:tr('Yours'):`${tr('For sale')}, ${BZ.am(g?g.p:q.price)}`,big:m||G.d<900,small:!m})}
     if(S.heat>0)for(const c of S.cars)if(c.ai==='police')o.push({k:'c'+c.id,x:c.x,z:c.z,c:'#2456c8',i:'cop',n:tr('Police'),s:'',top:1});
     if(S.raidAt)o.push({k:'r',x:S.raidAt.x,z:S.raidAt.z,c:'#ff2d4d',i:'warn',n:tr('Under attack'),s:'',big:true,label:true,top:1});
     for(const m of S.mateBlips||[])o.push({k:'m'+m.u,x:m.x,z:m.z,c:m.c,i:m.t,n:m.n,s:tr('Your gang'),big:true,label:true,top:1});

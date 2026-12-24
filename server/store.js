@@ -5,7 +5,7 @@ import {get,put} from './tree.js';
 // these say who is here right now. They are never stored
 export const LIVE=new Set(['pos','on','gpos','race','ask']);
 // how many steps of a path make one row; 2 = kind and id, as in save/<player>
-const DEEP={chat:5,gtalk:3,gev:3,mail:3,hits:3,friends:3,req:3,best:3,ginv:3,block:3};
+const DEEP={chat:5,gtalk:3,gev:3,mail:3,hits:3,friends:3,req:3,best:3,ginv:3,block:3,lmail:3};
 const deep=k=>DEEP[k]||2,wait=t=>new Promise(r=>setTimeout(r,t));
 // the rows that make up one part of the tree
 function*rows(node,p){if(node===undefined)return;if(p.length>=2&&(p.length>=deep(p[0])||typeof node!=='object')){yield[p[0],p.slice(1).join('/'),node];return}if(typeof node!=='object')return;for(const k in node)yield*rows(node[k],p.concat(k))}
