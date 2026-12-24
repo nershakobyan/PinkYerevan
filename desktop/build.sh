@@ -2,7 +2,7 @@
 # Makes the Windows installer on Linux, without Wine: desktop/build.sh <work folder>
 # Needs node, python3 with Pillow, unzip, makensis (apt install nsis). Everything downloaded is free and open source.
 set -euo pipefail
-EV=45.8.2; ES=995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3; VER=1.0.0
+EV=45.8.2; ES=995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3; VER=1.1.0
 D=$(cd "$(dirname "$0")" && pwd); R=$(dirname "$D"); W=$(mkdir -p "$1" && cd "$1" && pwd); A=$W/app
 cd "$W"; [ -f package.json ] || npm init -y >/dev/null; [ -d node_modules/firebase ] && [ -d node_modules/resedit ] || npm i --ignore-scripts --no-audit --no-fund three@0.170.0 firebase@13.5.1 resedit@2 pe-library >/dev/null
 [ -f e-win32-x64.zip ] || curl -fsSLo e-win32-x64.zip "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-win32-x64.zip"

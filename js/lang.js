@@ -1,5 +1,8 @@
 // Languages. English text is the key: tr() looks up a whole line first, then lines with {0} {1} gaps.
-const T=`Land|Հող|Земля
+const T=`The game is moving to a new address.|Խաղը տեղափոխվում է նոր հասցե։|Игра переезжает на новый адрес.
+To keep your progress, sign in with Google first: Phone, Saved progress. Then sign in with the same account at the new address.|Առաջընթացը պահելու համար նախ մուտք գործիր Google-ով՝ Հեռախոս, Պահված առաջընթաց։ Հետո նոր հասցեում մուտք գործիր նույն հաշվով։|Чтобы сохранить прогресс, сначала войди через Google: Телефон, Сохранённый прогресс. Потом войди с тем же аккаунтом на новом адресе.
+Open the menu to see how to keep your progress|Բացիր ընտրացանկը և տես, թե ինչպես պահել առաջընթացը|Открой меню и узнай, как сохранить прогресс
+Land|Հող|Земля
 Land and building|Հող և շինարարություն|Земля и стройка
 Buy land, build on it or sell it|Գնիր հող, կառուցիր կամ վաճառիր|Покупай землю, строй или продавай
 {0}, builders at work on {1}|{0}, շինարարություն՝ {1}|{0}, стройка идёт на {1}

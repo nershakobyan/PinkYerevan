@@ -15,5 +15,5 @@ page.write_text(s);print(len(js),'scripts stamped')
 lst=root/'files.json';old=json.loads(lst.read_text()) if lst.exists() else {'n':0,'files':{}}
 f=[page]+js+[x for d in('data','img') for x in sorted((root/d).rglob('*')) if x.is_file()]
 new={x.relative_to(root).as_posix():[hashlib.sha256(x.read_bytes()).hexdigest(),x.stat().st_size] for x in f}
-if new!=old['files']:lst.write_text(json.dumps({'n':old['n']+1,'shell':1,'files':new},separators=(',',':'))+'\n')
+if new!=old['files']:lst.write_text(json.dumps({'n':old['n']+1,'shell':2,'files':new},separators=(',',':'))+'\n')
 print(len(new),'files listed')

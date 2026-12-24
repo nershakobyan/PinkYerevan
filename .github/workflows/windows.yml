@@ -1,4 +1,4 @@
-# Builds the Windows installer and tries it on a real Windows machine. The result is under Artifacts of the finished run.
+# Builds the Windows installer and tries it on a real Windows machine. The game server then takes it from the branch "windows".
 name: Windows program
 on:
   workflow_dispatch:
@@ -56,3 +56,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: windows-test-picture, path: screen.png}
+  hand-over:
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: Yerevan-The-Return-Setup, path: exe}
+      - name: Put it in the branch "windows", in pieces (one commit, the old one is replaced)
+        env: {TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir out && cd out && git init -q -b windows
+          split -b 45M -d ../exe/Yerevan-The-Return-Setup.exe part-
+          (cd ../exe && sha256sum Yerevan-The-Return-Setup.exe) > sum
+          git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Windows installer from ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" windows

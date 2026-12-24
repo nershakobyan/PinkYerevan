@@ -8,7 +8,11 @@ Install or update on Ubuntu, as root:
 
     curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash
 
-Then `yerevan status`, `yerevan players`, `yerevan db` (opens the database), `yerevan import` (bring data from Firebase or a backup), `yerevan update`, `yerevan logs`, `yerevan backups`.
+The line above needs a public repository. An installed server updates itself with `yerevan update`; for a private repository add its key first: type `yerevan key`.
+
+The server also offers the Windows installer at `/download/Yerevan-The-Return-Setup.exe`. It takes it from the branch `windows`, which `.github/workflows/windows.yml` fills.
+
+Then `yerevan status`, `yerevan players`, `yerevan db` (opens the database), `yerevan import` (bring data from Firebase or a backup), `yerevan update`, `yerevan key` (the server's read-only key for a private repository), `yerevan logs`, `yerevan backups`.
 
 ## Data
 

@@ -1,13 +1,13 @@
 #!/bin/bash
 # Installs or updates the online server of "Yerevan: The Return" on Ubuntu 22.04 or 24.04.
-#   curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash     (while the repository is public)
+# After that "yerevan update" is enough. It also works with a private repository once "yerevan key" is added there.
 # It adds: PostgreSQL with the database "yerevan", /opt/yerevan (program), /var/lib/yerevan (journal and backups), /etc/yerevan (settings),
 # the user "yerevan", the services yerevan and yerevan-web, and the command "yerevan".
 # Everything runs inside main, so a download that breaks off half way does nothing.
 main(){
 set -euo pipefail
 umask 022   # some servers create files that only root may open; the game's own user must read these
-REPO=${YEREVAN_REPO:-https://github.com/nershakobyan/PinkYerevan.git}
 NODE=22.24.0; CADDY=2.11.9
 say(){ printf '\n\033[1m%s\033[0m\n' "$*"; }
 stop(){ printf '\n\033[31mStopped: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -30,7 +30,7 @@ fi
 
 say "1/5  Tools"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq; apt-get install -y -qq git curl ca-certificates xz-utils openssl >/dev/null
+apt-get update -qq; apt-get install -y -qq git openssh-client curl ca-certificates xz-utils openssl >/dev/null
 id yerevan >/dev/null 2>&1 || useradd --system --home /var/lib/yerevan --shell /usr/sbin/nologin yerevan
 mkdir -p /opt/yerevan /etc/yerevan
 # the database. Only programs on this server that run as the user "yerevan" can open it, so it needs no password
@@ -52,12 +52,33 @@ if ! /opt/yerevan/caddy version 2>/dev/null | grep -q "^v$CADDY "; then
 
 say "2/5  Game server"
 A=/opt/yerevan/app
+# how this server reads the repository: with its own read-only key, or without one while the repository is public
+cat > /opt/yerevan/git.sh <<'G'
+K=${YEREVAN_KEYS:-/root/.yerevan}; PRIV=${YEREVAN_SSH:-ssh://git@ssh.github.com:443/nershakobyan/PinkYerevan.git}; PUB=${YEREVAN_REPO:-https://github.com/nershakobyan/PinkYerevan.git}
+mkdir -p "$K"; chmod 700 "$K"
+[ -s "$K/key" ] || ssh-keygen -q -t ed25519 -N '' -C yerevan-server -f "$K/key"
+echo '[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$K/hosts"
+export GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -i $K/key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$K/hosts"
+key_works(){ timeout 40 git ls-remote "$PRIV" refs/heads/main 2>/dev/null | grep -q .; }
+is_public(){ timeout 40 git ls-remote "$PUB" refs/heads/main 2>/dev/null | grep -q .; }
+source_url(){ if key_works; then echo "$PRIV"; elif is_public; then echo "$PUB"; else return 1; fi; }
+show_key(){ printf '\nOpen  https://github.com/nershakobyan/PinkYerevan/settings/keys/new\nTitle: server\nKey: copy this whole line\n\n%s\n\nLeave "Allow write access" off and press Add key. Then type   yerevan key   again.\n\n' "$(cat "$K/key.pub")"; }
+G
+. /opt/yerevan/git.sh
+URL=$(source_url) || { show_key; stop "this server may not read the repository yet"; }
 # a copy from the first installer can lack files: start that one again
 if [ -d $A/.git ] && [ ! -s $A/database.rules.json ]; then rm -rf $A; fi
-if [ -d $A/.git ]; then git -C $A fetch -q --depth 1 origin main; git -C $A reset -q --hard FETCH_HEAD
-else rm -rf $A; git clone -q --depth 1 --branch main "$REPO" $A; fi
+if [ -d $A/.git ]; then git -C $A fetch -q --depth 1 "$URL" main; git -C $A reset -q --hard FETCH_HEAD
+else rm -rf $A; git clone -q --depth 1 --branch main "$URL" $A; fi
 for f in database.rules.json server/server.js server/package-lock.json; do [ -s $A/$f ] || stop "the download is not complete, $f is missing"; done
 (cd /opt/yerevan/app/server; PATH=/opt/yerevan/node/bin:$PATH npm ci --omit=dev --ignore-scripts --no-audit --no-fund --silent)
+
+# the Windows installer: built by GitHub, kept in the branch "windows" in pieces. The game runs without it, so trouble here only gives a message
+windows(){ local n o=/opt/yerevan/download t f; n=$(timeout 40 git ls-remote "$URL" refs/heads/windows | cut -f1); [ -n "$n" ] || return 0; [ "$n" != "$(cat $o/version 2>/dev/null)" ] || return 0
+  [ "$(df --output=avail -m /opt/yerevan | tail -1)" -gt 700 ] || { echo "Not enough disk space for the Windows installer"; return 0; }
+  t=$(mktemp -d /opt/yerevan/win.XXXX); f=Yerevan-The-Return-Setup.exe
+  if git clone -q --depth 1 --branch windows "$URL" "$t/w" && cat "$t"/w/part-* > "$t/$f" && (cd "$t" && sha256sum -c --quiet w/sum); then mkdir -p $o; chmod 755 $o; chmod 644 "$t/$f"; mv "$t/$f" "$o/$f"; echo "$n" > $o/version; echo "Windows installer: new version"; else echo "The Windows installer could not be downloaded, the old one stays"; fi; rm -rf "$t"; }
+windows || true
 
 chmod 755 /opt/yerevan /etc/yerevan; chmod -R a+rX /opt/yerevan/node /opt/yerevan/app /opt/yerevan/caddy
 
@@ -88,6 +109,13 @@ $HOST {
 		header Cache-Control "no-cache"
 		header @stamped Cache-Control "public, max-age=31536000, immutable"
 		header X-Content-Type-Options nosniff
+		file_server
+	}
+	@windows path /download/Yerevan-The-Return-Setup.exe
+	handle @windows {
+		root * /opt/yerevan
+		header Cache-Control "no-cache"
+		header Content-Disposition attachment
 		file_server
 	}
 	@online path /.ws /health /import
@@ -149,7 +177,7 @@ WantedBy=multi-user.target
 U
 cat > /usr/local/bin/yerevan <<'Y'
 #!/bin/bash
-# yerevan status | players | db | import | update | logs | backups
+# yerevan status | players | db | import | update | key | logs | backups
 db(){ cd /; runuser -u yerevan -- psql -h /var/run/postgresql yerevan "$@"; }
 H=$(cat /etc/yerevan/host)
 case "${1:-status}" in
@@ -157,10 +185,12 @@ case "${1:-status}" in
   players) db -c "select name, money, last_save::timestamp(0) from players order by last_save desc limit ${2:-50}";;
   db) shift; db "$@";;
   import) K=$(openssl rand -hex 24); (umask 077; echo "$K" > /var/lib/yerevan/data/import.key); chown yerevan:yerevan /var/lib/yerevan/data/import.key; printf '\nOpen this link on your computer and choose the file from Firebase.\nIt works once, for 24 hours. Do not share it.\n\nhttps://%s/import#%s\n\n' "$H" "$K";;
-  update) curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash;;
+  key) . /opt/yerevan/git.sh; if key_works; then echo "The key works. This server can update from the repository, also when it is private."; else show_key; fi;;
+  update) . /opt/yerevan/git.sh; U=$(source_url) || { show_key; exit 1; }; N=$(mktemp); trap 'rm -f "$N"' EXIT
+    git -C /opt/yerevan/app fetch -q --depth 1 "$U" main && git -C /opt/yerevan/app show FETCH_HEAD:server/install.sh > "$N" && bash "$N";;
   logs) journalctl -u yerevan -u yerevan-web -n "${2:-60}" --no-pager;;
   backups) ls -lh /var/lib/yerevan/data/backups;;
-  *) echo "yerevan status | players | db | import | update | logs | backups";;
+  *) echo "yerevan status | players | db | import | update | key | logs | backups";;
 esac
 Y
 chmod 755 /usr/local/bin/yerevan
@@ -185,6 +215,8 @@ if ! up; then
 echo "Game server: running"
 OK=; for i in $(seq 30); do curl -fsS ${YEREVAN_CURL:-} --max-time 5 "https://$HOST/health" >/dev/null 2>&1 && { OK=1; break; }; sleep 2; done
 if [ -n "$OK" ]; then say "READY"; echo "Play here:  https://$HOST/"
+  [ ! -s /opt/yerevan/download/version ] || echo "Windows:    https://$HOST/download/Yerevan-The-Return-Setup.exe"
+  [ "$URL" = "$PRIV" ] || printf '\nThis server still reads the public repository. Before you make it private, type   yerevan key\n'
 else journalctl -u yerevan-web -n 8 --no-pager | cut -c1-300; say "The game server runs, but https://$HOST does not answer yet."; echo "Open ports 80 and 443 in your provider's Firewall tab, wait a minute, then type   yerevan status"; fi
 }
-main "$@"
+main "$@"; exit

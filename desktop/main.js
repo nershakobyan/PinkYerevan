@@ -2,7 +2,7 @@
 // The game page has no access to the computer: it can only ask for a Google sign-in, which opens in the normal browser.
 const {app,BrowserWindow,protocol,net,ipcMain,shell,session,Menu}=require('electron');
 const fs=require('fs'),fsp=fs.promises,path=require('path'),http=require('http'),crypto=require('crypto');
-const SHELL=1,SITE=!app.isPackaged&&process.env.YER_SITE||'https://nershakobyan.github.io/PinkYerevan/',ORIGIN='yerevan://game',HERE=path.join(__dirname,'game');
+const SHELL=2,SITE=!app.isPackaged&&process.env.YER_SITE||'https://91-190-155-190.sslip.io/',ORIGIN='yerevan://game',HERE=path.join(__dirname,'game');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.bin':'application/octet-stream','.woff2':'font/woff2','.svg':'image/svg+xml'};
 const CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' data: blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://91-190-155-190.sslip.io wss://91-190-155-190.sslip.io https://api.open-meteo.com; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'none'; form-action 'none'";
 // notebooks have two graphics chips: ask for the strong one
