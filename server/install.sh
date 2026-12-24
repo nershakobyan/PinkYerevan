@@ -6,6 +6,7 @@
 # Everything runs inside main, so a download that breaks off half way does nothing.
 main(){
 set -euo pipefail
+umask 022   # some servers create files that only root may open; the game's own user must read these
 REPO=${YEREVAN_REPO:-https://github.com/nershakobyan/PinkYerevan.git}
 NODE=22.24.0; CADDY=2.11.9
 say(){ printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -48,6 +49,8 @@ if [ -d /opt/yerevan/app/.git ]; then git -C /opt/yerevan/app fetch -q --depth 1
 else rm -rf /opt/yerevan/app; git clone -q --depth 1 --filter=blob:none --sparse --branch main "$REPO" /opt/yerevan/app; git -C /opt/yerevan/app sparse-checkout set server; fi
 (cd /opt/yerevan/app/server; PATH=/opt/yerevan/node/bin:$PATH npm ci --omit=dev --ignore-scripts --no-audit --no-fund --silent)
 
+chmod 755 /opt/yerevan /etc/yerevan; chmod -R a+rX /opt/yerevan/node /opt/yerevan/app /opt/yerevan/caddy
+
 say "3/5  Address"
 if [ -n "${YEREVAN_HOST:-}" ]; then echo "$YEREVAN_HOST" > /etc/yerevan/host
 elif [ ! -s /etc/yerevan/host ]; then
@@ -56,13 +59,17 @@ elif [ ! -s /etc/yerevan/host ]; then
   [[ "$IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || stop "could not find this server's address"
   echo "${IP//./-}.sslip.io" > /etc/yerevan/host; fi   # sslip.io is a free name that always points at the number inside it
 HOST=$(cat /etc/yerevan/host); echo "$HOST"
+# an inside port that nothing else uses
+systemctl stop yerevan 2>/dev/null || true; sleep 1; PORT=
+for p in 8080 8081 8082 8090 18080 28080; do (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null || { PORT=$p; break; }; done
+[ -n "$PORT" ] || stop "no free port inside this server"
 cat > /etc/yerevan/Caddyfile <<C
 {
 	admin off
 	${YEREVAN_CADDY:-}
 }
 $HOST {
-	reverse_proxy 127.0.0.1:8080
+	reverse_proxy 127.0.0.1:$PORT
 }
 C
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; fi
@@ -91,7 +98,7 @@ After=network-online.target
 Wants=network-online.target
 [Service]
 WorkingDirectory=/opt/yerevan/app/server
-Environment=NODE_ENV=production PORT=8080 DATA=/var/lib/yerevan/data
+Environment=NODE_ENV=production PORT=$PORT DATA=/var/lib/yerevan/data
 ExecStart=/opt/yerevan/node/bin/node --max-old-space-size=1200 server.js
 $SAFE
 [Install]
@@ -125,10 +132,24 @@ case "${1:-status}" in
 esac
 Y
 chmod 755 /usr/local/bin/yerevan
-systemctl daemon-reload; systemctl enable -q yerevan yerevan-web; systemctl restart yerevan yerevan-web
+chmod 644 /etc/yerevan/* /etc/systemd/system/yerevan.service /etc/systemd/system/yerevan-web.service
+rm -rf /etc/systemd/system/yerevan.service.d /etc/systemd/system/yerevan-web.service.d
+systemctl daemon-reload; systemctl enable -q yerevan yerevan-web; systemctl reset-failed yerevan yerevan-web 2>/dev/null || true; systemctl restart yerevan yerevan-web
 
 say "5/5  Check"
-for i in $(seq 30); do curl -fsS --max-time 3 http://127.0.0.1:8080/health >/dev/null 2>&1 && break; sleep 1; [ "$i" -lt 30 ] || { journalctl -u yerevan -n 15 --no-pager; stop "the game server did not start"; }; done
+up(){ for i in $(seq 20); do curl -fsS --noproxy '*' --max-time 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+if ! up; then
+  # small virtual servers cannot always give a service its own view of the disk. Then run without that; still as the plain user "yerevan"
+  if journalctl -u yerevan -n 40 --no-pager 2>/dev/null | grep -qE 'NAMESPACE|status=2(18|2[0-9]|3[0-9])/'; then
+    echo "This server does not support every protection. Trying without."
+    for u in yerevan yerevan-web; do mkdir -p /etc/systemd/system/$u.service.d; printf '[Service]\nProtectSystem=no\nProtectHome=no\nPrivateTmp=no\nPrivateDevices=no\nProtectKernelTunables=no\nProtectKernelModules=no\nProtectControlGroups=no\nReadWritePaths=\n' > /etc/systemd/system/$u.service.d/plain.conf; done
+    systemctl daemon-reload; systemctl restart yerevan yerevan-web; fi
+  if ! up; then
+    printf '\n----- send a picture of this part -----\n'
+    . /etc/os-release; echo "$PRETTY_NAME, $(uname -r), $(systemd-detect-virt 2>/dev/null || true)"; free -m | sed -n 2p; df -h / | tail -1
+    systemctl show yerevan -p Result -p ExecMainCode -p ExecMainStatus | paste -sd' '
+    journalctl -u yerevan -n 25 --no-pager -o cat | cut -c1-200 | awk '!seen[$0]++'
+    printf -- '---------------------------------------\n'; stop "the game server did not start"; fi; fi
 echo "Game server: running"
 OK=; for i in $(seq 30); do curl -fsS ${YEREVAN_CURL:-} --max-time 5 "https://$HOST/health" >/dev/null 2>&1 && { OK=1; break; }; sleep 2; done
 if [ -n "$OK" ]; then say "READY   https://$HOST/health"; echo "Next: type   yerevan import"
