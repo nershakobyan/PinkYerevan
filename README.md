@@ -32,6 +32,10 @@ After `database.rules.json` changes, paste it into the Rules tab again and publi
 
 `js/story.js` holds the first steps, `js/chapters.js` the five chapters. A chapter is a list of stages; a failed chapter starts again from the stage the player reached. It opens after three finished jobs.
 
+## Billboards
+
+`data/ads.json` lists the adverts (a 2:1 picture each) and the places they hang at: x, z, direction of the street, and the number of the advert, counted from 0. Put a real company there only with its permission.
+
 ## Updating
 
 After changing anything in `js/`, run `python3 tools/stamp.py` before committing. It gives changed scripts a new address, so players get the update on their next page load.
