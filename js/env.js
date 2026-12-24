@@ -21,11 +21,11 @@ export function makeSky(scene,renderer){
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);float s=max(dot(v,sun),0.);
       vec3 c=mix(hor,zen,pow(clamp(y*1.5,0.,1.),.52));
       float side=pow(max(dot(normalize(v.xz+1e-4),normalize(sun.xz+1e-4))*.5+.5,0.),2.);c=mix(c,hor*mix(vec3(.82,.86,1.05),vec3(1.1,1.02,.95),side),exp(-y*6.)*.7);
-      c+=(1.-smoothstep(.5,1.,cl)*.85)*sunC*(pow(s,5.)*.2*smoothstep(.75,.25,sun.y)+pow(s,9.)*.2+pow(s,60.)*.7)*(1.-night*.9);
+      c+=(1.-smoothstep(.5,1.,cl)*.85)*sunC*(pow(s,5.)*.2*smoothstep(.75,.25,sun.y)+pow(s,9.)*.2+pow(s,60.)*.7*(1.-soft))*(1.-night*.9);
       if(v.y>.015){vec2 q=v.xz/(v.y+.13);float a=fbm(q*1.05+t*.004),b=fbm(q*2.7-t*.006),b2=fbm(q*6.1+t*.008);a+=(b2-.5)*.16;float cv=(cl-.35)*.62;float m=smoothstep(.47-cv,.78-cv*1.15,a*.72+b*.32)*smoothstep(.015,.2,v.y);
-        float lit=fbm(q*1.05+sun.xz*.16+t*.004);vec3 cc=mix(mix(hor,vec3(1.),.35)*1.12+sunC*.22*(s*.7+.3),mix(zen,hor,.55)*.78,smoothstep(.42,.8,lit));{float dens=smoothstep(.5-cv,.95-cv,a*.72+b*.32),low=smoothstep(.62,.2,sun.y)*(1.-night),rim=(1.-dens)*pow(s,2.5);cc=mix(cc,cc*mix(vec3(.5,.56,.68),vec3(1.12,1.04,.95),smoothstep(.75,.3,dens)*.7+.3*lit),.75*(1.-night));cc+=sunC*(rim*1.5+pow(s,14.)*.9)*low;}cc=mix(cc,mix(hor,zen,.5)*(.72+.5*lit),smoothstep(.6,1.,cl)*(1.-night*.6));cc=mix(cc,zen*1.8+.012,night*.85);{float day=1.-night;vec3 belly=mix(zen,hor,.35)*vec3(.62,.66,.74);cc=mix(cc,belly,day*(1.-mist)*smoothstep(.5,.8,a*.55+lit*.5+b2*.12)*(1.-smoothstep(.55,1.,cl)*.7)*(1.-pow(s,12.)*.7)*.8);}c=mix(c,cc,m*.92);
+        float lit=fbm(q*1.05+sun.xz*.16+t*.004);vec3 cc=mix(mix(hor,vec3(1.),.35)*1.12+sunC*.22*(s*.7+.3),mix(zen,hor,.55)*.78,smoothstep(.42,.8,lit));{float dens=smoothstep(.5-cv,.95-cv,a*.72+b*.32),low=smoothstep(.62,.2,sun.y)*(1.-night),rim=(1.-dens)*pow(s,2.5);cc=mix(cc,cc*mix(vec3(.5,.56,.68),vec3(1.12,1.04,.95),smoothstep(.75,.3,dens)*.7+.3*lit),.75*(1.-night));cc+=sunC*(rim*1.5+pow(s,14.)*.9*(1.-soft))*low;}cc=mix(cc,mix(hor,zen,.5)*(.72+.5*lit),smoothstep(.6,1.,cl)*(1.-night*.6));cc=mix(cc,zen*1.8+.012,night*.85);{float day=1.-night;vec3 belly=mix(zen,hor,.35)*vec3(.62,.66,.74);cc=mix(cc,belly,day*(1.-mist)*smoothstep(.5,.8,a*.55+lit*.5+b2*.12)*(1.-smoothstep(.55,1.,cl)*.7)*(1.-pow(s,12.)*.7)*.8);}c=mix(c,cc,m*.92);
         vec2 gp=v.xz/(v.y+.35)*165.,g=floor(gp);float hs=h21(g),pw=h21(g+7.7);vec2 so=fract(gp)-.5-(vec2(h21(g+1.3),h21(g+2.9))-.5)*.6;float st=step(.988,hs)*smoothstep(.10+.13*pw*pw,.0,length(so));vec3 tc=mix(vec3(1.,.82,.66),vec3(.74,.85,1.),h21(g+5.1));float way=exp(-pow(dot(v,normalize(vec3(.55,.35,-.75)))*3.4,2.))*fbm(v.xz*5.+v.y*3.);c+=(tc*st*(.25+1.6*pw*pw*pw)*(.75+.25*sin(t*2.+hs*900.))+vec3(.055,.06,.085)*way*way*2.)*night*(1.-m);}
-      float dim=1.-smoothstep(.6,.95,cl)*.97;c=mix(c,hor,mist*exp(-y*2.5)*.98);float disk=dim*(1.-mist)*smoothstep(.99955,.99975,dot(v,sun));c+=sunC*disk*9.*(1.-night);
+      float dim=1.-smoothstep(.6,.95,cl)*.97;c=mix(c,hor,mist*exp(-y*2.5)*.98);float disk=dim*(1.-mist)*smoothstep(.99955,.99975,dot(v,sun));c+=sunC*disk*9.*(1.-night)*(1.-soft);
       float md=dot(v,moon);c+=dim*vec3(.85,.9,1.)*night*(smoothstep(.99982,.99988,md)*1.3+pow(max(md,0.),350.)*.16);
       if(soft>.5){float g=dot(c,vec3(.25,.6,.15));c=mix(vec3(g),c,.5)*1.3;}gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -34,6 +34,12 @@ export function makeSky(scene,renderer){
   const sky=new T.Mesh(new T.SphereGeometry(1,48,24),mat);sky.frustumCulled=false;sky.renderOrder=-100;scene.add(sky);
   const envScene=new T.Scene(),s2=new T.Mesh(sky.geometry,mat);envScene.add(s2);
   const gm=new T.MeshBasicMaterial({color:'#554a44',side:T.DoubleSide}),gnd=new T.Mesh(new T.CircleGeometry(40,32),gm);gnd.rotation.x=-Math.PI/2;gnd.position.y=-2;envScene.add(gnd);
+  // what shiny things mirror: a street's worth of house fronts round the horizon, so paint and glass have something to reflect
+  const km=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');let x=0,k=7;const rnd=()=>(k=(k*16807)%2147483647)/2147483647,cols=['#c9a08c','#b98f7d','#d8b9a2','#a8a29c','#c7b8a6','#8f8a88','#b6846f'];
+    while(x<1024){const w=Math.min(1024-x,28+rnd()*70|0),h=rnd()<.12?16+rnd()*14:44+rnd()*78|0,y=128-h;g.fillStyle=cols[rnd()*cols.length|0];g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x,y,w,3);
+      g.fillStyle='rgba(22,28,36,.6)';for(let j=y+8;j<118;j+=11)for(let i=x+4;i<x+w-5;i+=8)g.fillRect(i,j,4,6);g.fillStyle='rgba(20,16,14,.5)';g.fillRect(x,116,w,12);x+=w+(rnd()<.2?10+rnd()*26|0:0)}
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;return new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.5,side:T.BackSide})})();
+  {const r=new T.Mesh(new T.CylinderGeometry(34,34,13,48,1,true),km);r.position.y=4.5;envScene.add(r)}
   const pm=new T.PMREMGenerator(renderer);let rt=null,last=-9,lc=-1;const grey=new T.Color();
   const sun=new T.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.35;const sc=sun.shadow.camera;sc.near=1;sc.far=900;
   scene.add(sun,sun.target);const hemi=new T.HemisphereLight('#fff','#a58672',.5);scene.add(hemi);
@@ -45,7 +51,7 @@ export function makeSky(scene,renderer){
       const el=Math.sin((h-5.6)/14.4*Math.PI)*1.02,az=lerp(1.35,-1.75,clamp((h-5.6)/14.4))+Math.PI; // rises east, sets west
       const day=h>5.6&&h<20;if(day)U.uSun.value.set(-Math.sin(az)*Math.cos(el),Math.max(.055,Math.sin(el)),-Math.cos(az)*-Math.cos(el)).normalize();else U.uSun.value.copy(u.moon.value);
       sun.color.copy(u.sunC.value);sun.intensity=pw;hemi.color.copy(u.hor.value).lerp(u.zen.value,.45);hemi.groundColor.set('#a58672').lerp(warm,n);{const bo=(1-n)*(1-ov)*(1-fg);hemi.color.lerp(warm,.16*bo);hemi.groundColor.lerp(warm,.3*bo)}hemi.intensity=lerp(a[5],b[5],t)*(1+.34*(1-n))*(1+n*2.6)*(1+ov*.35*(1-n))+env.bolt*2.5;
-      scene.fog.color.copy(u.hor.value).lerp(u.zen.value,.18);scene.fog.density=.00026+ov*.00025+Math.pow(fg,1.7)*.017;U.uHaze.value.copy(scene.fog.color);gm.color.copy(u.hor.value).multiplyScalar(.28);
+      scene.fog.color.copy(u.hor.value).lerp(u.zen.value,.18);scene.fog.density=.00026+ov*.00025+Math.pow(fg,1.7)*.017;U.uHaze.value.copy(scene.fog.color);gm.color.copy(u.hor.value).multiplyScalar(.28+.14*(1-n));km.color.copy(u.sunC.value).lerp(u.hor.value,.5).multiplyScalar(lerp(.2,.78,(1-n)*(1-ov*.35)));
       const d=U.uSun.value,tx=S.r*2/S.s*4;sun.target.position.set(Math.round(focus.x/tx)*tx,focus.y,Math.round(focus.z/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(d,420);
       if(Math.abs(h-last)>.22||Math.abs(env.cloud+env.fog-lc)>.12){last=h;lc=env.cloud+env.fog;u.soft.value=1;const o=pm.fromScene(envScene,0,.1,60);u.soft.value=0;if(rt)rt.dispose();rt=o;scene.environment=o.texture;scene.environmentIntensity=lerp(.8,.85,n)}}};
   return S;
