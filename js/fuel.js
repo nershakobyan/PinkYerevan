@@ -20,6 +20,7 @@ const PRICE=10,CALL=300,LOW=.15,tank=c=>(TANK[c.type]||[55,14e3])[0];
 const load=c=>{if(c.fuel>=0)return c.fuel;const t=tank(c),f=c.rg?c.rg.f:t*(.35+Math.random()*.5);return c.fuel=typeof f==='number'&&f>=0&&f<=t?f:t};
 export const level=c=>clamp(load(c)/tank(c));
 const store=c=>{if(c.rg)c.rg.f=+c.fuel.toFixed(2)};
+export {dist};
 export const nearest=(p=S.player)=>STATIONS.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a);
 export const metres=p=>{const d=dist(p);return d<995?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toFixed(1)} km`};
 S.burn=(c,dt)=>{const t=TANK[c.type]||[55,14e3],b=load(c);if(!b)return;const v=Math.abs(c.spd),use=v*dt*(.55+.75*(c.thr||0))*(S.boosting?1.7:1)*t[0]/t[1];

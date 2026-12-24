@@ -1,5 +1,6 @@
 // Languages. English text is the key: tr() looks up a whole line first, then lines with {0} {1} gaps.
-const T=`Fuel|Վառելիք|Топливо
+const T=`You see other players when they are within about 500 metres. Tap Route and drive to them.|Մյուս խաղացողներին տեսնում ես, երբ մոտ 500 մետրի վրա են։ Սեղմիր «Ճանապարհ» ու գնա նրանց մոտ։|Других игроков видно примерно с 500 метров. Нажми «Маршрут» и поезжай к ним.
+Fuel|Վառելիք|Топливо
 Low fuel|Վառելիքը վերջանում է|Топливо заканчивается
 Nearest station: {0}|Մոտակա լցակայանը՝ {0}|Ближайшая заправка: {0}
 Out of fuel|Վառելիքը վերջացավ|Топливо кончилось

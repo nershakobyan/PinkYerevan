@@ -65,6 +65,8 @@ function hashLine(g,s,v,pts){for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[
 export function addWall(ax,az,bx,bz,y0,y1){hashLine(wGrid,16,{ax,az,bx,bz,y0,y1},[[ax,az],[bx,bz]])}
 export function addPost(x,z,r,ref){const p={x,z,r,ref,on:true};push(cGrid,Math.floor(x/16),Math.floor(z/16),p);return p}
 export function near(g,s,x,z,r,f){const a=Math.floor((x-r)/s),b=Math.floor((x+r)/s),c=Math.floor((z-r)/s),d=Math.floor((z+r)/s);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const l=g.get(key(i,j));if(l)for(const v of l)f(v)}}
+// zebra crossings, by place
+export const zebras=new Map();export function hashZebra(p){const a=p.p[0],b=p.p.at(-1),z={p:[a,b]};for(const q of z.p)push(zebras,Math.floor(q[0]/16),Math.floor(q[1]/16),z)}
 export const posts=(x,z,r,f)=>near(cGrid,16,x,z,r,f);
 
 const grid=(G,x,z)=>{const s=G.step;let u=clamp((x-G.x0)/s,0,G.nx-1.001),v=clamp((z-G.z0)/s,0,G.nz-1.001);const i=u|0,j=v|0;u-=i;v-=j;const n=G.nx,k=j*n+i,H=G.H;
@@ -81,7 +83,8 @@ function addRails(e){const hw=e.w/2+1.7,N=Math.ceil(e.len/6),o={},t={};e.rail=[]
 const inPoly=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 export function buildingAt(x,z){const l=bGrid.get(key(Math.floor(x/40),Math.floor(z/40)));if(l)for(const b of l)if(inPoly(x,z,b.rings[0])){let h=false;for(let i=1;i<b.rings.length;i++)if(inPoly(x,z,b.rings[i]))h=true;if(!h)return b}return null}
 // traffic lights: 0 go, 1 wait, 2 stop. The clock is shared, so all players see the same lights
-export const light=(n,e)=>{if(!n.sig)return 0;const t=Date.now()/1000%26,g=n.sig(e)?(t+13)%26:t;return g<10.5?0:g<12.5?1:2};light.now=()=>{const t=Date.now()/1000%26;return[10.5,12.5,13,23.5,25.5].filter(q=>t>q).length+'x'};
+export const light=(n,e)=>{if(!n.sig)return 0;const t=Date.now()/1000%26,g=n.sig(e)?(t+13)%26:t;return g<10.5?0:g<12.5?1:2};// seconds of red that are left for the cars of street e, 0 while they may drive
+export const redLeft=(n,e)=>{const t=Date.now()/1000%26,g=n.sig(e)?(t+13)%26:t;return g<12.5?0:26-g};light.now=()=>{const t=Date.now()/1000%26;return[10.5,12.5,13,23.5,25.5].filter(q=>t>q).length+'x'};
 // height of whatever is under a point at height y
 // a room high above the city has its own floor
 export const ROOM={on:false,y:0};

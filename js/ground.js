@@ -1,7 +1,7 @@
 // Terrain, painted land cover, streets, pavements, crossings, lamps and bridges.
 import {PH,ground as photo} from './photo.js';
 import * as T from 'three';
-import {W,terrain,clamp,lerp,edgeAt,addPost,rng,onRoad,buildingAt} from './core.js';
+import {W,terrain,clamp,lerp,edgeAt,addPost,rng,onRoad,buildingAt,hashZebra} from './core.js';
 import {U,noise,snowFn,wxU} from './env.js';
 import {SQ} from './square.js';
 export const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -121,7 +121,7 @@ function*makeKerbs(scene,vis,near,P,nn){const mat=MK,lamp=litOf,G=new Map(),C=10
   const r=[];for(const s of ch.values())if(s.i.length){const m=new T.Mesh(s.geo(),mat);m.geometry.computeBoundingSphere();m.receiveShadow=true;m.renderOrder=-7;m.matrixAutoUpdate=false;scene.add(m);r.push(m)}return r}
 let SG;export function crossingSigns(scene,paths){if(!SG){const c=cv(128),x=c.getContext('2d');x.fillStyle='#1d5fa8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.beginPath();x.moveTo(64,14);x.lineTo(116,112);x.lineTo(12,112);x.fill();x.fillStyle='#16181c';x.beginPath();x.arc(66,46,7,0,7);x.fill();x.lineWidth=7;x.strokeStyle='#16181c';x.lineCap='round';x.beginPath();x.moveTo(65,56);x.lineTo(62,78);x.lineTo(74,100);x.moveTo(62,78);x.lineTo(48,100);x.moveTo(64,60);x.lineTo(80,74);x.moveTo(64,60);x.lineTo(50,72);x.stroke();
   SG=[new T.MeshStandardMaterial({color:'#8d9296',roughness:.5,metalness:.6}),new T.MeshStandardMaterial({map:tex(c),roughness:.45})]}
-  const L=[];for(const p of paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<6||l>40)continue;const dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;L.push([a[0]-dx*.7-dz*2.5,a[1]-dz*.7+dx*2.5,dx,dz],[b[0]+dx*.7+dz*2.5,b[1]+dz*.7-dx*2.5,-dx,-dz])}
+  const L=[];for(const p of paths)if(p.t===1){const a=p.p[0],b=p.p.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>=4&&l<=40)hashZebra(p);if(l<6||l>40)continue;const dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;L.push([a[0]-dx*.7-dz*2.5,a[1]-dz*.7+dx*2.5,dx,dz],[b[0]+dx*.7+dz*2.5,b[1]+dz*.7-dx*2.5,-dx,-dz])}
   for(let i=L.length;i--;)if(onRoad(L[i][0],L[i][1],.2)||buildingAt(L[i][0],L[i][1]))L.splice(i,1);
   if(!L.length)return[];
   const pg=new T.CylinderGeometry(.035,.035,2.9,6);pg.translate(0,1.45,0);const sg=new T.BoxGeometry(.62,.62,.03);sg.translate(0,2.6,.04);const P=new T.InstancedMesh(pg,SG[0],L.length),S=new T.InstancedMesh(sg,SG[1],L.length),M=new T.Matrix4();
