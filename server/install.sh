@@ -73,7 +73,26 @@ cat > /etc/yerevan/Caddyfile <<C
 	${YEREVAN_CADDY:-}
 }
 $HOST {
-	reverse_proxy 127.0.0.1:$PORT
+	encode zstd gzip
+	# the game itself: only these files, nothing else from the folder
+	@game path / /index.html /signin.html /files.json /js/* /img/* /data/*
+	handle @game {
+		root * /opt/yerevan/app
+		@stamped query v=*
+		header Cache-Control "no-cache"
+		header @stamped Cache-Control "public, max-age=31536000, immutable"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	@online path /.ws /health /import
+	handle @online {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+	respond 404
+}
+# the bare number leads to the secure address
+http:// {
+	redir https://$HOST{uri} 302
 }
 C
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; fi
@@ -156,7 +175,7 @@ if ! up; then
     printf -- '---------------------------------------\n'; stop "the game server did not start"; fi; fi
 echo "Game server: running"
 OK=; for i in $(seq 30); do curl -fsS ${YEREVAN_CURL:-} --max-time 5 "https://$HOST/health" >/dev/null 2>&1 && { OK=1; break; }; sleep 2; done
-if [ -n "$OK" ]; then say "READY   https://$HOST/health"; echo "Next: type   yerevan import"
+if [ -n "$OK" ]; then say "READY"; echo "Play here:  https://$HOST/"
 else journalctl -u yerevan-web -n 8 --no-pager | cut -c1-300; say "The game server runs, but https://$HOST does not answer yet."; echo "Open ports 80 and 443 in your provider's Firewall tab, wait a minute, then type   yerevan status"; fi
 }
 main "$@"

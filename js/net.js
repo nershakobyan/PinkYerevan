@@ -49,7 +49,7 @@ async function start(){N.state='wait';try{await prepare();N.uid=(au.currentUser|
     F.onValue(ref('on'),s=>{N.names=new Map(Object.entries(s.val()||{}))});F.onChildAdded(ref('hits/'+me()),s=>{const h=s.val();F.remove(s.ref);gotHit(h)});
     F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';for(const h of hooks)h({F,ref:p=>p?ref(p):F.ref(db),now,me});toast('You are online','Other players share this city with you',4)}else merge(v)});
     setTimeout(()=>{if(!N.on)toast('Could not connect','You play alone for now',4)},12000)
-  }catch(e){console.warn('online',e.message);N.state='off';if(++tries>3)N.state='failed';else wait=20;if(tries===1)toast('Could not connect','You play alone for now',4)}}
+  }catch(e){console.warn('online',e.message);N.state='off';if(++tries>3)N.state='failed';else wait=tries===1?3:20;if(tries===2)toast('Could not connect','You play alone for now',4)}}
 // ---- businesses. On the server: o owner, n owner name, l level, g guards, h walls 0-100, c income counted from, s safe until
 const conv=(id,r)=>{const q=BZ.all.get(+id);if(!q)return null;const crew=/^crew(\d)$/.exec(r.o),o=r.o===me()?0:crew?+crew[1]:5,g={o,l:r.l,g:r.g,hp:r.h/100,t:0,n:r.n,u:r.o,s:r.s,c:r.c,by:r.by};g.t=o===0&&g.hp>0?BZ.rateOf(q,g)*clamp((now()-r.c)/6e4,0,BZ.CAP):0;return g};
 const local=v=>{const o={};for(const id in v){const g=conv(id,v[id]);if(g)o[id]=g}return o};let raw={};
