@@ -1,5 +1,7 @@
 // The view from the driver's seat: dashboard, dials, a wheel that turns with hands on it, pillars, seats and a working mirror.
 // The car's own body stays, cut open: only the bonnet, the tail and the door mirrors are drawn while you sit inside.
+import {SIGN} from './dash.js';
+import {level} from './fuel.js';
 import * as T from 'three';
 import {clamp,damp} from './core.js';
 import {S} from './sim.js';
@@ -7,7 +9,7 @@ import {TYPES} from './cars.js';
 import {mergeG,tint,cv} from './ground.js';
 import {U,env} from './env.js';
 const ML=4; // the layer a mirror sees: big things and cars
-const V=new T.Vector3();let scene,R,lite,mat,in3=null,rt,mc,mirM,dial,dialT,dialM,n=0,dt0=0;const sway={x:0,y:0,z:0,r:0};
+const PUMP=new Path2D(SIGN.fuel[0]),V=new T.Vector3();let scene,R,lite,mat,in3=null,rt,mc,mirM,dial,dialT,dialM,n=0,dt0=0;const sway={x:0,y:0,z:0,r:0};
 export const layer=o=>o.layers.enable(ML);
 export function initCockpit(s,r,l,big,cars){scene=s;R=r;lite=l;for(const o of big)o.traverse(q=>{if(q.layers.isEnabled(3))q.layers.enable(ML)});scene.traverse(o=>{if(o.isLight)o.layers.enable(ML)});for(const m of cars)layer(m);mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.04,envMapIntensity:.8,side:T.DoubleSide});mat.onBeforeCompile=sh=>{sh.uniforms.cab=CAB;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 cab;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*cab*(.75+.45*normalize(vNormal).y);')}}
 const CAB={value:new T.Color()};
@@ -73,7 +75,8 @@ function gauge(x,cx,cy,r,v,max,step,name,ac,red,cl){const a0=Math.PI*.75,a1=Math
 function paintDial(c){const x=dial.getContext('2d'),s=TYPES[c.type],v=Math.abs(c.spd)*3.6,rpm=clamp(.08+(c.rpm||0)*.9),g=c.spd<-.6?'R':v<1.5?'N':String(c.gear||1),max=Math.ceil(s.top*3.6*1.12/40)*40,old=s.face==='sov'||s.face==='cab',ac=(STYLE[s.face]||STYLE.slim)[4];x.setTransform(1,0,0,1,0,0);x.fillStyle='#08090a';x.fillRect(0,0,512,192);
   if(in3.dg||in3.bike){x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f4f6f8';x.font='700 86px system-ui,sans-serif';x.fillText(Math.round(v),256,92);x.font='500 20px system-ui,sans-serif';x.globalAlpha=.6;x.fillText('km/h',256,146);x.globalAlpha=1;for(let i=0;i<32;i++){const on=i/32<rpm;x.fillStyle=i>26?(on?'#ff3a2c':'#3a1210'):on?ac:'#1c2024';x.fillRect(26+i*14.5,16-Math.sin(i/31*Math.PI)*6+4,10.5,22)}x.fillStyle=ac;x.font='700 70px system-ui,sans-serif';x.fillText(g,86,102);
     x.textAlign='right';x.fillStyle='#dfe3e6';x.font='600 30px system-ui,sans-serif';x.fillText(`${String(env.hour|0).padStart(2,'0')}:${String(env.hour%1*60|0).padStart(2,'0')}`,484,82);x.fillStyle='#22282c';x.fillRect(396,112,88,12);x.fillStyle=S.boosting?'#ffd23a':'#4fc3ff';x.fillRect(396,112,88*(S.nitro??1),12);x.fillStyle=c.hp<35?'#ff3a2c':'#5fd38a';x.fillRect(396,132,88*c.hp/100,6)}
-  else{if(old){for(const q of[118,394]){x.fillStyle='#efe4c8';x.beginPath();x.arc(q,96,90,0,7);x.fill()}}gauge(x,118,96,86,v,max,40,'km/h',ac,1,old);gauge(x,394,96,86,rpm*8,8,1,'×1000',ac,.82,old);x.textAlign='center';x.fillStyle='#f0f2f4';x.font='700 44px system-ui,sans-serif';x.fillText(g,256,66);x.font='600 20px system-ui,sans-serif';x.globalAlpha=.75;x.fillText(`${String(env.hour|0).padStart(2,'0')}:${String(env.hour%1*60|0).padStart(2,'0')}`,256,104);x.globalAlpha=1;x.fillStyle='#22282c';x.fillRect(222,124,68,8);x.fillStyle=S.boosting?'#ffd23a':'#4fc3ff';x.fillRect(222,124,68*(S.nitro??1),8);if(c.hp<35||c.flat>0){x.fillStyle='#ff8a1c';x.font='700 26px system-ui,sans-serif';x.fillText('!',256,156)}}
+  else{if(old){for(const q of[118,394]){x.fillStyle='#efe4c8';x.beginPath();x.arc(q,96,90,0,7);x.fill()}}gauge(x,118,96,86,v,max,40,'km/h',ac,1,old);gauge(x,394,96,86,rpm*8,8,1,'×1000',ac,.82,old);x.textAlign='center';x.fillStyle='#f0f2f4';x.font='700 44px system-ui,sans-serif';x.fillText(g,256,66);x.font='600 20px system-ui,sans-serif';x.globalAlpha=.75;x.fillText(`${String(env.hour|0).padStart(2,'0')}:${String(env.hour%1*60|0).padStart(2,'0')}`,256,104);x.globalAlpha=1;x.fillStyle='#22282c';x.fillRect(222,124,68,8);x.fillStyle=S.boosting?'#ffd23a':'#4fc3ff';x.fillRect(222,124,68*(S.nitro??1),8);if(c.hp<35||c.flat>0){x.fillStyle='#ff8a1c';x.font='700 26px system-ui,sans-serif';x.fillText('!',256,182)}}
+  {const f=level(c),q=in3.dg||in3.bike?[36,128,1.35,84]:[214,136,1.35,48];x.save();x.translate(q[0],q[1]);x.scale(q[2],q[2]);x.fillStyle=f<.15?'#ffb020':'#f0f2f4';x.fill(PUMP,'evenodd');x.restore();x.fillStyle='#22282c';x.fillRect(q[0]+36,q[1]+12,q[3],9);x.fillStyle=f<.15?'#ffb020':'#f0f2f4';x.fillRect(q[0]+36,q[1]+12,q[3]*f,9)}
   dialT.needsUpdate=true;CAB.value.setRGB(.34,.33,.31).multiplyScalar(1-U.uNight.value*.86);dialM.color.setScalar(.72+U.uNight.value*.45)}
 // after the cars are placed, before the picture is drawn
 export function draw(dt,c){if(!in3||!c||!c.solo)return;if(!in3.mirs)doors(c,in3);if(!c.solo.open)cut(c);else for(const m of SOFT)if(c.solo[m]&&c.solo[m].cut&&c.solo[m].geometry!==c.solo[m].cut){c.solo[m].cut=c.solo[m].whole=null;cut(c)}

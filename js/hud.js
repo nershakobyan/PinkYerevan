@@ -5,7 +5,7 @@ import {S} from './sim.js';
 import {PLACES} from './landmarks.js';
 import {env} from './env.js';
 onLang(()=>last=null);
-import {level} from './fuel.js';
+import {initDash,dash} from './dash.js';
 export const $=i=>document.getElementById(i);
 const COL={park:'#1f4a45',water:'#1d5f86',bld:'#2c3c49',tall:'#3a4d5c',road:'#9fb4c2',major:'#f4fbff'},FONT='"Noto Sans Armenian",system-ui,sans-serif';
 export const map={blips:[],route:null,way:null};const bs=.5,HW=1150,own=new Map();let base,spare,at=null,job=null;map.tiles=new Map();
@@ -48,10 +48,9 @@ const FACE={shushan:['Tatik Shushan','#e6b899','#d9d4cf','#8f1f33',1],lilit:['Li
 export const face=k=>draw(FACE[k]);const draw=([,s,h,c,t])=>`<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="#e9a99a"/><path d="M0 70L26 48 40 58 58 38 96 66V96H0z" fill="#d38878"/><path d="M10 100c2-24 18-30 38-30s36 6 38 30z" fill="${c}"/><path d="M39 58h18v14c-4 7-14 7-18 0z" fill="${s}"/>${t===2?`<path d="M22 40c0-30 52-30 52 0 2 22 0 34-4 40H60V44H36v36H26c-4-6-6-20-4-40z" fill="${h}"/>`:''}<path d="M30 38c0-26 36-26 36 0 0 18-7 28-18 28S30 56 30 38z" fill="${s}"/>${t===1?`<path d="M26 44C22 8 74 8 70 44c-2-14-10-20-22-20S28 30 26 44z" fill="#8f1f33"/><path d="M29 42c0-12 8-17 19-17s19 5 19 17c-4-9-10-12-19-12s-15 3-19 12z" fill="${h}"/><g fill="none" stroke="#4a3a34" stroke-width="1.8"><circle cx="40" cy="42" r="6.5"/><circle cx="56" cy="42" r="6.5"/></g>`:`<path d="M28 40C24 8 72 8 68 40c-2-8-6-13-12-14-10 3-18 2-22 0-3 3-5 8-6 14z" fill="${h}"/>`}${t===3?`<path d="M31 46c2 24 32 24 34 0-3 6-8 7-10 6-4-2-10-2-14 0-3 1-8 0-10-6z" fill="${h}"/>`:''}${t===4?'<path d="M26 30c2-20 42-20 44 0l10 4H26z" fill="#4d5b45"/>':''}<path d="M36 35.5q4-3 8 0M52 35.5q4-3 8 0" stroke="${t===1?'#b5aca4':h}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="42" r="2.4" fill="#20140f"/><circle cx="56" cy="42" r="2.4" fill="#20140f"/><path d="M48 42l-2.5 8h4M42 56q6 4.5 12 0" fill="none" stroke="#7a3f30" stroke-width="2" stroke-linecap="round"/></svg>`;
 export function say(k,t,d=6){$('sayf').innerHTML=face(k);$('sayn').textContent=k==='you'?S.name:tr(FACE[k][0]);$('sayt').textContent=tr(t).replaceAll('{n}',S.name||tr('Brother'));flash('say',d)}
 $('heat').innerHTML='<svg viewBox="0 0 46 14" preserveAspectRatio="none" aria-hidden="true"><path d="M7 1h38l-6 12H1z"/></svg>'.repeat(5);
-// a gauge is a line whose bright part is a dash as long as its value, 0 to 1
-const arc=(id,v)=>{const e=$(id),d=(clamp(v)*100).toFixed(1);if(e.v!==d){e.v=d;e.style.strokeDasharray=d+' 200';e.style.opacity=+d?1:0}};
+initDash();
 let last='',stT=0,shown=null;
-export function hud(dt){const p=S.player,c=S.car;$('spd').hidden=!c;if(c){$('kmh').textContent=Math.round(Math.abs(c.spd)*3.6);{const g=c.spd<-.6?'R':Math.abs(c.spd)<.4?'N':c.gear||1,r=clamp(.08+(c.rpm||0)*.9);if($('gear').textContent!==String(g))$('gear').textContent=g;arc('rev',r);$('spd').classList.toggle('red',r>.84)}arc('nit',S.nitro??1);arc('hp',c.hp/100);{const f=level(c);arc('ful',f);$('spd').classList.toggle('dry',f<.15)}const sp=$('spd').classList;sp.toggle('weak',c.hp<35);sp.toggle('boost',!!S.boosting)}
+export function hud(dt){const p=S.player,c=S.car;$('spd').hidden=!c;if(c)dash(c);
   shown??=S.money;shown+=(S.money-shown)*Math.min(1,dt*7);if(Math.abs(S.money-shown)<1)shown=S.money;$('cash').textContent=Math.round(shown).toLocaleString('en-US')+'\u00a0֏';const h=env.hour;$('clock').textContent=`${String(h|0).padStart(2,'0')}:${String(h%1*60|0).padStart(2,'0')}`;
   const n=Math.ceil(S.heat),H=$('heat');[...H.children].forEach((e,i)=>e.classList.toggle('on',i<n));H.hidden=!n;$('hud').classList.toggle('hot',n>0);H.setAttribute('aria-label',`Patrol heat ${n} of 5`);H.classList.toggle('blink',n>0&&!S.seen);$('bust').hidden=!(S.bust>.15);$('bustf').style.width=clamp(S.bust/2.6)*100+'%';
   stT-=dt;if(stT<0){stT=.5;const N=nearestRoad(p.x,p.z,4,30,false),nm=N&&N.d<40&&N.e.nm>=0?W.names[N.e.nm]:null;if(nm&&nm[0]!==last){last=nm[0];$('st1').textContent=street(nm);$('st2').textContent=street(nm)===nm[0]?'':nm[0]}}}
