@@ -6,6 +6,7 @@ import {U,env} from './env.js';
 import {mergeG,tint,cv,tex} from './ground.js';
 import {shineU} from './shine.js';
 import {proBuild,driverGeo} from './carkit.js';
+import {MODELS,loadModels} from './carmodel.js';
 import {wheel,caliper} from './wheels.js';
 import {bikeBuild,bikeWheel,riderGeo} from './bike.js';
 const GLOW=[null,'#ff2a3c','#2f7bff','#2bff7a','#b03cff','#ff9a2a','#dfe9ff'];
@@ -16,7 +17,7 @@ export const TYPES={
     cab:{by:.875,hh:1.35,crown:.04,bw:.745,tw:.6,zc:.98,cb:.1,zh:.44,hb:.03,zb:-1.5,zr:-1.03,rb:.05,win:[[.74,-.12,.35,-.12],[-.2,-1.13,-.2,-.93]],back:[.045,.06,.06]}},
   kond:{pro:'pod',bow:.2,rake:.05,fen:.035,name:'Kond Mini',cls:'Hatchback',L:3.75,W:1.74,wb:2.5,wr:.32,ww:.215,sill:.19,ef:.93,round:.12,arch:1.1,deck:[[-1.87,.93],[-1.4,.97],[-.5,.93],[.7,.9],[1.3,.85],[1.87,.7]],roof:[[-1.82,.96],[-1.45,1.42],[-1,1.47],[-.1,1.49],[.2,1.45],[1.05,.9]],pil:[-.25],rim:5,face:'pod',mass:1050,top:43,acc:8,grip:10.2,colors:['#c9322e','#f0f0ee','#3f6fa8','#e08a2c','#2d3338','#8fb5a6'],price:1500,
     cab:{by:.915,hh:1.43,crown:.05,bw:.765,tw:.6,zc:1.12,cb:.22,zh:.24,hb:.07,zb:-1.79,zr:-1.42,rb:.1,win:[[.76,-.3,.08,-.3],[-.4,-1.35,-.38,-1.2]],back:[.06,.07,.1]}},
-  garni:{pro:'lux',tint:1,bow:.13,rake:.05,fen:.012,name:'Garni E',cls:'Executive saloon',L:5.16,W:1.91,wb:3.12,wr:.36,ww:.245,sill:.21,ef:.92,round:.1,arch:1.1,deck:[[-2.58,.95],[-1.8,1.0],[-.4,.985],[1.1,.965],[1.9,.92],[2.58,.8]],roof:[[-1.8,1.0],[-1.1,1.4],[-.6,1.46],[.1,1.46],[.35,1.42],[1.25,.97]],pil:[-.16],rim:2,face:'lux',mass:1950,top:58,acc:10,grip:11,colors:['#0c0d0f','#0c0d0f','#0c0d0f','#e9e9e6','#5d6369','#1b2438'],price:6500,
+  garni:{pro:'lux',model:'garni',tint:1,bow:.13,rake:.05,fen:.012,name:'Garni E',cls:'Executive saloon',L:5.16,W:1.91,wb:3.12,wr:.36,ww:.245,sill:.21,ef:.92,round:.1,arch:1.1,deck:[[-2.58,.95],[-1.8,1.0],[-.4,.985],[1.1,.965],[1.9,.92],[2.58,.8]],roof:[[-1.8,1.0],[-1.1,1.4],[-.6,1.46],[.1,1.46],[.35,1.42],[1.25,.97]],pil:[-.16],rim:2,face:'lux',mass:1950,top:58,acc:10,grip:11,colors:['#0c0d0f','#0c0d0f','#0c0d0f','#e9e9e6','#5d6369','#1b2438'],price:6500,
     cab:{by:.975,hh:1.415,crown:.05,bw:.835,tw:.63,zc:1.26,cb:.24,zh:.36,hb:.08,zb:-1.9,zr:-1.16,rb:.14,win:[[.9,-.14,.13,-.16],[-.23,-1.34,-.245,-1.02]],back:[.05,.06,.05]}},
   hrazdan:{pro:'hyb',bow:.2,rake:.07,fen:.02,name:'Hrazdan Hybrid',cls:'City hybrid',L:4.56,W:1.78,wb:2.7,wr:.325,ww:.215,sill:.2,ef:.9,round:.13,arch:1.1,deck:[[-2.28,1.0],[-1.9,1.04],[-.7,.98],[.9,.94],[1.6,.86],[2.28,.67]],roof:[[-2.0,1.05],[-1.0,1.4],[-.4,1.47],[.1,1.47],[.4,1.42],[1.4,.92]],pil:[-.16],rim:1,face:'hyb',mass:1390,top:47,acc:8.4,grip:10.4,colors:['#f1f1ef','#f1f1ef','#b9bdc0','#3a4650','#7a1f27','#0f1113'],price:3400,
     cab:{by:.95,hh:1.42,crown:.05,bw:.775,tw:.575,zc:1.44,cb:.24,zh:.36,hb:.07,zb:-2.08,zr:-.98,rb:.13,win:[[1.0,-.1,.16,-.12],[-.19,-1.3,-.21,-.94]],back:[.05,.06,.05]}},
@@ -40,7 +41,10 @@ export const TYPES={
 };
 const GOLD='#c9a15a';
 function build(s,hi){
-  if(s.bike)return bikeBuild(s,hi);if(s.pro)return proBuild(s,hi,curve);
+  if(s.bike)return bikeBuild(s,hi);if(s.pro){const M=MODELS[s.model],m=M&&M[hi?(LITE?'mid':'hi'):'lo'];s.shell=!!m;const o=proBuild(s,hi,curve);if(!m)return o;
+    // the body comes from the modelled file; what the builder drew inside the cabin stays
+    for(const k of['paint','glass','front','rear'])if(m[k])o[k]=mergeG([m[k]]);for(const k of['dark','chrome'])if(m[k])o[k]=o[k]?mergeG([o[k],m[k]]):mergeG([m[k]]);
+    if(hi&&M.plates)o.plate=mergeG(M.plates.map(([y,z])=>{const g=new T.PlaneGeometry(.52,.112);if(z<0)g.rotateY(Math.PI);g.translate(0,y,z);return g}));o.lf=M.lf;o.lr=M.lr;return o}
   const out={paint:[],glass:[],dark:[],chrome:[],front:[],rear:[],plate:[]};
   const {L,W,wb,wr,sill}=s,h=L/2,NZ=hi?84:26,za=wb/2,zr=-wb/2+(-s.L/2+wb/2)*.06;const zf=za+.02;
   const ax=[zf,zr],ar=wr*1.16;
@@ -111,7 +115,10 @@ function build(s,hi){
   o.axles=ax;const zd=R.at(-1)[0]-.28,four=s.L>3.9&&!s.spoiler,mid=s.pil.filter(p=>p>-1.2).sort((a,b)=>b-a);
   o.U={pA:new T.Vector4(R.at(-1)[0]+.03,R[0][0]-.03,h,W/2),pB:new T.Vector4(ax[0],ax[1],ar,sill),pD:new T.Vector4(zd,mid[0]??-.2,four?(L>5?mid[1]??-.4:ax[1]+ar*.72):mid[0]??-.2,s.L>5||s.pil.includes(-1.02)||s.name[0]==='K'?1:0),pE:new T.Vector4(sill+(topAt(0)-sill)*.74,s.cre,s.spoiler===2?1:0,face==='round'||face==='box'?0:1)};return o}
 const NOSTR={value:0},NODR={uD:{value:new T.Vector4()},uE2:{value:new T.Vector4()}};
-export function makeCars(scene,q){
+// fetched before the cars are made
+export const carModels=()=>loadModels([...new Set(Object.values(TYPES).map(t=>t.model).filter(Boolean))]);
+let LITE=false;
+export function makeCars(scene,q){LITE=!!q.lite;
   const paint=new T.MeshPhysicalMaterial({color:'#fff',roughness:.34,metalness:.46,clearcoat:1,clearcoatRoughness:.045,envMapIntensity:1.35});
   const livery=(mt,own,UU)=>{mt.customProgramCacheKey=()=>'carpaint';mt.onBeforeCompile=sh=>{shineU(sh);sh.uniforms.uPol=own;for(const k in UU)sh.uniforms[k]={value:UU[k]};sh.uniforms.uStr=own.str||NOSTR;Object.assign(sh.uniforms,mt.dr||NODR);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float scar;varying float vS;varying vec3 lp,ln;').replace('#include <begin_vertex>','#include <begin_vertex>\nlp=position;ln=normal;vS=scar;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 lp,ln;varying float vS;uniform float uPol,uStr;uniform vec4 uD,uE2;bool inD(vec3 p,float nx,int k){if(p.x<.0||p.z>uE2.x||p.z<uE2.y||p.y<uD.w)return false;if(k==0)return p.y<uD.y+.045&&(nx>.3||p.x>uD.z+.005);if(k==1)return nx>.3&&p.y>uD.y-.06;return p.x>uD.z-.13&&(p.y<uD.y+.04||p.x>uD.z);}
     float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}uniform vec4 pA,pB,pD,pE;float trim,flk=0.;

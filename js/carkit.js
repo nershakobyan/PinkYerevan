@@ -294,12 +294,14 @@ export function proBuild(s,hi,curve){
     tube('dark',wr*.95,.2,.06,1.22,-fz-.13,'#17181a',hi?36:12);tube('paint',wr*.9,.215,.06,1.22,-fz-.13,null,hi?36:12);ring('chrome',wr*.9,.014,.06,1.22,-fz-.238,'#b4babd');tube('chrome',.07,.01,.06,1.22,-fz-.24,'#c9ced1');
     box('dark',.5,.03,.1,0,b.hh+.04,b.zr+.02,K);if(hi)tile('rear',.3,.02,0,b.hh+.03,-h+.1,.02,null,.008);
   }
+  if(s.shell)for(const k in out)out[k]=[];   // a modelled body replaces everything drawn so far
   if(hi){
     // mirrors, handles, wipers, aerial
     const mz=F[0]-(b.mz||.2),my=b.by+(saloon?.085:f0==='van'?.24:.16);both(x=>{const X=x*(hwAt(mz)+(saloon?.06:.1)),g=new T.SphereGeometry(.1,18,12),p=g.attributes.position,sx=saloon?1.05:1,sy=saloon?.66:f0==='van'?1.5:1,sz=.62;for(let i=0;i<p.count;i++){const q=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.sign(v)*Math.pow(Math.abs(v)/.1,.62)*.1);p.setXYZ(i,X+q[0]*sx,my+q[1]*sy,mz+Math.max(q[2],-.075)*sz)}g.computeVertexNormals();out.paint.push(g);box('chrome',.17*sx,.155*sy,.006,X,my,mz-.05,'#8fa4b2');box('dark',.1,.03,.05,x*(hwAt(mz)-.02),my-.05,mz,'#101112')});
     for(const w of b.win.slice(0,2)){const z=w[1]+.17,y=b.by-(saloon?.165:.13);both(x=>{const X=x*(hwAt(z)+.012);box('dark',.012,.05,.2,x*(hwAt(z)+.001),y,z,'#0a0b0c');box(f0==='sov'||f0==='lux'||open?'chrome':saloon?'paint':'dark',.022,.026,.17,X+x*.008,y+.006,z,f0==='sov'||f0==='lux'||open?'#cdd1d4':saloon?null:'#17191b')})}
     for(const x of[-.42,.18]){const g=new T.CylinderGeometry(.008,.008,.62,6);g.rotateZ(Math.PI/2-.1);const y=deckY(x,b.zc-.02)+.045;g.translate(x+.1,y,b.zc-(saloon?.01:.02));add('dark',g,'#0a0a0a')}
     if(f0==='nova'||f0==='sov'){const g=new T.CylinderGeometry(.003,.004,.5,5);g.rotateX(-.5);g.translate(-.55,1.17,-h+.62);add('dark',g,'#111')}
+    if(s.shell)for(const k in out)out[k]=[];
     // ---- inside
     const fl=b.fy||sill+.09,len=F[0]-B[0],zc=(F[0]+B[0])/2,T1=st.T1,T2='#17181a',iw=b.bw-.07;box('dark',iw*2,.04,len,0,fl,zc,'#141314');both(x=>box('dark',.035,b.by-fl-.02,len-.1,x*(iw-.0),(b.by+fl)/2-.02,zc,T2));box('dark',iw*2,b.by-fl-.03,.05,0,(b.by+fl)/2-.02,B[0]+.04,T2);if(saloon)box('dark',iw*2-.05,.02,.5,0,b.by-.02,B[0]+.28,'#1b1a1a');
     const dz=F[0]-.02-(b.dash||0);box('dark',iw*2,.2,.42,0,b.by-.11,dz,'#1a1a1b');box('dark',.42,.07,.2,.35,b.by+.012,dz-.14,'#101011');box('chrome',.26,.12,.012,0,b.by-.11,dz-.215,'#30363b');box('dark',.24,.22,.9,0,fl+.12,dz-.55,'#1c1b1b');
