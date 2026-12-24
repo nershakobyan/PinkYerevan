@@ -1,7 +1,7 @@
 // Billboards beside the road with sponsors' pictures. The list is data/ads.json: every advert has a picture (2:1) and the places it hangs at.
 // A place is [x, z, direction of the street, which advert]. Both sides of a board show a picture, so it can be read from both lanes.
 import * as T from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from './merge.js';
 import {terrain,addPost} from './core.js';
 import {U} from './env.js';
 const WD=6.4,HT=3.2,UP=4.1;

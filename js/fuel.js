@@ -1,7 +1,7 @@
 // Fuel: every car has a tank that empties as you drive, and petrol stations around the city fill it.
 // Most stations stand near real ones (Overture Maps), without their names; a few more fill the gaps between them.
 import * as T from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from './merge.js';
 import {terrain,addPost,addWall,clamp} from './core.js';
 import {U} from './env.js';
 import {S} from './sim.js';

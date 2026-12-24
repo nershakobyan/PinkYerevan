@@ -143,4 +143,4 @@ async function boot(){
   let bad=0;const oops=e=>{if(bad++<5)console.error('frame',e)};
   if(!location.hash.includes('test'))R.setAnimationLoop(n=>{const raw=(n-last)/1000,dt=Math.max(0,Math.min(.1,raw));last=n;try{frame(dt)}catch(e){oops(e)}qual.tick(raw,n);if(!touch0)return;avg=avg*.95+dt*.05;if(n-tune>2500){tune=n;const o=res;if(avg>1/26&&res<=.56)post.on=false;if(avg>1/34)res=Math.max(.55,res-.15);else if(avg<1/55&&res<1)res=Math.min(1,res+.08);if(o!==res)size()}});
 }
-boot().catch(e=>{$('msg').textContent=tr('Could not start: '+e.message);console.error(e)});
+boot().then(()=>window.DESK&&console.info('The city is ready')).catch(e=>{$('msg').textContent=tr('Could not start: '+e.message);console.error(e)});

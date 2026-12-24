@@ -12,8 +12,9 @@ im['imports'].update({f'./js/{f.name}':f'./js/{f.name}?v={v(f)}' for f in js})
 s=s[:m.start(1)]+json.dumps(im,separators=(',',':'))+s[m.end(1):]
 s,n=re.subn(r'src="js/main\.js[^"]*"',f'src="js/main.js?v={v(root/"js/main.js")}"',s);assert n==1
 page.write_text(s);print(len(js),'scripts stamped')
+for x in js:assert not re.search(r"^(?:import|export)\b[^;]*?\bfrom\s*'(?!\./|three')|\bimport\('https?:",x.read_text(),re.M),(x,'the Windows program cannot load scripts from other places')
 lst=root/'files.json';old=json.loads(lst.read_text()) if lst.exists() else {'n':0,'files':{}}
 f=[page]+js+[x for d in('data','img') for x in sorted((root/d).rglob('*')) if x.is_file()]
 new={x.relative_to(root).as_posix():[hashlib.sha256(x.read_bytes()).hexdigest(),x.stat().st_size] for x in f}
-if new!=old['files']:lst.write_text(json.dumps({'n':old['n']+1,'shell':2,'files':new},separators=(',',':'))+'\n')
+if new!=old['files']:lst.write_text(json.dumps({'n':old['n']+1,'shell':1,'files':new},separators=(',',':'))+'\n')
 print(len(new),'files listed')
