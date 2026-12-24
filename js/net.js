@@ -43,7 +43,7 @@ let pending=0;
 async function sync(){const r=await fetchSave(me());if(r&&(save.uid!==me()||save.sv!==r.t&&save.pt!==r.t)){N.paused=true;await take(me(),r);return false}
   F.onValue(ref('save/'+me()),s=>{const r=s.val();if(!r||N.paused||r.t===save.sv||r.t===pending)return;N.paused=true;toast('Your game is open on another device','Reload this page to play here',9)});return true}
 async function start(){N.state='wait';try{await prepare();N.uid=(au.currentUser||(await AU.signInAnonymously(au)).user).uid;let ok=true;try{ok=await sync()}catch(e){console.warn('save',e.message)}if(!ok)return;const d=F;F.onValue(ref('.info/serverTimeOffset'),s=>off=s.val()||0);
-    F.onValue(ref('.info/connected'),s=>{const c=s.val()===true;if(c){F.onDisconnect(ref('on/'+me())).remove();F.set(ref('on/'+me()),S.name||'Player');cellNow=null;dir='';dirT=0}else if(N.on)toast('Connection lost','Trying again');N.link=c});
+    F.onValue(ref('.info/connected'),s=>{const c=s.val()===true;if(c){F.onDisconnect(ref('on/'+me())).remove();F.set(ref('on/'+me()),S.name||'Player');cellNow=null;dir='';dirT=0}else if(N.on&&!away)toast('Connection lost','Trying again');N.link=c});
     F.onValue(ref('on'),s=>{N.names=new Map(Object.entries(s.val()||{}))});F.onChildAdded(ref('hits/'+me()),s=>{const h=s.val();F.remove(s.ref);gotHit(h)});
     F.onValue(ref('biz'),s=>{const v=s.val()||{};if(!N.on){BZ.useNet({write,pull:local(v)});N.on=true;N.state='on';for(const h of hooks)h({F,ref:p=>p?ref(p):F.ref(db),now,me});toast('You are online','Other players share this city with you',4)}else merge(v)});
     setTimeout(()=>{if(!N.on)toast('Could not connect','You play alone for now',4)},12000)
@@ -67,14 +67,18 @@ function gotHit(h){if(h.d===0){pay(300,`You knocked out ${h.n}`);return}if(S.mat
 export const shot=()=>shots++,boomed=(x,y,z)=>{boom=[Math.round(x),Math.round(y),Math.round(z),(boom?boom[3]:0)+1]};
 // ---- players near you: one short text per player, only for the 3 by 3 blocks around
 const r1=n=>Math.round(n*10)/10;
-function send(dt){sendT-=dt;idle+=dt;if(sendT>0)return;const p=S.player,c=S.car,k=cell(p.x,p.z);if(k!==cellNow){if(cellNow){const o=ref(`pos/${cellNow}/${me()}`);F.onDisconnect(o).cancel();F.remove(o)}cellNow=k;last='';const o=ref(`pos/${k}/${me()}`);F.onDisconnect(o).remove();around(p)}
+// tell the block of streets we are in now, and listen to the blocks around it
+function enter(){const p=S.player,k=cell(p.x,p.z);if(k!==cellNow){if(cellNow){const o=ref(`pos/${cellNow}/${me()}`);F.onDisconnect(o).cancel();F.remove(o)}cellNow=k;last='';F.onDisconnect(ref(`pos/${k}/${me()}`)).remove();around(p)}return k}
+function send(dt){sendT-=dt;idle+=dt;if(sendT>0)return;const p=S.player,k=enter();
   // the closer the others are, the more often they hear from us
   let far=1e9;for(const q of N.players.values())far=Math.min(far,Math.hypot(q.x-p.x,q.z-p.z));sendT=N.fast||far<160?.1:far<420?.2:far<1e8?.6:1.5;put(k,false)}
 const msg=()=>{const p=S.player,c=S.car;return JSON.stringify([cap(),r1(p.x),r1(p.y),r1(p.z),Math.round(p.yaw*100)/100,c?c.type:0,c?String(c.color).slice(0,9):0,c?r1(c.spd):r1(p.v||0),(p.held||0)|(save.look&1023)<<18,p.down>0?9:p.mode>13?0:p.mode||0,shots,boom||0,c?GR.code(c):0,c&&c.num||0])};
 function put(k,still){const m=msg(),c=S.car,p=S.player;if(m===last&&idle<4&&!still)return;const walk=p.v&&p.ma!=null?p.v:0;last=m;idle=0;beat=(beat+1)%100;
   const v=still?[0,0]:c?[r1(c.vx),r1(c.vz)]:[r1(Math.sin(p.ma||0)*walk),r1(Math.cos(p.ma||0)*walk)];F.set(ref(`pos/${k}/${me()}`),m.slice(0,-1)+`,${beat},${Math.round(now())%1e8},${v}]`).catch(()=>{})}
-// a browser stops the game in a hidden window. Say "still here, standing" for a few minutes, or the others would see us vanish
-let hid=0;setInterval(()=>{if(!document.hidden){hid=0;return}if(N.on&&N.link&&!N.paused&&cellNow&&++hid<75){put(cellNow,true);last=''}},4000);
+// The game loop rests in the menu and in a hidden window. Say "still here, standing" meanwhile, or the others would see us vanish.
+// After five hidden minutes we leave, so the list of players online stays true, and come back with the window.
+let beatAt=0,hidAt=0,away=false;setInterval(()=>{const t=performance.now();if(!N.on||N.paused)return;hidAt=document.hidden?hidAt||t:0;if(away){if(!hidAt){away=false;F.goOnline(db)}return}if(hidAt&&t-hidAt>3e5){away=true;F.goOffline(db);return}
+  if(N.link&&t-beatAt>2500){try{put(enter(),true);tell(4);last=''}catch(e){console.warn('beacon',e.message)}}},4000);
 // where everyone online is, to the nearest 50 metres: written rarely, read only when the list of players is open
 let dirT=0,dir='';N.where=async()=>{const v=(await F.get(ref('pos/all'))).val()||{},o=new Map();for(const u in v){try{const a=JSON.parse(v[u]);if(u!==me()&&N.names.has(u)&&a.every(Number.isFinite))o.set(u,{x:a[0],z:a[1]})}catch{}}return o};
 function tell(dt){if((dirT-=dt)>0)return;dirT=10;const p=S.player,v=JSON.stringify([p.x,p.z].map(n=>Math.round(n/50)*50));if(v===dir)return;const o=ref('pos/all/'+me());if(!dir)F.onDisconnect(o).remove();dir=v;F.set(o,v).catch(()=>{})}
@@ -99,7 +103,7 @@ function move(q,dt){const L=q.log;if(!L||!L.length)return;const want=clamp((q.ga
 function label(q){if(!q.tag){const c=cv(256,64),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;q.tag=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));q.tag.canvas=c;scene.add(q.tag)}const x=q.tag.canvas.getContext('2d');x.clearRect(0,0,256,64);const G=S.gang&&S.gang(q.uid),F='"Noto Sans Armenian","Noto Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.font=`600 17px ${F}`;let w=G?x.measureText(G.n).width+24:0;x.font=`700 ${G?28:32}px ${F}`;w=Math.min(250,Math.max(w,x.measureText(q.n).width+26));x.fillStyle=G?G.c:'rgba(42,26,29,.8)';x.beginPath();x.roundRect(128-w/2,8,w,48,14);x.fill();x.fillStyle='#fff4e8';x.fillText(q.n,128,G?25:33,236);if(G){x.font=`600 17px ${F}`;x.fillText(G.n,128,46,236)}q.tag.material.map.needsUpdate=true}
 export const relabel=()=>{for(const q of N.players.values())label(q)};
 let wait=1;
-export function update(dt){if(N.state==='none')return;if(N.state==='off'){if((wait-=dt)<0)start();return}if(!N.on)return;if(N.link&&!N.paused){send(dt);tell(dt)}if((saveT-=dt)<0){saveT=8;upload()}for(const f of ticks)f(dt);S.netBlips=[];if(N.attack&&S.time-N.attack.t>45)N.attack=null;
+export function update(dt){beatAt=performance.now();if(N.state==='none')return;if(N.state==='off'){if((wait-=dt)<0)start();return}if(!N.on)return;if(N.link&&!N.paused){send(dt);tell(dt)}if((saveT-=dt)<0){saveT=8;upload()}for(const f of ticks)f(dt);S.netBlips=[];if(N.attack&&S.time-N.attack.t>45)N.attack=null;
   for(const q of N.players.values()){if(S.time-q.at>12||q.bye&&S.time>q.bye){drop(q);continue}const p=q.ped;if(q.owe&&(q.oweT=(q.oweT||0)-dt)<0){q.oweT=.25;flush(q)}q.hot=S.time-(q.hostile??-999)<25;p.angry=q.hot;
     if(q.car){if(!S.cars.includes(q.car))S.cars.push(q.car);p.hide=true}else{move(q,dt);q.y=ground(q.x,q.z,q.ty+.6);if(Math.abs(q.y-q.ty)>3)q.y=q.ty;p.hide=false;const v=q.spd;p.amp=damp(p.amp,v>4?1.25:v>.3?.66:0,10,dt);p.phase+=dt*(v>4?11.5:v*2.5);p.tumble=damp(p.tumble||0,q.mode===9?-1.5:0,8,dt)}
     p.held=q.car?0:q.held;p.mode=q.mode===9?0:q.mode;p.down=0;p.x=q.x;p.y=q.y;p.z=q.z;p.yaw=q.yaw;if(!S.peds.includes(p))S.peds.push(p);const d=Math.hypot(q.x-S.player.x,q.z-S.player.z),k=clamp(d/22,1,3.2);q.tag.visible=d<110;q.tag.position.set(q.x,q.y+(q.car?1.95:2.15)+k*.12,q.z);q.tag.scale.set(1.5*k,.375*k,1);if(!(S.mate&&S.mate(q.uid)))S.netBlips.push({x:q.x,z:q.z,c:q.hot?'#ff2d4d':'#6b3fa0',t:(q.n||'?')[0].toUpperCase()})}}
