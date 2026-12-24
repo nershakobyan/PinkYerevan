@@ -26,6 +26,8 @@ export function stepCar(c,i,DT){
   const t=TYPES[c.type];if(t.bike&&i.hb)i={...i,hb:0,th:0,br:c.spd>.6?Math.max(i.br||0,.75):0};const boost=c.boost||1,rg=c.rg,sn=snowOf(c),flat=c.flat>0?.62:1,dead=power(c),BK=1.12*(1+.1*(rg?rg.b:0)),G=t.grip*1.12*flat*(1+.045*(rg?rg.t:0))*(sn>0?1-.52*sn:1-S.slick*(WET[c.type]||1)),top=t.top*(1+(boost-1)*.55)*(flat<1?.6:1),L=t.wb,a=L*.5,rs=REAR[c.type]??1,gr=c.ground,hb=i.hb&&gr,mine=c===S.car;
   // cornering grip is higher than braking grip, most of all at town speeds, so corners can be taken tight
   const GL=G*(1.3+.35*(1-sstep(10,30,Math.abs(c.spd))));
+  // an empty tank: the car only rolls and brakes
+  if(c.fuel===0&&(i.th>0&&c.spd>-.6||i.br>0&&c.spd<=.5))i={...i,th:0,br:c.spd>.5?i.br:0};
   if(mine){c.thr=i.th>(c.thr||0)?Math.min(i.th,(c.thr||0)+DT*5.5):i.th;if(i.th>0&&i.th!==c.thr)i={...i,th:c.thr}}
   // gearbox: a short lift on each change up, and the revs for the engine sound
   const v0=Math.abs(c.spd),q=v0/top;c.gear??=1;c.shift=Math.max(0,(c.shift||0)-DT);if(c.gear<6&&q>GEARS[c.gear]){c.gear++;c.shift=.13}else if(c.gear>1&&q<GEARS[c.gear-1]*.82)c.gear--;const g0=GEARS[c.gear-1]*.55,rv=clamp((q-g0)/(GEARS[c.gear]-g0));c.rpm=damp(c.rpm||0,Math.max(rv,i.th&&q<.05?.45:0,hb&&i.th?.8:0),c.shift>0?16:9,DT);
@@ -162,7 +164,7 @@ export function smooth(t,draw){const p=S.player,v=S.car,o=[p.x,p.y,p.z,p.yaw],L=
   if(v){p.x=v.x;p.y=v.y;p.z=v.z;p.yaw=v.yaw}else if(p.ma!=null){p.x+=Math.sin(p.ma)*(p.v||0)*t;p.z+=Math.cos(p.ma)*(p.v||0)*t}
   try{draw()}finally{[p.x,p.y,p.z,p.yaw]=o;for(const[c,x,y,z,a,s]of L){c.x=x;c.y=y;c.z=z;c.yaw=a;c.spin=s}}}
 export function step(dt){S.time+=dt;S.immune-=dt;const p=S.player,I=S.input,v=S.car;
-  if(v){const nitro=I.run&&S.nitro>0&&I.th>0;const rg=v.rg;v.boost=(1+.08*(rg?rg.e:0))*(nitro?1.55:1);S.nitro=clamp((S.nitro??1)+(nitro?-dt*.33/(1+.3*(rg?rg.n:0)):dt*.045*(1+.35*(rg?rg.n:0))));S.boosting=nitro;v.chauffeur?v.chauffeur(dt):stepCar(v,I,dt);p.x=v.x;p.z=v.z;p.y=v.y;p.yaw=v.yaw;
+  if(v){const nitro=I.run&&S.nitro>0&&I.th>0&&v.fuel!==0;const rg=v.rg;v.boost=(1+.08*(rg?rg.e:0))*(nitro?1.55:1);S.nitro=clamp((S.nitro??1)+(nitro?-dt*.33/(1+.3*(rg?rg.n:0)):dt*.045*(1+.35*(rg?rg.n:0))));S.boosting=nitro;S.burn&&S.burn(v,dt);v.chauffeur?v.chauffeur(dt):stepCar(v,I,dt);p.x=v.x;p.z=v.z;p.y=v.y;p.yaw=v.yaw;
     if(!v.ground&&v.airT>.25)S.air=v.airT;const sl=Math.abs(v.lat)>4&&v.ground&&Math.abs(v.spd)>7;if(sl){S.drift+=Math.abs(v.lat)*dt*9;S.driftT=.7}else if(S.driftT>0){S.driftT-=dt;if(S.driftT<=0){emit('drift',S.drift);S.drift=0}}}
   else if(p.rag){p.v=0;p.amp=0;p.tumble=0;p.mode=0;I.jump=0;p.down-=dt;stepRag(p,dt);if(p.down<=0||S.hp>0&&p.rag&&p.rag.sleep){p.down=0;p.y=ground(p.x,p.z,p.y+1);p.vx=p.vz=p.vy=0;p.ong=true;drop(p);p.rise=.95}}
   else if(p.rise>0){p.rise-=dt;p.v=0;I.jump=0}

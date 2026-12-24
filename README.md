@@ -32,6 +32,10 @@ After `database.rules.json` changes, paste it into the Rules tab again and publi
 
 `js/story.js` holds the first steps, `js/chapters.js` the five chapters. A chapter is a list of stages; a failed chapter starts again from the stage the player reached. It opens after three finished jobs.
 
+## Fuel
+
+Every car has a tank (`js/fuel.js`, `TANK`: litres, and metres of calm driving). It empties faster at full throttle and with nitro. There are 20 petrol stations, marked F on the map. Most stand close to real ones (Overture Maps), but not on the exact spot and without their names; the rest are invented to fill the gaps. Stop at a pump to fill up. With an empty tank the car rolls to a stop and you can call for fuel. A job never runs the tank dry: the last drops stay until it is over.
+
 ## Billboards
 
 `data/ads.json` lists the adverts (a 2:1 picture each) and the places they hang at: x, z, direction of the street, and the number of the advert, counted from 0. Put a real company there only with its permission.

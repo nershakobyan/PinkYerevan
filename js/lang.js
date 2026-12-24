@@ -1,5 +1,22 @@
 // Languages. English text is the key: tr() looks up a whole line first, then lines with {0} {1} gaps.
-const T=`I have a saved game (Google)|Ունեմ պահված խաղ (Google)|У меня есть сохранённая игра (Google)
+const T=`Fuel|Վառելիք|Топливо
+Low fuel|Վառելիքը վերջանում է|Топливо заканчивается
+Nearest station: {0}|Մոտակա լցակայանը՝ {0}|Ближайшая заправка: {0}
+Out of fuel|Վառելիքը վերջացավ|Топливо кончилось
+Stop and call for help|Կանգնիր և օգնություն կանչիր|Остановись и позови на помощь
+Full tank|Բաքը լիքն է|Полный бак
+Drive safely|Բարի ճանապարհ|Счастливого пути
+Fill up: {0} L, {1}|Լցնել՝ {0} լ, {1}|Заправить: {0} л, {1}
+Filling: {0}%|Լցվում է՝ {0}%|Заправка: {0}%
+Aram has work for you|Արամը քեզ համար գործ ունի|У Арама есть для тебя работа
+Call for fuel: {0}|Վառելիք կանչել՝ {0}|Вызвать топливо: {0}
+Ask Aram for a little fuel|Արամից մի քիչ վառելիք խնդրել|Попросить у Арама немного топлива
+Fuel is on its way|Վառելիքը ճանապարհին է|Топливо уже везут
+Wait by the car|Սպասիր մեքենայի մոտ|Подожди у машины
+Aram brought fuel|Արամը վառելիք բերեց|Арам привёз топливо
+Fill up at the nearest station|Լիցքավորվիր մոտակա լցակայանում|Заправься на ближайшей заправке
+{0}% in the tank. Nearest station: {1}|Բաքում՝ {0}%։ Մոտակա լցակայանը՝ {1}|В баке {0}%. Ближайшая заправка: {1}
+I have a saved game (Google)|Ունեմ պահված խաղ (Google)|У меня есть сохранённая игра (Google)
 No saved game found. Pick a name to start.|Պահված խաղ չգտնվեց։ Ընտրիր անուն ու սկսիր։|Сохранённая игра не найдена. Выбери имя и начинай.
 Could not sign in|Չհաջողվեց մուտք գործել|Не удалось войти
 Google sign-in is not set up yet|Google-ով մուտքը դեռ միացված չէ|Вход через Google ещё не настроен

@@ -5,6 +5,7 @@ import {S} from './sim.js';
 import {PLACES} from './landmarks.js';
 import {env} from './env.js';
 onLang(()=>last=null);
+import {level} from './fuel.js';
 export const $=i=>document.getElementById(i);
 const COL={park:'#1f4a45',water:'#1d5f86',bld:'#2c3c49',tall:'#3a4d5c',road:'#9fb4c2',major:'#f4fbff'},FONT='"Noto Sans Armenian",system-ui,sans-serif';
 export const map={blips:[],route:null,way:null};const bs=.5,HW=1150,own=new Map();let base,spare,at=null,job=null;map.tiles=new Map();
@@ -50,7 +51,7 @@ $('heat').innerHTML='<svg viewBox="0 0 46 14" preserveAspectRatio="none" aria-hi
 // a gauge is a line whose bright part is a dash as long as its value, 0 to 1
 const arc=(id,v)=>{const e=$(id),d=(clamp(v)*100).toFixed(1);if(e.v!==d){e.v=d;e.style.strokeDasharray=d+' 200';e.style.opacity=+d?1:0}};
 let last='',stT=0,shown=null;
-export function hud(dt){const p=S.player,c=S.car;$('spd').hidden=!c;if(c){$('kmh').textContent=Math.round(Math.abs(c.spd)*3.6);{const g=c.spd<-.6?'R':Math.abs(c.spd)<.4?'N':c.gear||1,r=clamp(.08+(c.rpm||0)*.9);if($('gear').textContent!==String(g))$('gear').textContent=g;arc('rev',r);$('spd').classList.toggle('red',r>.84)}arc('nit',S.nitro??1);arc('hp',c.hp/100);const sp=$('spd').classList;sp.toggle('weak',c.hp<35);sp.toggle('boost',!!S.boosting)}
+export function hud(dt){const p=S.player,c=S.car;$('spd').hidden=!c;if(c){$('kmh').textContent=Math.round(Math.abs(c.spd)*3.6);{const g=c.spd<-.6?'R':Math.abs(c.spd)<.4?'N':c.gear||1,r=clamp(.08+(c.rpm||0)*.9);if($('gear').textContent!==String(g))$('gear').textContent=g;arc('rev',r);$('spd').classList.toggle('red',r>.84)}arc('nit',S.nitro??1);arc('hp',c.hp/100);{const f=level(c);arc('ful',f);$('spd').classList.toggle('dry',f<.15)}const sp=$('spd').classList;sp.toggle('weak',c.hp<35);sp.toggle('boost',!!S.boosting)}
   shown??=S.money;shown+=(S.money-shown)*Math.min(1,dt*7);if(Math.abs(S.money-shown)<1)shown=S.money;$('cash').textContent=Math.round(shown).toLocaleString('en-US')+'\u00a0֏';const h=env.hour;$('clock').textContent=`${String(h|0).padStart(2,'0')}:${String(h%1*60|0).padStart(2,'0')}`;
   const n=Math.ceil(S.heat),H=$('heat');[...H.children].forEach((e,i)=>e.classList.toggle('on',i<n));H.hidden=!n;$('hud').classList.toggle('hot',n>0);H.setAttribute('aria-label',`Patrol heat ${n} of 5`);H.classList.toggle('blink',n>0&&!S.seen);$('bust').hidden=!(S.bust>.15);$('bustf').style.width=clamp(S.bust/2.6)*100+'%';
   stT-=dt;if(stT<0){stT=.5;const N=nearestRoad(p.x,p.z,4,30,false),nm=N&&N.d<40&&N.e.nm>=0?W.names[N.e.nm]:null;if(nm&&nm[0]!==last){last=nm[0];$('st1').textContent=street(nm);$('st2').textContent=street(nm)===nm[0]?'':nm[0]}}}

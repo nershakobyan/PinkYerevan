@@ -18,6 +18,7 @@ import * as MK from './market.js';
 import * as HM from './home.js';
 import * as CH from './chapters.js';
 import {lookSheet} from './look.js';
+import * as FU from './fuel.js';
 export const am=BZ.am;const el=(t,x)=>Object.assign(document.createElement(t),{textContent:tr(x)||''});let api;export const initPhone=a=>api=a;
 // fill(ids, title, build): build gets row(title, detail, button, action, disabled). An action that returns 'x' closes the sheet.
 export function fill(k,title,build){const b=$(k+'body');b.dataset.v='';$(k+'title').textContent=title===S.name?title:tr(title);const draw=()=>{$(k+'cash').textContent=am(S.money);b.replaceChildren();build(row,p=>b.append(Object.assign(el('p',p),{className:'note'})))};
@@ -27,6 +28,7 @@ const back=row=>row('Back','','Contacts',()=>{home();return'keep'});
 export function home(){fill('p',S.name||'Phone',(row,note)=>{const st=current();
   const d=row('Aram',st?`Next: ${st.t[0].toLowerCase()+st.t.slice(1)}`:'Everything done. Enjoy the view.','Call',()=>{fx.phone();advice();return'x'});const f=el('i');f.innerHTML=face('aram');d.prepend(f);
   if(S.heat>0){const c=S.car,ok=c&&c.rg&&!S.seen&&Math.abs(c.spd)<2;row('Change your number plates',ok?`They look for the old number. ${save.plates.length?'You have another one with you.':'A new one costs '+am(PL.RANDOM)+'.'}`:S.seen?'Not while they can see you':'Stop first, in your own car','Change',()=>{PL.swapOut(c.rg).then(k=>{if(!k)return;c.num=c.rg.num;api.plate(c);S.hidden=1e3;fx.door()});return'x'},!ok)}
+  if(S.car){const n=FU.nearest();row('Fuel',`${Math.round(FU.level(S.car)*100)}% in the tank. Nearest station: ${FU.metres(n)}`,'Route',routeTo(n.x,n.z))}
   if(NET.N.state!=='none')row('Friends',NET.N.on?SOC.summary():'Not connected','Open',()=>{SOC.friends();return'keep'});if(NET.N.state!=='none')row('Gang',NET.N.on?CL.summary():'Not connected','Open',()=>{CL.sheet();return'keep'});
   {const i=CH.next(),c=CH.CHAPTERS[i];row('Story',CH.summary(),'Route',c?routeTo(c.x,c.z):()=>'x',i<0||!CH.ready())}row('Look','Who you are and what you wear','Change',()=>{lookSheet(home);return'keep'});row('Home',HM.summary(),'Open',()=>{HM.sheet();return'keep'});row('Races',RC.summary(),'Open',()=>{RC.races();return'keep'});
   if(NET.N.state!=='none')row('Number plate market',MK.summary(),'Open',()=>{MK.market();return'keep'});

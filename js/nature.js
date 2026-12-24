@@ -1,6 +1,7 @@
 // 25,000 trees in three steps of detail: full crowns of photographed leaf sprays close by, lighter ones further, baked pictures beyond.
 import * as T from 'three';
 import {W,terrain,rng,TAU,addPost} from './core.js';
+import {forecourt} from './fuel.js';
 import {U} from './env.js';
 import {PH} from './photo.js';
 import {cv,tex,mergeG,tint} from './ground.js';
@@ -67,7 +68,7 @@ export function makeTrees(scene,renderer,q){
   const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:lt,alphaTest:.4});
   const mk=(G,cap,sh)=>G.map((g,k)=>{const l=new T.InstancedMesh(g.leaf,lm,cap),w=new T.InstancedMesh(g.wood,wm[k],cap);l.customDepthMaterial=dm;for(const m of[l,w]){m.castShadow=sh;m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)}l.setColorAt(0,new T.Color());return{l,w}}),hiN=q.lite?16:64,hiR=q.lite?19:42,near=mk(Lo,q.trees,true),full=mk(K,hiN,true);
   const cell=60,grid=new Map(),tileS=700,gk=t=>Math.floor(t.x/cell)*9999+Math.floor(t.z/cell);
-  const add=rows=>{const list=rows.map(plant),tiles=new Map(),out={list,m:[]};for(const t of list){const k=gk(t);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(t);const q=t.k+','+Math.floor(t.x/tileS)+','+Math.floor(t.z/tileS);a=tiles.get(q);if(!a)tiles.set(q,a=[]);a.push(t)}
+  const add=rows=>{const list=rows.filter(q=>!forecourt(q[0]/10,q[1]/10,2)).map(plant),tiles=new Map(),out={list,m:[]};for(const t of list){const k=gk(t);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(t);const q=t.k+','+Math.floor(t.x/tileS)+','+Math.floor(t.z/tileS);a=tiles.get(q);if(!a)tiles.set(q,a=[]);a.push(t)}
     for(const[k,a]of tiles){const f=far[+k[0]],i=new T.InstancedMesh(f.g,f.m,a.length);a.forEach((t,j)=>{Q.setFromAxisAngle(up,t.a);i.setMatrixAt(j,M.compose(V.set(t.x,t.y,t.z),Q,S.setScalar(t.s)));i.setColorAt(j,t.c)});i.computeBoundingSphere();i.receiveShadow=false;scene.add(i);out.m.push(i)}lx=1e9;return out};
   const drop=o=>{for(const t of o.list){const a=grid.get(gk(t)),n=a?a.indexOf(t):-1;if(n>=0)a.splice(n,1)}for(const m of o.m){scene.remove(m);m.dispose()}lx=1e9};
   let lx=1e9,lz=1e9;U.uTreeR.value=q.treeR;const core=add(W.trees);

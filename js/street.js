@@ -1,6 +1,7 @@
 // Life along the pavements, at the real places from OpenStreetMap: traffic lights, drinking fountains (pulpulak), stops, benches,
 // statues, trolleybus wires, and shopfronts by what is really sold there. Signs say the trade, never a real brand.
 import * as T from 'three';
+import {forecourt} from './fuel.js';
 import {W,terrain,rng,clamp,addPost,near,nearestRoad,edgesNear,onRoad,edgeAt,buildingAt,light} from './core.js';
 import {U} from './env.js';
 import {cv,mergeG,tint} from './ground.js';
@@ -30,7 +31,7 @@ function signTex(){const w=1024,h=1280,c=cv(w,h),x=c.getContext('2d'),cw=w/2;for
 export async function makeStreet(scene,bl,lite){
   const D=await(await fetch('data/street.json')).json(),R=rng(91),range=lite?95:210,cap=lite?46:150;
   // ---- things that stand on the ground
-  let ly=null;const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),K={},items=new Map(),C=60,add=(k,x,z,a,r=.3)=>{const y=terrain(x,z),i=Math.floor(x/C)*9999+Math.floor(z/C);let l=items.get(i);if(!l)items.set(i,l=[]);l.push({k,x,z,ly,m:new T.Matrix4().compose(V.set(x,y-.02,z),Q.setFromAxisAngle(UP,a),I)});if(r)addPost(x,z,r)};
+  let ly=null;const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),K={},items=new Map(),C=60,add=(k,x,z,a,r=.3)=>{if(forecourt(x,z))return;const y=terrain(x,z),i=Math.floor(x/C)*9999+Math.floor(z/C);let l=items.get(i);if(!l)items.set(i,l=[]);l.push({k,x,z,ly,m:new T.Matrix4().compose(V.set(x,y-.02,z),Q.setFromAxisAngle(UP,a),I)});if(r)addPost(x,z,r)};
   for(const k in MODEL){const m=K[k]=new T.InstancedMesh(mergeG(MODEL[k]()),mat,cap);m.castShadow=!lite||k==="cafe"||k==="stop";m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)}
   const road=(x,z)=>nearestRoad(x,z,4,60,false),offRoad=(x,z,g=.5)=>!onRoad(x,z,g),busy=(x,z)=>buildingAt(x,z)||Object.values(PLACES).some(p=>(p===PLACES.mother||p===PLACES.square)&&Math.hypot(p[0]-x,p[1]-z)<28);
   // moves a point out of the carriageway to the pavement and says which way the street is
@@ -42,7 +43,7 @@ export async function makeStreet(scene,bl,lite){
   // ---- traffic lights: every street that enters a junction with lights gets one, and traffic obeys it
   const NG=new Map(),nk=(x,z)=>Math.floor(x/30)*9999+Math.floor(z/30);W.nodes.forEach((n,i)=>{n.i=i;if(n.j){const k=nk(n.x,n.z);let a=NG.get(k);if(!a)NG.set(k,a=[]);a.push(n)}});for(const p of[...D.signals,...W.far.signals])for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const n of NG.get(nk(p[0]/10+i*30,p[1]/10+j*30))||[])if(Math.hypot(n.x-p[0]/10,n.z-p[1]/10)<26)n.sig=1;
   for(const n of W.nodes)if(n.sig){let w=0;for(const e of n.e)if(e.c<5&&e.w>w){w=e.w;n.sig=e}if(n.sig===1){n.sig=0;continue}const at=n.i,dir=e=>{const f=e.a===at,p=f?e.p[0]:e.p.at(-1),q=f?e.p[Math.min(1,e.p.length-1)]:e.p.at(-2);return Math.atan2(q[0]-p[0],q[1]-p[1])};const ref=dir(n.sig);n.sig=e=>Math.abs(Math.sin(dir(e)-ref))>.6?1:0}
-  const o={};W.nodes.forEach((n,i)=>{if(!n.sig)return;for(const e of n.e){if(e.c>4||e.f&3||e.len<18||e.o&&e.b!==i)continue;const f=e.b===i;edgeAt(e,f?e.len-n.w/2-3:n.w/2+3,o);const s=f?1:-1,k=e.w/2+.75,x=o.x-o.dz*s*k,z=o.z+o.dx*s*k;if(!offRoad(x,z,.2)||buildingAt(x,z))continue;add('signal',x,z,Math.atan2(-o.dx*s,-o.dz*s),.14);items.get(Math.floor(x/C)*9999+Math.floor(z/C)).at(-1).sg=[n,e]}});
+  const o={};W.nodes.forEach((n,i)=>{if(!n.sig)return;for(const e of n.e){if(e.c>4||e.f&3||e.len<18||e.o&&e.b!==i)continue;const f=e.b===i;edgeAt(e,f?e.len-n.w/2-3:n.w/2+3,o);const s=f?1:-1,k=e.w/2+.75,x=o.x-o.dz*s*k,z=o.z+o.dx*s*k;if(!offRoad(x,z,.2)||buildingAt(x,z)||forecourt(x,z))continue;add('signal',x,z,Math.atan2(-o.dx*s,-o.dz*s),.14);items.get(Math.floor(x/C)*9999+Math.floor(z/C)).at(-1).sg=[n,e]}});
   const lm=new T.InstancedMesh(new T.CircleGeometry(.115,12),new T.MeshBasicMaterial({color:'#fff'}),cap*3);lm.frustumCulled=false;lm.count=0;scene.add(lm);const LC=[['#39e27c','#0d2a18'],['#ffc13a','#33270c'],['#ff3b30','#33100d']].map(a=>a.map((c,i)=>new T.Color(c).multiplyScalar(i?1:1.6)));lm.setColorAt(0,LC[0][0]);
   // ---- trolleybus wires on the streets that really have them
   {const g=[],line=(a,b)=>g.push(...a,...b),H=5.9;for(const w of D.wires){const p=[];for(let i=0;i<w.length;i+=2)p.push([w[i]/10,w[i+1]/10]);let run=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,n=Math.max(1,Math.ceil(L/14)),P=(t,s,h=H)=>{const x=a[0]+dx*L*t-dz*s,z=a[1]+dz*L*t+dx*s;return[x,terrain(x,z)+h,z]};
