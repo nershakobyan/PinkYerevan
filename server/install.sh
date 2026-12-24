@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs or updates the online server of "Yerevan: The Return" on Ubuntu 22.04 or 24.04.
 #   curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash
-# It adds: /opt/yerevan (program), /var/lib/yerevan (players' data), /etc/yerevan (settings),
+# It adds: PostgreSQL with the database "yerevan", /opt/yerevan (program), /var/lib/yerevan (journal and backups), /etc/yerevan (settings),
 # the user "yerevan", the services yerevan and yerevan-web, and the command "yerevan".
 # Everything runs inside main, so a download that breaks off half way does nothing.
 main(){
@@ -33,6 +33,12 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq; apt-get install -y -qq git curl ca-certificates xz-utils openssl >/dev/null
 id yerevan >/dev/null 2>&1 || useradd --system --home /var/lib/yerevan --shell /usr/sbin/nologin yerevan
 mkdir -p /opt/yerevan /etc/yerevan
+# the database. Only programs on this server that run as the user "yerevan" can open it, so it needs no password
+command -v psql >/dev/null && [ -d /etc/postgresql ] || apt-get install -y -qq postgresql >/dev/null
+systemctl enable -q postgresql; systemctl start postgresql
+for i in $(seq 30); do runuser -u postgres -- psql -Atqc 'select 1' >/dev/null 2>&1 && break; sleep 1; [ "$i" -lt 30 ] || stop "the database did not start"; done
+[ "$(runuser -u postgres -- psql -Atqc "select 1 from pg_roles where rolname='yerevan'")" = 1 ] || runuser -u postgres -- createuser yerevan
+[ "$(runuser -u postgres -- psql -Atqc "select 1 from pg_database where datname='yerevan'")" = 1 ] || runuser -u postgres -- createdb -O yerevan -E UTF8 -T template0 yerevan
 install -d -o yerevan -g yerevan -m 700 /var/lib/yerevan /var/lib/yerevan/data /var/lib/yerevan/web
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 if [ "$(/opt/yerevan/node/bin/node -v 2>/dev/null)" != "v$NODE" ]; then
@@ -117,11 +123,11 @@ LimitNOFILE=16384'
 cat > /etc/systemd/system/yerevan.service <<U
 [Unit]
 Description=Yerevan: The Return, online server
-After=network-online.target
-Wants=network-online.target
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
 [Service]
 WorkingDirectory=/opt/yerevan/app/server
-Environment=NODE_ENV=production PORT=$PORT DATA=/var/lib/yerevan/data
+Environment=NODE_ENV=production PORT=$PORT DATA=/var/lib/yerevan/data PGHOST=/var/run/postgresql PGUSER=yerevan PGDATABASE=yerevan
 ExecStart=/opt/yerevan/node/bin/node --max-old-space-size=1200 server.js
 $SAFE
 [Install]
@@ -143,15 +149,18 @@ WantedBy=multi-user.target
 U
 cat > /usr/local/bin/yerevan <<'Y'
 #!/bin/bash
-# yerevan status | import | update | logs | backups
+# yerevan status | players | db | import | update | logs | backups
+db(){ cd /; runuser -u yerevan -- psql -h /var/run/postgresql yerevan "$@"; }
 H=$(cat /etc/yerevan/host)
 case "${1:-status}" in
-  status) systemctl is-active yerevan yerevan-web | paste -sd' ' | sed 's/^/services: /'; curl -fsS --max-time 10 "https://$H/health" && echo || echo "https://$H does not answer yet"; du -sh /var/lib/yerevan/data | cut -f1 | sed 's/^/data: /';;
+  status) systemctl is-active yerevan yerevan-web | paste -sd' ' | sed 's/^/services: /'; curl -fsS --max-time 10 "https://$H/health" && echo || echo "https://$H does not answer yet"; db -Atc "select 'database: '||pg_size_pretty(pg_database_size('yerevan'))||', '||count(*)||' rows' from data";;
+  players) db -c "select name, money, last_save::timestamp(0) from players order by last_save desc limit ${2:-50}";;
+  db) shift; db "$@";;
   import) K=$(openssl rand -hex 24); (umask 077; echo "$K" > /var/lib/yerevan/data/import.key); chown yerevan:yerevan /var/lib/yerevan/data/import.key; printf '\nOpen this link on your computer and choose the file from Firebase.\nIt works once, for 24 hours. Do not share it.\n\nhttps://%s/import#%s\n\n' "$H" "$K";;
   update) curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash;;
   logs) journalctl -u yerevan -u yerevan-web -n "${2:-60}" --no-pager;;
   backups) ls -lh /var/lib/yerevan/data/backups;;
-  *) echo "yerevan status | import | update | logs | backups";;
+  *) echo "yerevan status | players | db | import | update | logs | backups";;
 esac
 Y
 chmod 755 /usr/local/bin/yerevan

@@ -8,6 +8,10 @@ Install or update on Ubuntu, as root:
 
     curl -fsSL https://raw.githubusercontent.com/nershakobyan/PinkYerevan/main/server/install.sh | bash
 
-Then `yerevan status`, `yerevan import` (bring data from Firebase), `yerevan update`, `yerevan logs`, `yerevan backups`.
+Then `yerevan status`, `yerevan players`, `yerevan db` (opens the database), `yerevan import` (bring data from Firebase or a backup), `yerevan update`, `yerevan logs`, `yerevan backups`.
 
-Data is in `/var/lib/yerevan/data`: `db.json`, `journal.txt` (changes since then) and 14 daily backups. Restore: stop the service, put an unpacked backup in place of `db.json`, delete `journal.txt`, start it again.
+## Data
+
+Everything is in the PostgreSQL database `yerevan`, in the table `data` (kind, id, value). The views `players`, `plates`, `gangs`, `businesses` and `records` are easier to read. The server works from memory and writes changes to the database about once a second. Until then they are in `/var/lib/yerevan/data/journal-*.txt`, which is read again after a crash. Change data only while the service `yerevan` is stopped.
+
+14 daily backups are in `/var/lib/yerevan/data/backups`. Restore: unpack one with `gunzip`, type `yerevan import` and choose the unpacked file.

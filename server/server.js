@@ -6,7 +6,7 @@ import {get,put,split,clean,pick,hash} from './tree.js';
 import {Rules} from './rules.js';import {Store,LIVE} from './store.js';import {verify} from './auth.js';
 const E=process.env,PORT=+E.PORT||8080,DIR=E.DATA||'./data',PROJECT=E.PROJECT||'pink-stone-yerevan',TEST=E.YEREVAN_TEST==='1',HERE=import.meta.dirname;
 const RULES=JSON.parse(fs.readFileSync(E.RULES||path.join(HERE,'../database.rules.json'),'utf8')),rules=new Rules(RULES);
-const store=new Store(DIR);let root=store.load();
+const store=new Store(DIR);let root=await store.load();store.backup();let moving=false;
 const MAXMSG=400000,MAXBUF=6e6,PERIP=TEST?1000:30,ALL=1500;
 
 // ---- who listens where
@@ -25,7 +25,7 @@ function notify(old,paths){const once=new Set();
 function commit(changes,auth,free){ // changes: [path, clean value]. True when it was allowed and done
   let next=root;for(const[p,v]of changes)next=put(next,p,v);
   if(!free&&!rules.write(root,next,changes.map(c=>c[0]),auth,commit.now))return false;
-  const old=root;store.add(changes);root=next;notify(old,changes.map(c=>c[0]));return true}
+  if(moving)return false;const old=root;store.add(changes,next);root=next;notify(old,changes.map(c=>c[0]));return true}
 
 // ---- one player's connection
 const all=new Set(),ips=new Map();
@@ -79,7 +79,7 @@ const tick=setInterval(()=>{const now=Date.now();for(const c of all){
   if(c.exp&&now>c.exp+6e4){c.exp=0;c.auth=null;c.send({t:'d',d:{a:'ac',b:{s:'expired_token',d:'Sign-in has expired'}}});continue}
   // someone put out of a gang stops hearing its chat
   if(c.auth)for(const[id,l]of c.listens)if(!rules.read(root,l.path,c.auth,now)){leave(l);c.listens.delete(id);c.send({t:'d',d:{a:'c',b:l.q?{p:l.p,q:[l.q]}:{p:l.p}}})}}},25000);
-const disk=setInterval(()=>store.sync(),1000),full=setInterval(()=>{if(store.lines)store.save(root);else store.backup()},18e5);
+const disk=setInterval(()=>store.tick().catch(e=>console.error('store',e.message)),1000),full=setInterval(()=>store.backup(),18e5);
 
 // ---- web: a health check, and one page that takes the export from Firebase
 const KEY=path.join(DIR,'import.key'),PAGE=path.join(HERE,'import.html');
@@ -87,13 +87,14 @@ const keyOk=k=>{try{const s=fs.statSync(KEY),w=fs.readFileSync(KEY,'utf8').trim(
 const body=(q,max)=>new Promise((ok,bad)=>{let n=0;const c=[];q.on('data',d=>{n+=d.length;if(n>max){bad(Error('too big'));q.destroy()}else c.push(d)});q.on('end',()=>ok(Buffer.concat(c).toString('utf8')));q.on('error',bad)});
 const server=http.createServer(async(q,r)=>{const u=q.url.split('?')[0],say=(c,o)=>{r.writeHead(c,{'content-type':'application/json','cache-control':'no-store'});r.end(JSON.stringify(o))};
   try{
-    if(u==='/health'&&q.method==='GET')return say(200,{ok:true,game:'yerevan',connections:all.size,online:Object.keys(get(root,['on'])||{}).length,saves:Object.keys(get(root,['save'])||{}).length,up:Math.round(process.uptime())});
+    if(u==='/health'&&q.method==='GET')return say(200,{ok:true,game:'yerevan',connections:all.size,online:Object.keys(get(root,['on'])||{}).length,saves:Object.keys(get(root,['save'])||{}).length,database:!store.down,up:Math.round(process.uptime())});
     if(u==='/import'&&q.method==='GET'){r.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-frame-options':'DENY'});return r.end(fs.readFileSync(PAGE))}
     if(u==='/import'&&q.method==='POST'){if(!keyOk(q.headers['x-key']))return say(403,{error:'key'});let d;try{d=JSON.parse(await body(q,6e8/2))}catch{return say(400,{error:'file'})}
       if(!d||typeof d!=='object'||Array.isArray(d))return say(400,{error:'file'});const known=Object.keys(d).filter(k=>Object.hasOwn(RULES.rules,k));if(!known.length)return say(400,{error:'other'});
       let tree;try{tree=Object.fromEntries(known.filter(k=>!LIVE.has(k)).map(k=>[k,clean(d[k],Date.now())]).filter(x=>x[1]!==undefined))}catch{return say(400,{error:'file'})}
-      store.save(root);store.backup(true); // keep what was here before
-      const old=root,n={...tree};for(const k of LIVE)if(root&&root[k])n[k]=root[k];root=n;store.save(root);fs.unlinkSync(KEY);
+      store.backup(true); // keep what was here before
+      const n={...tree};let old;moving=true;try{await store.swap(Object.keys(tree).length?tree:undefined);old=root;for(const k of LIVE)if(root&&root[k])n[k]=root[k];root=store.root=n}finally{moving=false}
+      fs.unlinkSync(KEY);
       notify(old,Object.keys({...old,...n}).map(k=>[k]));console.log('imported',known.join(' '));
       return say(200,{ok:true,saves:Object.keys(tree.save||{}).length,plates:Object.keys(tree.plates||{}).length,gangs:Object.keys(tree.gang||{}).length,places:Object.keys(tree.biz||{}).length})}
     if(TEST&&q.method==='PUT'){const p=split(u.replace(/\.json$/,''));commit([[p,clean(JSON.parse(await body(q,1e6)),Date.now())]],null,true);return say(200,{})}
@@ -105,5 +106,5 @@ server.on('upgrade',(q,s,h)=>{s.on('error',()=>{});const ip=String(q.headers['x-
   if(!q.url.startsWith('/.ws')||n>=PERIP||all.size>=ALL){s.end(`HTTP/1.1 ${q.url.startsWith('/.ws')?'503 Busy':'404 Not Found'}\r\nConnection: close\r\n\r\n`);return}
   wss.handleUpgrade(q,s,h,ws=>{ips.set(ip,(ips.get(ip)||0)+1);new Client(ws,ip,q.headers.host||'')})});
 server.listen(PORT,E.HOST||'127.0.0.1',()=>console.log(`ready on ${PORT}${TEST?' TEST MODE':''}`));
-let ending=false;const end=()=>{if(ending)return;ending=true;clearInterval(tick);clearInterval(disk);clearInterval(full);try{store.save(root)}catch(e){console.error('save',e.message)}for(const c of all)c.ws.close(1001);server.close();setTimeout(()=>process.exit(0),400)};
+let ending=false;const end=()=>{if(ending)return;ending=true;clearInterval(tick);clearInterval(disk);clearInterval(full);for(const c of all)c.ws.close(1001);server.close();setTimeout(()=>process.exit(1),9000).unref();setTimeout(()=>store.close().catch(e=>console.error('close',e.message)).finally(()=>process.exit(0)),300)};
 process.on('SIGTERM',end);process.on('SIGINT',end);

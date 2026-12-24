@@ -6,12 +6,13 @@ export function put(n,path,v,i=0){
   if(i===path.length)return v;const k=path[i],o=typeof n==='object'?n:undefined,was=o&&Object.hasOwn(o,k)?o[k]:undefined,now=put(was,path,v,i+1);
   if(now===was)return n;const c={...o};if(now===undefined)delete c[k];else c[k]=now;for(const _ in c)return c;return undefined}
 export const split=p=>{if(typeof p!=='string'||p.length>2000)throw Error('path');const a=p.split('/').filter(Boolean);if(a.length>32||!a.every(goodKey))throw Error('path');return a};
-const goodKey=k=>k!=='__proto__'&&k.length>0&&k.length<=768&&!/[.#$[\]\x00-\x1f\x7f]/.test(k);
+const goodKey=k=>k!=='__proto__'&&k.isWellFormed()&&k.length>0&&k.length<=768&&!/[.#$[\]\x00-\x1f\x7f]/.test(k);
 // what a client sent -> a clean node. was = the value there now, for counters
 export function clean(v,now,was,depth=0){
   if(v===null||v===undefined)return undefined;
   if(typeof v==='number'){if(!Number.isFinite(v))throw Error('number');return v}
-  if(typeof v==='string'||typeof v==='boolean')return v;
+  if(typeof v==='string')return v.toWellFormed().replaceAll('\0',''); // half characters and zero bytes cannot be stored
+  if(typeof v==='boolean')return v;
   if(typeof v!=='object'||depth>32)throw Error('value');
   if(Object.hasOwn(v,'.sv')){if(v['.sv']==='timestamp')return now;const d=v['.sv']&&v['.sv'].increment;if(typeof d==='number'&&Number.isFinite(d))return(typeof was==='number'?was:0)+d;throw Error('value')}
   if(Object.hasOwn(v,'.value'))return clean(v['.value'],now,was,depth+1);
