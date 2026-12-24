@@ -40,8 +40,10 @@ export async function signOut(){try{await upload();N.paused=true;await AU.signOu
 let sent='',saveT=5,busy=false;
 export async function upload(){if(!N.on||N.paused||busy)return;const v=pack();if(v===sent)return;busy=true;try{const t=Math.round(now());pending=save.pt=t;save.uid=me();persist();await F.set(ref('save/'+me()),{v,t});sent=v;save.sv=t;save.uid=me();persist()}catch(e){console.warn('save',e.message)}finally{busy=false}}
 let pending=0;
-async function sync(){const r=await fetchSave(me());if(r&&(save.uid!==me()||save.sv!==r.t&&save.pt!==r.t)){N.paused=true;await take(me(),r);return false}
-  F.onValue(ref('save/'+me()),s=>{const r=s.val();if(!r||N.paused||r.t===save.sv||r.t===pending)return;N.paused=true;toast('Your game is open on another device','Reload this page to play here',9)});return true}
+async function sync(){const r=await fetchSave(me());
+  // a copy older than the one this device has already seen (the server came back from a backup) must not replace newer progress
+  const older=r&&save.uid===me()&&save.sv>r.t;if(older)sent='';if(r&&!older&&(save.uid!==me()||save.sv!==r.t&&save.pt!==r.t)){N.paused=true;await take(me(),r);return false}
+  F.onValue(ref('save/'+me()),s=>{const r=s.val();if(!r||N.paused||r.t<=save.sv||r.t===pending)return;N.paused=true;toast('Your game is open on another device','Reload this page to play here',9)});return true}
 async function start(){N.state='wait';try{await prepare();N.uid=(au.currentUser||(await AU.signInAnonymously(au)).user).uid;let ok=true;try{ok=await sync()}catch(e){console.warn('save',e.message)}if(!ok)return;const d=F;F.onValue(ref('.info/serverTimeOffset'),s=>off=s.val()||0);
     F.onValue(ref('.info/connected'),s=>{const c=s.val()===true;if(c){F.onDisconnect(ref('on/'+me())).remove();F.set(ref('on/'+me()),S.name||'Player');cellNow=null;dir='';dirT=0}else if(N.on&&!away)toast('Connection lost','Trying again');N.link=c});
     F.onValue(ref('on'),s=>{N.names=new Map(Object.entries(s.val()||{}))});F.onChildAdded(ref('hits/'+me()),s=>{const h=s.val();F.remove(s.ref);gotHit(h)});
