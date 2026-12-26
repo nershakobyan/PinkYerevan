@@ -211,7 +211,7 @@ def write(path,lods,meta):
             e['p']=put('H',[round((o['p'][i]-lo[i%3])/sc[i%3]*65535) for i in range(n*3)])
             e['nm']=put('b',[round(clamp(v,-1,1)*127) for v in o['n']])
             if key in('dark','chrome'):e['c']=put('B',o['c'])
-            if key in('front','rear'):e['u']=put('f',o['u'])
+            if key in('front','rear') or key=='paint' and meta.get('skin'):e['u']=put('f',o['u'])
             e['ix']=put('I' if n>65535 else 'H',o['ix']);e['w']=4 if n>65535 else 2;H[key]=e
     hb=json.dumps(head,separators=(',',':')).encode();hb+=b' '*((4-len(hb)%4)%4)
     os.makedirs(os.path.dirname(path),exist_ok=True)

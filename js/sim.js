@@ -16,10 +16,10 @@ export function impact(c,nx,nz,px,pz,dv){ // damage + feel
   if(dv>4){const k=toughness(c);c.hp=Math.max(0,c.hp-(dv*.85+Math.max(0,dv-9)*.7)*k);wound(c,px,pz,p*k);emit('dent',c,nx,nz,px,pz,p*k)}}
 // Tyres: side force grows with slip angle, peaks, then lets go gently.
 // share of the engine that goes to the back wheels: 1 slides its tail, 0 pulls from the front, between is four-wheel drive
-const REAR={sevan:1,garni:1,nairi:1,lori:1,arpa:1,kond:0,hrazdan:0,aragats:.5,zvart:.62,masis:1,syunik:.55,dilijan:1,kayts:.45};
-const WET={aragats:.55,syunik:.6,kayts:1.3};
+const REAR={sevan:1,gyumri:1,vanadzor:0,khustup:.5,garni:1,nairi:1,lori:1,arpa:1,kond:0,hrazdan:0,aragats:.5,zvart:.62,masis:1,syunik:.55,dilijan:1,kayts:.45};
+const WET={aragats:.55,khustup:.6,syunik:.6,kayts:1.3};
 // snow on the road, 0 to 1: how much each car feels it. Four driven wheels help, a motorbike suffers
-const snowOf=c=>S.snow*({aragats:.68,syunik:.7,zvart:.95,kayts:1.08}[c.type]||1);
+const snowOf=c=>S.snow*({aragats:.68,khustup:.7,syunik:.7,zvart:.95,kayts:1.08}[c.type]||1);
 const tyre=(a,B)=>Math.sin(1.35*Math.atan(B*a)),GEARS=[0,.13,.24,.37,.53,.73,1.02];
 export function stepCar(c,i,DT){
   // a rider who hits something hard goes down with the bike for a moment
@@ -100,7 +100,7 @@ function stepLane(c,dt,all){const t=TYPES[c.type];c.t0=(c.t0||0)-dt;if(c.t0<0){c
   c.vx=Math.sin(c.yaw)*c.v;c.vz=Math.cos(c.yaw)*c.v;c.x+=c.vx*dt;c.z+=c.vz*dt;c.spin+=c.v/t.wr*dt;c.spd=c.v;settle(c,t,dt);
   if(c.s>=c.e.len){if(!c.next)chooseNext(c);if(!c.next){c.gone=true;return}c.s-=c.e.len;c.e=c.next.e;c.dir=c.next.dir;chooseNext(c)}}
 function spawnTraffic(front){const p=S.player,a=Math.random()*TAU,r=front?30+Math.random()*150:125+Math.random()*110,N=nearestRoad(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r,3,50);if(!N||N.e.len<14||N.e.f&2)return;const d=Math.hypot(N.x-p.x,N.z-p.z);if(d<(front?26:100))return;
-  const type=pick(['sevan','sevan','sevan','kond','hrazdan','hrazdan','garni','nairi','nairi','aragats','lori','arpa','masis','masis','syunik','dilijan','kayts']),c=newCar(type,N.x,N.z,0,{ai:'lane',e:N.e,dir:N.e.o?1:Math.random()<.5?1:-1,ln:Math.random()<.5?0:1,mood:.8+Math.random()*.4,v:8,lim:8});if(type==='hrazdan'&&Math.random()<.65){c.taxi=true;c.color='#f0b429'}
+  const type=pick(['sevan','sevan','sevan','gyumri','gyumri','kond','kond','hrazdan','hrazdan','vanadzor','khustup','garni','nairi','nairi','aragats','lori','arpa','masis','masis','syunik','dilijan','kayts']),c=newCar(type,N.x,N.z,0,{ai:'lane',e:N.e,dir:N.e.o?1:Math.random()<.5?1:-1,ln:Math.random()<.5?0:1,mood:.8+Math.random()*.4,v:8,lim:8});if(type==='hrazdan'&&Math.random()<.65){c.taxi=true;c.color='#f0b429'}
   c.s=c.dir>0?N.s:N.e.len-N.s;chooseNext(c);lanePt(c,c.s,P);c.x=P.x;c.z=P.z;c.yaw=Math.atan2(P.dx,P.dz);c.y=ground(c.x,c.z,N.e.f&1?N.e.y(N.s)+1:terrain(c.x,c.z)+1);for(const o of S.cars)if(Math.hypot(o.x-c.x,o.z-c.z)<11)return;S.cars.push(c)}
 // ---- drivers that chase or race with the same physics as the player
 export function drive(c,tx,tz,top,dt){const dx=tx-c.x,dz=tz-c.z,df=wrap(Math.atan2(dx,dz)-c.yaw),sp=c.spd,i={th:0,br:0,st:clamp(df*2.1,-1,1),hb:0};
@@ -150,8 +150,8 @@ function stepPed(q,dt){if(q.net)return;const p=S.player;if(q.gone||q.hide)return
   stepWalk(q,dt,S.cars);q.y=terrain(q.x,q.z)}
 // ---- parked cars, streamed around the player
 const pg=new Map(),PC=120;let act=new Set();
-export function initParked(E=W.edges.filter(e=>e.tk==='c')){const r=rng(77),o={},out=[];for(const e of E){const pk=e.pk||0;if(e.c<3&&!(pk&3)||e.c>4||e.f||e.len<26||pk===4)continue;const wide=e.c<3?.55:-.75;const m0=W.nodes[e.a].w/2+10,m1=W.nodes[e.b].w/2+10;for(let s=m0;s<e.len-m1;s+=6)for(const sd of[1,-1]){if(e.c===4&&(e.w<6||e.w<7.6&&sd<0))continue;if(r()>(pk?(pk&(sd>0?2:1)?.72:0):.3))continue;edgeAt(e,s,o);const k=sd*(e.w/2+wide),t=pick(['sevan','sevan','hrazdan','nairi','kond','garni','nairi','aragats','lori','arpa','masis','masis','syunik','kayts'],()=>r()*(r()<.12?1:.9)),x=o.x-o.dz*k,z=o.z+o.dx*k,c={ai:'parked',type:t,x,z,yaw:Math.atan2(o.dx*sd,o.dz*sd),color:pick(TYPES[t].colors,r)};const q=Math.floor(x/PC)*9999+Math.floor(z/PC);let a=pg.get(q);if(!a)pg.set(q,a=[]);a.push(c);out.push([a,c])}}return out}
-export const addParked=(l,seed)=>{const r=rng(seed),out=[];for(const[x,z,yaw]of l){const type=pick(['sevan','sevan','hrazdan','nairi','kond','garni','nairi','lori','masis','masis','syunik','kayts'],r),c={ai:'parked',type,x,z,yaw,color:pick(TYPES[type].colors,r)},q=Math.floor(x/PC)*9999+Math.floor(z/PC);let a=pg.get(q);if(!a)pg.set(q,a=[]);a.push(c);out.push([a,c])}return out};
+export function initParked(E=W.edges.filter(e=>e.tk==='c')){const r=rng(77),o={},out=[];for(const e of E){const pk=e.pk||0;if(e.c<3&&!(pk&3)||e.c>4||e.f||e.len<26||pk===4)continue;const wide=e.c<3?.55:-.75;const m0=W.nodes[e.a].w/2+10,m1=W.nodes[e.b].w/2+10;for(let s=m0;s<e.len-m1;s+=6)for(const sd of[1,-1]){if(e.c===4&&(e.w<6||e.w<7.6&&sd<0))continue;if(r()>(pk?(pk&(sd>0?2:1)?.72:0):.3))continue;edgeAt(e,s,o);const k=sd*(e.w/2+wide),t=pick(['sevan','sevan','gyumri','hrazdan','nairi','kond','garni','vanadzor','khustup','nairi','aragats','lori','arpa','masis','masis','syunik','kayts'],()=>r()*(r()<.12?1:.9)),x=o.x-o.dz*k,z=o.z+o.dx*k,c={ai:'parked',type:t,x,z,yaw:Math.atan2(o.dx*sd,o.dz*sd),color:pick(TYPES[t].colors,r)};const q=Math.floor(x/PC)*9999+Math.floor(z/PC);let a=pg.get(q);if(!a)pg.set(q,a=[]);a.push(c);out.push([a,c])}}return out}
+export const addParked=(l,seed)=>{const r=rng(seed),out=[];for(const[x,z,yaw]of l){const type=pick(['sevan','sevan','gyumri','hrazdan','nairi','kond','garni','vanadzor','khustup','nairi','lori','masis','masis','syunik','kayts'],r),c={ai:'parked',type,x,z,yaw,color:pick(TYPES[type].colors,r)},q=Math.floor(x/PC)*9999+Math.floor(z/PC);let a=pg.get(q);if(!a)pg.set(q,a=[]);a.push(c);out.push([a,c])}return out};
 export const dropParked=l=>{for(const[a,c]of l){const n=a.indexOf(c);if(n>=0)a.splice(n,1)}};
 function streamParked(){const p=S.player,R=S.parkR||170;for(let i=Math.floor((p.x-R)/PC);i<=Math.floor((p.x+R)/PC);i++)for(let j=Math.floor((p.z-R)/PC);j<=Math.floor((p.z+R)/PC);j++){const a=pg.get(i*9999+j);if(a)for(const q of a)if(!q.used&&!act.has(q)&&Math.hypot(q.x-p.x,q.z-p.z)<R){if(S.cars.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<5))continue;act.add(q);const c=newCar(q.type,q.x,q.z,q.yaw,{ai:'parked',still:true,lights:false,color:q.color,src:q});settle(c,TYPES[c.type],.016);c.y=c.gy;S.cars.push(c)}}}
 // ---- main step

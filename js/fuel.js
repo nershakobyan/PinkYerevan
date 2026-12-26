@@ -16,7 +16,7 @@ export const STATIONS=AT.map(([x,z,a])=>({x,z,a}));
 export const forecourt=(x,z,m=0)=>!!plotAt(x,z,m)||AT.some(([X,Z,a])=>{const dx=x-X,dz=z-Z;if(Math.abs(dx)>18||Math.abs(dz)>18)return false;const c=Math.cos(a),s=Math.sin(a),p=dx*c-dz*s,q=dx*s+dz*c;return Math.abs(p)<11.5+m&&q>-8.5-m&&q<8.6+m});
 export const forecourts=AT.map(([x,z,a])=>[[-12,-9],[12,-9],[12,9],[-12,9]].map(([p,q])=>[x+p*Math.cos(a)+q*Math.sin(a),z-p*Math.sin(a)+q*Math.cos(a)])).concat(PLOTS.map(q=>outline(q)));
 // litres in the tank and how many metres of calm driving they last
-const TANK={sevan:[43,15e3],kond:[40,17e3],garni:[90,16e3],hrazdan:[40,25e3],aragats:[90,14e3],nairi:[70,14e3],lori:[75,16e3],arpa:[75,12e3],zvart:[90,1e4],masis:[65,14e3],syunik:[76,14e3],dilijan:[50,14e3],kayts:[17,14e3]};
+const TANK={sevan:[43,15e3],gyumri:[39,14e3],vanadzor:[55,17e3],khustup:[70,13e3],kond:[40,17e3],garni:[90,16e3],hrazdan:[40,25e3],aragats:[90,14e3],nairi:[70,14e3],lori:[75,16e3],arpa:[75,12e3],zvart:[90,1e4],masis:[65,14e3],syunik:[76,14e3],dilijan:[50,14e3],kayts:[17,14e3]};
 const PRICE=10,CALL=300,LOW=.15,tank=c=>(TANK[c.type]||[55,14e3])[0];
 const load=c=>{if(c.fuel>=0)return c.fuel;const t=tank(c),f=c.rg?c.rg.f:t*(.35+Math.random()*.5);return c.fuel=typeof f==='number'&&f>=0&&f<=t?f:t};
 export const level=c=>clamp(load(c)/tank(c));

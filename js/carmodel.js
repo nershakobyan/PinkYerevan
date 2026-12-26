@@ -10,4 +10,6 @@ export const loadModels=names=>Promise.all(names.map(async name=>{try{
     if(e.c!=null){const C=new Uint8Array(b,at+e.c,n),c=new Float32Array(n);for(let i=0;i<n;i+=3){col.setRGB(C[i]/255,C[i+1]/255,C[i+2]/255,T.SRGBColorSpace);c[i]=col.r;c[i+1]=col.g;c[i+2]=col.b}g.setAttribute('color',new T.BufferAttribute(c,3))}
     if(e.u!=null)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(b,at+e.u,e.n*2).slice(),2));
     g.setIndex(new T.BufferAttribute(e.w===4?new Uint32Array(b,at+e.ix,e.k).slice():new Uint32Array(new Uint16Array(b,at+e.ix,e.k)),1));o[k]=g}}
+  // a car painted with pictures: its colours, and what each spot is (red paint, green roughness, blue metal)
+  if(H.skin)M.tex=(await Promise.all(['skin','mask'].map(k=>new T.TextureLoader().loadAsync(`data/cars/${name}-${k}.webp`)))).map((t,i)=>{if(!i)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t});
   MODELS[name]=M}catch(e){console.warn('car model',name,e)}}));
