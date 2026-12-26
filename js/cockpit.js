@@ -23,7 +23,7 @@ function build(c){const s=TYPES[c.type],g=new T.Group(),P=[],k=s.cab,face=STYLE[
     // forearms and gloves on the handlebars
     for(const x of[-1,1]){P.push(rod([x*.32,1.08,.0],[x*.35,.965,.32],.052,.04,'#1f2226',12));const h=new T.SphereGeometry(.055,14,10);h.scale(1,.8,1.15);P.push(tint(h.translate(x*.35,.955,.37),'#101113'));P.push(rod([x*.2,.95,.4],[x*.45,.945,.36],.016,.016,'#0c0d0e'));}
     }
-  else{const by=k.by,hh=k.hh,bw=k.bw,tw=k.tw,zc=k.zc,zh=k.zh,open=s.open,van=k.hh>2,ez=Math.min((k.dz??-.2)-.04,zh-.2),ey=van?hh-.5:Math.max(by+.24,hh-(s.L>5&&s.face==='pick'?.2:.12)),zd=Math.min(zc-.3,ez+.68),hx=.36,fl=s.sill+.02;o.eye=[hx,ey,ez];o.look=-.1;
+  else{const by=k.by,hh=k.hh,bw=k.bw,tw=k.tw,zc=k.zc,zh=k.zh,open=s.open,van=k.hh>2,ez=Math.min((k.dz??-.2)-.04,zh-.2),ey=van?hh-.5:Math.min(hh-.09,Math.max(by+.24,hh-(s.L>5&&s.face==='pick'?.2:.12))),zd=Math.min(zc-.3,ez+.68),hx=.36,fl=s.sill+.02;o.eye=[hx,ey,ez];o.look=-.1;
     // dashboard: a soft top that rises towards the driver, a face below it, a console between the seats
     const top=Math.max(by+.03,ey-.37),A=[[-bw,top-.03,zc+.06],[bw,top-.03,zc+.06],[bw,top,zd+.05],[-bw,top,zd+.05]];P.push(quad(...A,D),quad([-bw,top,zd+.05],[bw,top,zd+.05],[bw,top-.05,zd],[-bw,top-.05,zd],D),quad([-bw,top-.05,zd],[bw,top-.05,zd],[bw,top-.2,zd+.02],[-bw,top-.2,zd+.02],L),box(bw*2,.35,.2,0,top-.4,zd+.14,D),box(bw*1.96,.012,.012,0,top-.055,zd-.004,AC));
     P.push(box(.44,.025,.2,hx,top+.118,zd+.15,D,-.05),box(.025,.13,.2,hx-.21,top+.045,zd+.09,D),box(.025,.13,.2,hx+.21,top+.045,zd+.09,D),box(.42,.15,.02,hx,top+.03,zd+.06,'#0b0c0d',.2));o.dial=[.39,.146,hx,top+.032,zd+.046,-.2];

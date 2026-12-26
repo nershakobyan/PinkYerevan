@@ -9,7 +9,7 @@ const KIND=[{R:.6},{R:.66,n:6,w0:.12,w1:.085,dish:.1,c:'#cfd3d5',k:'#8d9194'},{R
 // phones get the same wheel turned from half as many slices
 let LO=1;const lathe=(p,c,n=44)=>{const g=new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),Math.round(n*LO));g.rotateZ(-Math.PI/2);return tint(g,c)};
 const cyl=(r,w,x,c,n=28,r2=r)=>{const g=new T.CylinderGeometry(r2,r,w,Math.round(n*LO));g.rotateZ(-Math.PI/2);g.translate(x,0,0);return tint(g,c)};
-function tyre(R){ // from the inner bead, over the tread, to the outer bead
+export function tyre(R,lite){if(lite!==undefined)LO=lite?.5:1; // from the inner bead, over the tread, to the outer bead
   const side=[[R-.015,.4],[R+.012,.455],[R+.05,.49],[R+.09,.5],[lerpN(R,1,.5),.535],[lerpN(R,1,.72),.54],[.945,.515],[.975,.47],[.992,.41],[1,.345]],tread=[];
   for(const a of[.23,0,-.23])tread.push([1,a+.105],[1,a+.045],[.968,a+.035],[.968,a-.035],[1,a-.045],[1,a-.105]);
   const p=[...side.map(q=>[q[0],-q[1]]),...tread.reverse(),...side.slice().reverse()];

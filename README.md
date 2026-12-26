@@ -46,7 +46,7 @@ After changing anything in `js/`, run `python3 tools/stamp.py` before committing
 
 ## Credits
 
-Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevation: Terrain Tiles on AWS. Weather: Open-Meteo.com (CC BY 4.0, free for non-commercial use). 3D engine: three.js (MIT).
+Map data: Overture Maps Foundation and OpenStreetMap contributors (ODbL). Elevation: Terrain Tiles on AWS. Weather: Open-Meteo.com (CC BY 4.0, free for non-commercial use). 3D engine: three.js (MIT). Arpa GT car: "Car Concept" by Eric Chadwick (Darmstadt Graphics Group), after "Free Concept Car 004" by Unity Fan, from https://github.com/KhronosGroup/glTF-Sample-Assets, CC BY 4.0; resized, simplified and recoloured, logos removed (`tools/cars/concept.py`).
 
 ## How the streets were made
 

@@ -7,7 +7,7 @@ import {mergeG,tint,cv,tex} from './ground.js';
 import {shineU} from './shine.js';
 import {proBuild,driverGeo} from './carkit.js';
 import {MODELS,loadModels} from './carmodel.js';
-import {wheel,caliper} from './wheels.js';
+import {wheel,caliper,tyre} from './wheels.js';
 import {bikeBuild,bikeWheel,riderGeo} from './bike.js';
 const GLOW=[null,'#ff2a3c','#2f7bff','#2bff7a','#b03cff','#ff9a2a','#dfe9ff'];
 const curve=(pts,z)=>{if(z<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(z<=pts[i][0]){const a=pts[i-1],b=pts[i],t=(z-a[0])/(b[0]-a[0]);const m=k=>{const p=pts[k-1]||pts[k],q=pts[k+1]||pts[k];return(q[1]-p[1])/((q[0]-p[0])||1)};const h=b[0]-a[0],t2=t*t,t3=t2*t;const lim=(m1,s)=>Math.sign(m1)===Math.sign(s)?Math.sign(s)*Math.min(Math.abs(m1),Math.abs(s)*2.2):0,s=(b[1]-a[1])/h;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*lim(m(i-1),s)+(-2*t3+3*t2)*b[1]+(t3-t2)*h*lim(m(i),s)}return pts.at(-1)[1]};
@@ -27,7 +27,7 @@ export const TYPES={
     cab:{by:.9,hh:1.335,crown:.05,bw:.79,tw:.585,zc:1.12,cb:.2,zh:.34,hb:.07,zb:-1.58,zr:-1.0,rb:.12,win:[[.78,-.16,.13,-.18],[-.25,-1.08,-.265,-.84]],back:[.05,.05,.05]}},
   lori:{pro:'van',bow:.1,rake:.04,name:'Lori Van',cls:'Minibus',L:5.5,W:1.99,wb:3.36,wr:.345,ww:.215,sill:.34,ef:.95,round:.12,arch:1.12,deck:[[-2.75,1.2],[1.4,1.2],[2.1,1.1],[2.75,.86]],roof:[[-2.72,1.2],[-2.64,2.38],[-2,2.46],[.8,2.46],[1.1,2.4],[2.0,1.2]],pil:[-1.5,-.4,.55],rim:0,face:'van',mass:2300,top:36,acc:5.4,grip:8.6,colors:['#f3f2ed','#f3f2ed','#f3f2ed','#e6b32f','#d9d6cf'],price:3000,
     cab:{by:1.19,hh:2.38,crown:.08,bw:.935,tw:.82,zc:2.02,cb:.14,zh:1.14,hb:.06,zb:-2.68,zr:-2.6,rb:.02,fy:.62,seat:.95,mz:.3,win:[[1.6,.62,1.0,.62],[.5,-.5,.5,-.5],[-.61,-1.6,-.61,-1.6],[-1.71,-2.56,-1.71,-2.5]],back:[.07,.08,.24]}},
-  arpa:{pro:'gt',bow:.24,rake:.09,fen:.05,hip:[.05,.055],name:'Arpa GT',cls:'Sports coupe',L:4.5,W:1.93,wb:2.7,wr:.355,ww:.285,sill:.155,ef:.92,round:.09,arch:1.07,deck:[[-2.25,.9],[-1.7,.93],[-.8,.87],[.5,.83],[1.4,.76],[2.25,.56]],roof:[[-1.95,.94],[-.95,1.2],[-.5,1.27],[-.1,1.27],[.1,1.22],[1.15,.83]],pil:[-.6],rim:3,face:'gt',mass:1400,top:68,acc:13.2,grip:12.6,colors:['#d8452b','#f0b429','#1c3f6e','#e8e8e8','#1b1d20'],price:14000,
+  arpa:{pro:'gt',model:'arpa',fit:{wr:.4,ww:.25,sill:.15,deck:[[-2.17,.8],[-2,.93],[-1.6,1.09],[1.1,.98],[1.7,.85],[2.33,.5]],roof:[[-1.9,1.02],[-1.3,1.15],[-.7,1.21],[-.4,1.222],[-.1,1.212],[.5,1.12],[1.55,.86]],wat:[1.0,-1.93],cab:{by:.945,hh:1.2,crown:.035,bw:.8,tw:.56,zc:1.45,cb:.25,zh:0,hb:.08,zb:-1.7,zr:-.65,rb:.1,dash:.2,win:[[.65,-.7,-.05,-.68],[-.75,-1.3,-.75,-1.1]],back:[.07,.06,.05]}},bow:.24,rake:.09,fen:.05,hip:[.05,.055],name:'Arpa GT',cls:'Sports coupe',L:4.5,W:1.93,wb:2.7,wr:.355,ww:.285,sill:.155,ef:.92,round:.09,arch:1.07,deck:[[-2.25,.9],[-1.7,.93],[-.8,.87],[.5,.83],[1.4,.76],[2.25,.56]],roof:[[-1.95,.94],[-.95,1.2],[-.5,1.27],[-.1,1.27],[.1,1.22],[1.15,.83]],pil:[-.6],rim:3,face:'gt',mass:1400,top:68,acc:13.2,grip:12.6,colors:['#d8452b','#f0b429','#1c3f6e','#e8e8e8','#1b1d20'],price:14000,
     cab:{by:.845,hh:1.235,crown:.04,bw:.8,tw:.54,zc:1.12,cb:.3,zh:.02,hb:.1,zb:-1.96,zr:-.82,rb:.13,dash:.2,win:[[.62,-.56,-.14,-.54],[-.66,-1.2,-.62,-.92]],back:[.07,.06,.05]}},
   zvart:{pro:'low',bow:.3,rake:.05,fen:.03,hip:[.15,.05],name:'Zvart V12',cls:'Hypercar',L:4.66,W:2.02,wb:2.7,wr:.352,ww:.31,sill:.135,ef:.9,round:.07,arch:1.08,deck:[[-2.33,.83],[-1.6,.86],[-.7,.8],[.5,.735],[1.4,.62],[2.33,.415]],roof:[[-1.8,.86],[-.75,1.13],[-.4,1.17],[-.05,1.17],[.2,1.1],[1.3,.68]],pil:[-.42],rim:4,face:'low',mass:1350,top:84,acc:17,grip:14.4,colors:['#e4572e','#e4572e','#d9b01c','#f4f1ea','#1d1f22','#3f7d3a'],price:38000,
     cab:{by:.77,hh:1.14,crown:.035,bw:.79,tw:.52,zc:1.32,cb:.3,zh:.06,hb:.1,zb:-1.8,zr:-.62,rb:.12,dash:.3,seat:-.3,win:[[.86,-.42,-.12,-.44]],back:[.09,.07,.05]}},
@@ -41,10 +41,12 @@ export const TYPES={
 };
 const GOLD='#c9a15a';
 function build(s,hi){
-  if(s.bike)return bikeBuild(s,hi);if(s.pro){const M=MODELS[s.model],m=M&&M[hi?(LITE?'mid':'hi'):'lo'];s.shell=!!m;const o=proBuild(s,hi,curve);if(!m)return o;
+  if(s.bike)return bikeBuild(s,hi);if(s.pro){const M=MODELS[s.model],m=M&&M[hi?(LITE?'mid':'hi'):'lo'];s.shell=!!m;if(m&&s.fit)Object.assign(s,s.fit);const o=proBuild(s,hi,curve);if(!m)return o;
     // the body comes from the modelled file; what the builder drew inside the cabin stays
     for(const k of['paint','glass','front','rear'])if(m[k])o[k]=mergeG([m[k]]);for(const k of['dark','chrome'])if(m[k])o[k]=o[k]?mergeG([o[k],m[k]]):mergeG([m[k]]);
-    if(hi&&M.plates)o.plate=mergeG(M.plates.map(([y,z])=>{const g=new T.PlaneGeometry(.52,.112);if(z<0)g.rotateY(Math.PI);g.translate(0,y,z);return g}));o.lf=M.lf;o.lr=M.lr;return o}
+    if(hi&&M.plates)o.plate=mergeG(M.plates.map(([y,z])=>{const g=new T.PlaneGeometry(.52,.112);if(z<0)g.rotateY(Math.PI);g.translate(0,y,z);return g}));o.lf=M.lf;o.lr=M.lr;if(M.axles)o.axles=M.axles;
+    // this one has real panel gaps of its own: the painted ones are moved out of sight
+    if(M.door){const F=99;s.dor={z1:M.door.z1,z0:M.door.z0,y:s.cab.by,w:s.W/2,b:M.door.b};o.U={pA:new T.Vector4(F,-F,F,1),pB:new T.Vector4(F,F,.1,.03),pD:new T.Vector4(F,F,F,0),pE:new T.Vector4(0,0,0,0)}}return o}
   const out={paint:[],glass:[],dark:[],chrome:[],front:[],rear:[],plate:[]};
   const {L,W,wb,wr,sill}=s,h=L/2,NZ=hi?84:26,za=wb/2,zr=-wb/2+(-s.L/2+wb/2)*.06;const zf=za+.02;
   const ax=[zf,zr],ar=wr*1.16;
@@ -191,6 +193,8 @@ export function makeCars(scene,q){LITE=!!q.lite;
   for(const t in TYPES){const hi=build(TYPES[t],true),lo=build(TYPES[t],false);G[t]=hi;for(const o of[hi,lo])for(const k of SCAR)if(o[k])o[k].setAttribute('scar',new T.BufferAttribute(new Uint8Array(o[k].attributes.position.count),1,true));TYPES[t].ax=hi.axles;TYPES[t].lf=hi.lf;TYPES[t].lr=hi.lr;const pm=paint.clone();livery(pm,{value:0},hi.U);pool[t]={};for(const[l,g]of[['hi',hi],['lo',lo]]){const o=pool[t][l]={};for(const k in M)if(g[k]){const n=l==='hi'?CAP:CAP*2;o[k]=im(g[k],k==='paint'?pm:M[k],n,k==='paint'||k==='dark'&&l==='hi');if(k==='paint'||k==='front'||k==='rear'||k==='plate')o[k].instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3)}}}
   const rimM=trimM({vertexColors:true,roughness:.3,metalness:.82,envMapIntensity:1.15},1),tyreM=trimM({vertexColors:true,roughness:.78,metalness:0},0);
   const wheels=[0,1,2,3,4,5,6].map(k=>(k===6?bikeWheel():wheel(k,q.lite)).map((g,i)=>im(g,i?(k===6?M.chrome:rimM):tyreM,CAP*6,true)));
+  // a modelled car may bring its own wheels
+  for(const t in TYPES){const m=MODELS[TYPES[t].model];if(m&&m.wheel){TYPES[t].rim=wheels.length;wheels.push([tyre(m.rim,!!q.lite),m.wheel.chrome].map((g,i)=>im(g,i?rimM:tyreM,CAP*6,true)))}}
   const cal=im(caliper(),new T.MeshStandardMaterial({roughness:.38,metalness:.35}),CAP*4,false);cal.instanceColor=new T.InstancedBufferAttribute(new Float32Array(CAP*12),3);const CALC={gt:[.62,.02,.03],low:[.75,.5,.02],cab:[.62,.02,.03],nova:[.02,.12,.5]},CALD=[.05,.052,.055];
   // spokes smear into a disc when the wheel turns fast
   const bdg=new T.CircleGeometry(.7,40);bdg.rotateY(Math.PI/2);bdg.translate(.515,0,0);const bdm=new T.MeshStandardMaterial({color:'#fff',roughness:.3,metalness:.7,transparent:true,depthWrite:false});bdm.onBeforeCompile=sh=>{shineU(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 wq;').replace('#include <begin_vertex>','#include <begin_vertex>\nwq=position.yz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 wq;').replace('#include <color_fragment>','{float r=length(wq),b=.62+.2*sin(r*46.)+.12*sin(r*97.+1.);diffuseColor.rgb=mix(vec3(.05),vec3(.62,.64,.66),b*smoothstep(.72,.2,r)*.75);diffuseColor.a=vColor.r*smoothstep(.7,.64,r)*mix(.95,.8,smoothstep(.3,.6,r));}')};
